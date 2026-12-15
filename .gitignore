@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# Raw downloaded data (big, re-downloadable, separate licenses)
+data/raw/
+
+# Claude personal settings (your local overrides)
+.claude/settings.local.json
+
+# Mac / editor
+.DS_Store
+.vscode/

@@ -1,0 +1,258 @@
+"""Tests for pipeline/download.py. No test touches the network."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from pipeline import download
+
+CEDICT_SAMPLE = """\
+# CC-CEDICT
+#! version=1
+#! format=ts
+#! charset=UTF-8
+#! entries=12
+#! date=2026-12-14T02:06:03Z
+們 们 [men5] /plural marker for pronouns/
+門 门 [men2] /gate/door/
+請 请 [qing3] /to ask/to invite/please/
+清 清 [qing1] /clear/distinct/
+青 青 [qing1] /green or blue/
+他 他 [ta1] /he or him/
+她 她 [ta1] /she/
+它 它 [ta1] /it/
+行 行 [hang2] /row/line/profession/
+行 行 [xing2] /to walk/to go/capable/
+長 长 [chang2] /length/long/
+長 长 [zhang3] /chief/to grow/
+"""
+
+MMAH_SAMPLE = "\n".join(
+    json.dumps(entry, ensure_ascii=False)
+    for entry in [
+        {"character": "们", "pinyin": ["men"]},
+        {"character": "请", "pinyin": ["qǐng"]},
+        {"character": "行", "pinyin": ["xíng", "háng"]},
+        {"character": "长", "pinyin": ["cháng", "zhǎng"]},
+    ]
+) + "\n"
+
+
+# --- fetch ---------------------------------------------------------------
+
+
+class FakeResponse:
+    def __init__(self, content: bytes, status: int = 200) -> None:
+        self.content = content
+        self.status = status
+
+    def raise_for_status(self) -> None:
+        if self.status >= 400:
+            raise download.requests.HTTPError(f"status {self.status}")
+
+
+def test_fetch_returns_body_and_sends_user_agent(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, Any] = {}
+
+    def fake_get(url: str, headers: dict[str, str], timeout: int) -> FakeResponse:
+        seen.update(url=url, headers=headers, timeout=timeout)
+        return FakeResponse("行".encode())
+
+    monkeypatch.setattr(download.requests, "get", fake_get)
+    assert download.fetch("https://example.test/x") == "行".encode()
+    assert seen["headers"]["User-Agent"] == download.USER_AGENT
+    assert seen["timeout"] == download.TIMEOUT_SECONDS
+
+
+def test_fetch_raises_on_http_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        download.requests, "get", lambda url, headers, timeout: FakeResponse(b"", 404)
+    )
+    with pytest.raises(download.requests.HTTPError):
+        download.fetch("https://example.test/missing")
+
+
+# --- gunzip / sha256_hex ------------------------------------------------
+
+
+def test_gunzip_round_trip() -> None:
+    raw = CEDICT_SAMPLE.encode("utf-8")
+    assert download.gunzip(gzip.compress(raw)) == raw
+
+
+def test_gunzip_rejects_non_gzip() -> None:
+    with pytest.raises(gzip.BadGzipFile):
+        download.gunzip(b"not gzip")
+
+
+def test_sha256_hex_known_value() -> None:
+    assert download.sha256_hex(b"") == (
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    )
+
+
+# --- check_cedict -------------------------------------------------------
+
+
+def test_check_cedict_returns_header() -> None:
+    header = download.check_cedict(CEDICT_SAMPLE, min_entries=12)
+    assert header["date"] == "2026-12-14T02:06:03Z"
+    assert header["entries"] == "12"
+
+
+def test_check_cedict_counts_both_readings_of_xing_and_chang() -> None:
+    # 行 and 长 each have two lines; all 12 must count, so 13 is too many.
+    with pytest.raises(ValueError, match="12 entries"):
+        download.check_cedict(CEDICT_SAMPLE, min_entries=13)
+
+
+def test_check_cedict_rejects_malformed_line() -> None:
+    bad = CEDICT_SAMPLE + "行 行 xing2 /missing brackets/\n"
+    with pytest.raises(ValueError, match="malformed"):
+        download.check_cedict(bad, min_entries=1)
+
+
+def test_check_cedict_requires_date() -> None:
+    no_date = CEDICT_SAMPLE.replace("#! date=2026-12-14T02:06:03Z\n", "")
+    with pytest.raises(ValueError, match="date"):
+        download.check_cedict(no_date, min_entries=1)
+
+
+# --- check_mmah ---------------------------------------------------------
+
+
+def test_check_mmah_counts_entries() -> None:
+    assert download.check_mmah(MMAH_SAMPLE, min_entries=4) == 4
+
+
+def test_check_mmah_rejects_bad_json() -> None:
+    with pytest.raises(ValueError, match="not JSON"):
+        download.check_mmah(MMAH_SAMPLE + "{oops\n", min_entries=1)
+
+
+def test_check_mmah_rejects_missing_character() -> None:
+    with pytest.raises(ValueError, match="character"):
+        download.check_mmah('{"pinyin": ["qīng"]}\n', min_entries=1)
+
+
+def test_check_mmah_rejects_too_few() -> None:
+    with pytest.raises(ValueError, match="4 entries"):
+        download.check_mmah(MMAH_SAMPLE, min_entries=5)
+
+
+# --- save_atomic --------------------------------------------------------
+
+
+def test_save_atomic_writes_and_overwrites(tmp_path: Path) -> None:
+    dest = tmp_path / "sub" / "file.txt"
+    download.save_atomic("清".encode(), dest)
+    assert dest.read_bytes() == "清".encode()
+    download.save_atomic("青".encode(), dest)
+    assert dest.read_bytes() == "青".encode()
+    assert [p.name for p in dest.parent.iterdir()] == ["file.txt"]
+
+
+def test_save_atomic_failure_keeps_old_file_and_cleans_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "file.txt"
+    dest.write_bytes(b"old")
+
+    def broken_replace(src: Any, dst: Any) -> None:
+        raise OSError("simulated crash before rename")
+
+    monkeypatch.setattr(download.os, "replace", broken_replace)
+    with pytest.raises(OSError):
+        download.save_atomic(b"new", dest)
+    assert dest.read_bytes() == b"old"
+    assert os.listdir(tmp_path) == ["file.txt"]
+
+
+# --- make_record --------------------------------------------------------
+
+
+def test_make_record() -> None:
+    record = download.make_record("https://x", b"", "2026-12-14T00:00:00+00:00", {"a": 1})
+    assert record == {
+        "url": "https://x",
+        "retrieved_at": "2026-12-14T00:00:00+00:00",
+        "sha256": download.sha256_hex(b""),
+        "bytes": 0,
+        "a": 1,
+    }
+
+
+# --- prepare_cedict / download_mmah / main ------------------------------
+
+
+@pytest.fixture
+def small_minimums(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(download, "CEDICT_MIN_ENTRIES", 1)
+    monkeypatch.setattr(download, "MMAH_MIN_ENTRIES", 1)
+    # Defaults were bound at def time, so patch the checkers too.
+    real_cedict, real_mmah = download.check_cedict, download.check_mmah
+    monkeypatch.setattr(download, "check_cedict", lambda t: real_cedict(t, 1))
+    monkeypatch.setattr(download, "check_mmah", lambda t: real_mmah(t, 1))
+
+
+def test_prepare_cedict_missing_gz_returns_none(tmp_path: Path) -> None:
+    assert download.prepare_cedict(tmp_path, force=False, now="t") is None
+    assert not (tmp_path / download.CEDICT_OUT_NAME).exists()
+
+
+def test_prepare_cedict_unzips(tmp_path: Path, small_minimums: None) -> None:
+    (tmp_path / download.CEDICT_GZ_NAME).write_bytes(
+        gzip.compress(CEDICT_SAMPLE.encode("utf-8"))
+    )
+    record = download.prepare_cedict(tmp_path, force=False, now="t")
+    assert record is not None
+    assert record["cedict_date"] == "2026-12-14T02:06:03Z"
+    assert (tmp_path / download.CEDICT_OUT_NAME).read_text("utf-8") == CEDICT_SAMPLE
+
+
+def test_download_mmah_skips_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / download.MMAH_OUT_NAME).write_text("existing")
+
+    def no_network(url: str) -> bytes:
+        raise AssertionError("should not fetch")
+
+    monkeypatch.setattr(download, "fetch", no_network)
+    assert download.download_mmah(tmp_path, force=False, now="t") is None
+
+
+def test_download_mmah_fetches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    monkeypatch.setattr(download, "fetch", lambda url: MMAH_SAMPLE.encode("utf-8"))
+    record = download.download_mmah(tmp_path, force=False, now="t")
+    assert record is not None
+    assert record["entries"] == 4
+    assert record["commit"] == download.MMAH_COMMIT
+
+
+def test_main_writes_files_and_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    (tmp_path / download.CEDICT_GZ_NAME).write_bytes(
+        gzip.compress(CEDICT_SAMPLE.encode("utf-8"))
+    )
+    monkeypatch.setattr(download, "fetch", lambda url: MMAH_SAMPLE.encode("utf-8"))
+    assert download.main([], raw_dir=tmp_path) == 0
+    manifest = json.loads((tmp_path / download.MANIFEST_NAME).read_text("utf-8"))
+    assert set(manifest) == {"cc-cedict", "makemeahanzi-dictionary"}
+
+
+def test_main_returns_1_when_cedict_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    monkeypatch.setattr(download, "fetch", lambda url: MMAH_SAMPLE.encode("utf-8"))
+    assert download.main([], raw_dir=tmp_path) == 1
+    assert (tmp_path / download.MMAH_OUT_NAME).exists()
