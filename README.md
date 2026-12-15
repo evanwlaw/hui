@@ -1,6 +1,17 @@
 # hui
 HUI (回 → 会) - A full-stack Chinese learning platform for heritage speakers, designed to bridge the gap between cultural familiarity and linguistic fluency. Return to your roots, reclaim your language.
 
+## Data pipeline
+
+```mermaid
+flowchart LR
+    A["Download<br/>raw source files"] --> B["Parse<br/>one parser per source"]
+    B --> C["Merge<br/>one record per character"]
+    C --> D["Algorithms<br/>phonetic families, lookalikes"]
+    D --> E["Build<br/>JSON in data/build/"]
+    E --> F["App<br/>API + web"]
+```
+
 ## License
 
 - **Code** in this repository is licensed under the GNU Affero General Public
