@@ -33,6 +33,8 @@ people who understand spoken Mandarin but can't read characters well.
 - Functions small and pure where possible: data in, data out, no hidden file reads.
 - Pinyin stored with tone numbers (qing3), converted to tone marks only for display.
 - Store both simplified and traditional forms for every character.
+- Use full words in names: `simplified`/`traditional`, `definitions`, not
+  abbreviations like `simp`/`trad`/`defs`.
 
 ## Testing
 - Every function gets a test in tests/.
