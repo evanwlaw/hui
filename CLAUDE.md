@@ -34,6 +34,19 @@ people who understand spoken Mandarin but can't read characters well.
 - When I'm stuck, ask me a guiding question before giving the answer.
 - Never commit or push. I review and commit everything myself.
 
+## How to explain things to me
+- Start from what the user of the app would experience: a short user story,
+  with mockups or examples where they help. Technical details come after.
+- I make every final decision. You recommend; you never decide for me or
+  treat something as decided until I say so.
+- For each choice, say whether it changes anything a user would notice. If it
+  doesn't, say so plainly so I know it's low-stakes, but still let me choose.
+- One choice at a time. Show your recommendation and the main alternative
+  side by side, each with what it means in practice, then ask one plain question.
+- No jargon (join, reference, schema, normalize) without a concrete example.
+- When I ask how others do it (Pleco, dictionaries), look it up and cite it;
+  don't answer from memory.
+
 ## Code conventions
 - Python 3, standard library first. numpy/pillow only where needed.
 - Type hints on every function. Short docstring saying input and output.
