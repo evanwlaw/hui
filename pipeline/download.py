@@ -26,7 +26,7 @@ import requests
 
 RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
 MANIFEST_NAME = "sources.json"
-USER_AGENT = "hui-data-pipeline/0.1"
+USER_AGENT = "huiyi-data-pipeline/0.1"
 TIMEOUT_SECONDS = 60
 
 CEDICT_PAGE = "https://www.mdbg.net/chinese/dictionary?page=cedict"

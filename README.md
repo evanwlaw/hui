@@ -1,5 +1,8 @@
-# hui
-HUI (回 → 会) - A full-stack Chinese learning platform for heritage speakers, designed to bridge the gap between cultural familiarity and linguistic fluency. Return to your roots, reclaim your language.
+# HUIYI
+
+A full-stack Chinese learning platform built for heritage speakers.
+
+Inspired by 回忆 (remembering) and 会意 (understanding), HUIYI helps heritage speakers build upon their existing familiarity with Chinese to develop stronger literacy, comprehension, and conversational fluency.
 
 ## Data pipeline
 
