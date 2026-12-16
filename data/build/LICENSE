@@ -27,5 +27,85 @@ Each part of this data keeps the license of the source it comes from:
    Texts:     The LGPL-3.0 is in LGPL-3.0.txt in this directory. It adds terms
               to the GPL-3.0, whose text is in GPL-3.0.txt.
 
+3. HSK 3.0 word and character lists
+   Source:    https://github.com/elkmovie/hsk30
+              (commit 7f3d4fdcfcb6e826001df062747c943d1fa8160e)
+   Author:    Pleco Inc., OCR'd from the official standard: Chinese
+              Proficiency Grading Standards for International Chinese
+              Language Education (GF0025-2021), published by the Ministry of
+              Education of the People's Republic of China.
+              Source: www.chinesetest.cn
+   License:   MIT License, Copyright (c) 2021 Pleco Inc.
+              The official standard itself states no license for its lists.
+   Changes:   Only the HSK level of each word and character (and the
+              handwriting lists) is used. Entries were parsed and reformatted
+              into JSON; entries with alternative forms (爸爸｜爸) or optional
+              characters (有（一）些) were split into one record per form.
+   Texts:     The MIT license text with Pleco's copyright notice is in
+              MIT-hsk30.txt in this directory.
+
+4. Shiberu word frequency lists (Simplified and Traditional)
+   Source:    https://shiberu.app/chinese-frequency-list
+              https://shiberu.app/traditional-chinese-frequency-list
+   Author:    Shiberu
+   License:   Creative Commons Attribution-ShareAlike 4.0 International
+              (CC BY-SA 4.0) - https://creativecommons.org/licenses/by-sa/4.0/
+   Credit:    Shiberu Chinese (Mandarin) Word Frequency List 2026 by Shiberu
+              (https://shiberu.app/chinese-frequency-list), licensed under
+              CC BY-SA 4.0.
+              Shiberu Traditional Chinese (Taiwan) Word Frequency List 2026 by
+              Shiberu (https://shiberu.app/traditional-chinese-frequency-list),
+              licensed under CC BY-SA 4.0.
+   Changes:   Word frequencies were parsed, joined to dictionary entries and
+              reformatted into JSON. Data derived from these lists is shared
+              under CC BY-SA 4.0.
+   Source credits, kept as Shiberu's README asks:
+     Simplified list:
+     - Contains information from FineWeb-2 (Hugging Face), made available
+       under the Open Data Commons Attribution License (ODC-By) v1.0, built
+       from Common Crawl.
+     - HPLT 2.0 cleaned web data (High Performance Language Technologies
+       project), packaging released under CC0 1.0, built from the Internet
+       Archive and Common Crawl.
+     - Zhihu QA collection (Hugging Face: KrisTHL181/zhihu-qa), answers before
+       2023, Open Data Commons Attribution License (ODC-By) v1.0 for the
+       database; the posts remain their authors'.
+     - Baidu Tieba collection (Hugging Face: KrisTHL181/tieba-sunxiaochuan-ruozhi),
+       Open Data Commons Attribution License (ODC-By) v1.0 for the database;
+       the posts remain their authors'.
+     - HupuJudge (Hugging Face: Zhangzhe197/HupuJudge), Apache License 2.0.
+     - FineWeb-2 and HPLT 2.0 pages from forum and Q&A sites.
+     - OpenSubtitles v2024 from OPUS (http://www.opensubtitles.org/;
+       P. Lison and J. Tiedemann, 2016, "OpenSubtitles2016: Extracting Large
+       Parallel Corpora from Movie and TV Subtitles", LREC 2016).
+     - Chinese Wikipedia (Wikimedia dump 20231101.zh, mainland variant,
+       Simplified articles), CC BY-SA 4.0.
+     Traditional list:
+     - Contains information from FineWeb-2 (Hugging Face), made available
+       under the Open Data Commons Attribution License (ODC-By) v1.0, built
+       from Common Crawl.
+     - HPLT 2.0 cleaned web data (High Performance Language Technologies
+       project), packaging released under CC0 1.0, built from the Internet
+       Archive and Common Crawl.
+     - CC-100 zh-Hant (Conneau et al. 2020, "Unsupervised Cross-lingual
+       Representation Learning at Scale"; Wenzek et al. 2020, "CCNet"), built
+       from Common Crawl, via the Hugging Face mirror
+       zetavg/CC-100-zh-Hant-merged.
+     - PTT Gossiping QA dataset 2.0 by zake7749
+       (https://github.com/zake7749/Gossiping-Chinese-Corpus), Apache License 2.0.
+     - PTT-Corpus-100K by Riyuechang (Hugging Face:
+       Riyuechang/PTT-Corpus-100K_Gossiping-1400-39400), Apache License 2.0.
+     - dcard_conversations (Hugging Face: iddle/dcard_conversations), MIT License.
+     - HPLT 3.0 cmn_Hant pages its web-register labels mark as discussion
+       (High Performance Language Technologies project, packaging released
+       under CC0 1.0), and forum pages of the web crawls above.
+     - OpenSubtitles v2024 from OPUS (http://www.opensubtitles.org/;
+       P. Lison and J. Tiedemann, 2016, "OpenSubtitles2016: Extracting Large
+       Parallel Corpora from Movie and TV Subtitles", LREC 2016).
+     - Chinese Wikipedia in the zh-tw variant (Hugging Face:
+       zetavg/zh-tw-wikipedia, 2023), CC BY-SA 4.0.
+     The lists hold statistics about the texts (which words occur and how
+     often), not the texts.
+
 The exact source files used for a build, with download dates and SHA-256
 hashes, are recorded by pipeline/download.py in data/raw/sources.json.

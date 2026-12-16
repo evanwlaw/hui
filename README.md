@@ -31,9 +31,22 @@ flowchart LR
 |---|---|---|
 | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cedict) (published by MDBG) | Words, pinyin, definitions, simplified/traditional forms | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) `dictionary.txt` (commit `bddc96d`) | Character decomposition, radicals, etymology hints | [LGPL-3.0-or-later](https://www.gnu.org/licenses/lgpl-3.0.html) |
+| [HSK 3.0 word and character lists](https://github.com/elkmovie/hsk30) by Pleco Inc. (commit `7f3d4fd`), from the official standard GF0025-2021 (source: [www.chinesetest.cn](https://www.chinesetest.cn)) | Learning order: HSK level of each word and character, handwriting lists | [MIT](https://github.com/elkmovie/hsk30/blob/master/LICENSE), © 2021 Pleco Inc. See note below. |
+| [Shiberu Chinese (Mandarin) Word Frequency List 2026](https://shiberu.app/chinese-frequency-list) by Shiberu | Word frequency, Simplified (mainland) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Shiberu Traditional Chinese (Taiwan) Word Frequency List 2026](https://shiberu.app/traditional-chinese-frequency-list) by Shiberu | Word frequency, Traditional (Taiwan) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 Notes:
 - MDBG does not allow scripted downloads of CC-CEDICT. Download
   `cedict_1_0_ts_utf-8_mdbg.txt.gz` by hand from the link above into `data/raw/`.
 - Only Make Me a Hanzi's `dictionary.txt` is used. Its `graphics.txt` (stroke
   data) has a different license (Arphic Public License) and is not used.
+- The HSK lists come from the Chinese Proficiency Grading Standards for
+  International Chinese Language Education (GF0025-2021), published by the
+  Ministry of Education of the People's Republic of China. Pleco Inc. OCR'd
+  them from the official PDF and published them under the MIT license. The
+  official standard itself has no stated license for its lists; only the
+  word-to-level mapping is used here.
+- The Shiberu lists are built from FineWeb-2, HPLT, CC-100, forum and Q&A
+  collections (Zhihu, Baidu Tieba, Hupu, PTT, Dcard), OpenSubtitles and Chinese
+  Wikipedia. Their full source credits are in
+  [data/build/LICENSE](data/build/LICENSE).
