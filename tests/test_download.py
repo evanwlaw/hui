@@ -289,6 +289,61 @@ def test_check_hsk_rejects_html_error_page() -> None:
         download.check_hsk("<html>404: Not Found</html>", download.HSK_WORDS.headings, 1)
 
 
+# --- check_shiberu ------------------------------------------------------
+
+# First rows of the real simplified list, plus 行/长/们 rows (ranks renumbered).
+SHIBERU_SAMPLE = """\
+rank\tlemma\tper_million
+1\t的\t57864.859
+2\t了\t25237.616
+3\t我\t20945.199
+4\t们\t1500.5
+5\t行\t900.25
+6\t长\t650
+7\t银行\t120.75
+"""
+
+SHIBERU_README = b"""\
+Shiberu Chinese (Mandarin) Word Frequency List 2026
+Licence
+CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+"""
+
+
+def test_check_shiberu_counts_words() -> None:
+    assert download.check_shiberu(SHIBERU_SAMPLE, min_entries=7) == 7
+
+
+def test_check_shiberu_rejects_wrong_header() -> None:
+    with pytest.raises(ValueError, match="header"):
+        download.check_shiberu(SHIBERU_SAMPLE.replace("lemma", "word"), 1)
+
+
+def test_check_shiberu_rejects_missing_column() -> None:
+    with pytest.raises(ValueError, match="line 3 is malformed"):
+        download.check_shiberu(SHIBERU_SAMPLE.replace("2\t了\t25237.616", "2\t了"), 1)
+
+
+def test_check_shiberu_rejects_ranks_out_of_order() -> None:
+    with pytest.raises(ValueError, match="out of order"):
+        download.check_shiberu(SHIBERU_SAMPLE.replace("5\t行", "9\t行"), 1)
+
+
+def test_check_shiberu_rejects_non_numeric_frequency() -> None:
+    with pytest.raises(ValueError, match="not a number"):
+        download.check_shiberu(SHIBERU_SAMPLE.replace("650", "lots"), 1)
+
+
+def test_check_shiberu_rejects_too_few() -> None:
+    with pytest.raises(ValueError, match="7 words"):
+        download.check_shiberu(SHIBERU_SAMPLE, min_entries=8)
+
+
+def test_check_shiberu_rejects_html_error_page() -> None:
+    with pytest.raises(ValueError, match="header"):
+        download.check_shiberu("<html>404</html>", 1)
+
+
 # --- prepare_cedict / download_mmah / download_hsk / main ---------------
 
 
@@ -300,7 +355,7 @@ def small_minimums(monkeypatch: pytest.MonkeyPatch) -> None:
     real_cedict, real_mmah = download.check_cedict, download.check_mmah
     monkeypatch.setattr(download, "check_cedict", lambda t: real_cedict(t, 1))
     monkeypatch.setattr(download, "check_mmah", lambda t: real_mmah(t, 1))
-    for name in ("HSK_WORDS", "HSK_CHARACTERS"):
+    for name in ("HSK_WORDS", "HSK_CHARACTERS", "SHIBERU_SIMPLIFIED", "SHIBERU_TRADITIONAL"):
         small = dataclasses.replace(getattr(download, name), min_entries=1)
         monkeypatch.setattr(download, name, small)
 
@@ -313,6 +368,10 @@ def fake_fetch(url: str) -> bytes:
         return HSK_WORDS_SAMPLE.encode("utf-8")
     if url.endswith("/charlist.txt"):
         return HSK_CHARACTERS_SAMPLE.encode("utf-8")
+    if url.startswith(download.SHIBERU_BASE_URL) and url.endswith(".tsv.gz"):
+        return gzip.compress(SHIBERU_SAMPLE.encode("utf-8"))
+    if url.startswith(download.SHIBERU_BASE_URL) and url.endswith("-README.txt"):
+        return SHIBERU_README
     raise AssertionError(f"unexpected URL {url}")
 
 
@@ -400,6 +459,86 @@ def test_download_hsk_bad_file_is_not_saved(
     assert not (tmp_path / download.HSK_WORDS.out_name).exists()
 
 
+def test_download_shiberu_fetches_versioned_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    seen: list[str] = []
+
+    def recording_fetch(url: str) -> bytes:
+        seen.append(url)
+        return fake_fetch(url)
+
+    monkeypatch.setattr(download, "fetch", recording_fetch)
+    record = download.download_shiberu(
+        download.SHIBERU_TRADITIONAL, tmp_path, force=False, now="t"
+    )
+    assert record is not None
+    assert seen == [
+        "https://shiberu.app/data/frequency/zh-hant-frequency-2026.tsv.gz",
+        "https://shiberu.app/data/frequency/zh-hant-frequency-2026-README.txt",
+    ]
+    assert record["entries"] == 7
+    assert record["license"] == "CC BY-SA 4.0"
+    assert record["readme_sha256"] == download.sha256_hex(SHIBERU_README)
+    # The list is saved unzipped; the README is saved next to it.
+    saved = (tmp_path / "shiberu_zh_hant_frequency_2026.tsv").read_text("utf-8")
+    assert saved == SHIBERU_SAMPLE
+    readme = (tmp_path / "shiberu_zh_hant_frequency_2026_README.txt").read_bytes()
+    assert readme == SHIBERU_README
+
+
+def test_download_shiberu_never_uses_latest_links(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    seen: list[str] = []
+    monkeypatch.setattr(download, "fetch", lambda url: seen.append(url) or fake_fetch(url))
+    download.download_shiberu(download.SHIBERU_SIMPLIFIED, tmp_path, force=False, now="t")
+    assert seen and not any("latest" in url for url in seen)
+
+
+def test_download_shiberu_skips_when_both_files_exist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / download.SHIBERU_SIMPLIFIED.out_name).write_text("existing")
+    (tmp_path / download.SHIBERU_SIMPLIFIED.readme_out_name).write_text("existing")
+
+    def no_network(url: str) -> bytes:
+        raise AssertionError("should not fetch")
+
+    monkeypatch.setattr(download, "fetch", no_network)
+    assert (
+        download.download_shiberu(download.SHIBERU_SIMPLIFIED, tmp_path, False, "t")
+        is None
+    )
+
+
+def test_download_shiberu_refetches_when_readme_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    (tmp_path / download.SHIBERU_SIMPLIFIED.out_name).write_text("existing")
+    monkeypatch.setattr(download, "fetch", fake_fetch)
+    record = download.download_shiberu(
+        download.SHIBERU_SIMPLIFIED, tmp_path, force=False, now="t"
+    )
+    assert record is not None
+    assert (tmp_path / download.SHIBERU_SIMPLIFIED.readme_out_name).exists()
+
+
+def test_download_shiberu_stops_if_license_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    def changed_license(url: str) -> bytes:
+        if url.endswith("-README.txt"):
+            return b"Licence: all rights reserved"
+        return fake_fetch(url)
+
+    monkeypatch.setattr(download, "fetch", changed_license)
+    with pytest.raises(ValueError, match="CC BY-SA 4.0"):
+        download.download_shiberu(download.SHIBERU_SIMPLIFIED, tmp_path, False, "t")
+    assert not (tmp_path / download.SHIBERU_SIMPLIFIED.out_name).exists()
+    assert not (tmp_path / download.SHIBERU_SIMPLIFIED.readme_out_name).exists()
+
+
 def test_main_records_earlier_sources_when_a_later_one_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
 ) -> None:
@@ -429,6 +568,8 @@ def test_main_writes_files_and_manifest(
         "makemeahanzi-dictionary",
         "hsk30-words",
         "hsk30-characters",
+        "shiberu-simplified",
+        "shiberu-traditional",
     }
 
 
