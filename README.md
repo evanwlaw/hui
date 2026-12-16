@@ -1,4 +1,4 @@
-# HUIYI
+# HUIYI<br><sub>回忆 → 会意 · from remembering to understanding</sub>
 
 A full-stack Chinese learning platform built for heritage speakers.
 
