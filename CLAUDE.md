@@ -1,6 +1,11 @@
-# HUI (回 → 会)
+# HUIYI
 Free, open-source Hanzi trainer for heritage Mandarin speakers:
 people who understand spoken Mandarin but can't read characters well.
+
+## Naming
+- Product name: HUIYI. Technical identifiers (repo, packages, user agents): `huiyi`.
+- Parent brand: Project Hui (projecthui.com). App URL: learn.projecthui.com.
+- Never append Chinese characters to the product name.
 
 ## Stack
 - pipeline/: Python scripts that build the data. Runs locally only, never deployed.
