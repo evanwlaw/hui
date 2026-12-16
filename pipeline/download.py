@@ -7,6 +7,10 @@ Sources:
 - HSK 3.0 word and character lists (elkmovie/hsk30, MIT, (c) 2021 Pleco Inc.),
   fetched from GitHub at a pinned commit. OCR'd from the official Ministry of
   Education standard GF0025-2021.
+- Shiberu word frequency lists 2026 (CC BY-SA 4.0): simplified (mainland) and
+  traditional (Taiwan). The versioned .tsv.gz is unzipped; each list's README
+  is saved next to it, because it holds the source credits the license asks
+  to keep with copies.
 
 Usage: python -m pipeline.download [--force]
 """
@@ -83,6 +87,38 @@ HSK_CHARACTERS = HskFile(
         "初等手写字表", "中等手写字表", "高等手写字表",
     ),
     min_entries=4_000,
+)
+
+SHIBERU_BASE_URL = "https://shiberu.app/data/frequency/"
+SHIBERU_HEADER = "rank\tlemma\tper_million"
+
+
+@dataclass(frozen=True)
+class ShiberuList:
+    """One Shiberu frequency list: its versioned files and expected size."""
+
+    name: str
+    remote_stem: str
+    out_name: str
+    readme_out_name: str
+    min_entries: int
+
+
+# Versioned file names ("-2026"), never the "-latest" links, so every build
+# uses the same data. The SHA-256 in sources.json pins the exact bytes.
+SHIBERU_SIMPLIFIED = ShiberuList(
+    name="Shiberu Chinese (Mandarin) Word Frequency List 2026",
+    remote_stem="zh-frequency-2026",
+    out_name="shiberu_zh_frequency_2026.tsv",
+    readme_out_name="shiberu_zh_frequency_2026_README.txt",
+    min_entries=75_000,
+)
+SHIBERU_TRADITIONAL = ShiberuList(
+    name="Shiberu Traditional Chinese (Taiwan) Word Frequency List 2026",
+    remote_stem="zh-hant-frequency-2026",
+    out_name="shiberu_zh_hant_frequency_2026.tsv",
+    readme_out_name="shiberu_zh_hant_frequency_2026_README.txt",
+    min_entries=55_000,
 )
 
 # Traditional Simplified [pin1 yin1] /def 1/def 2/
@@ -182,6 +218,36 @@ def check_hsk(text: str, headings: tuple[str, ...], min_entries: int) -> int:
         raise ValueError(f"HSK list is missing headings: {missing}")
     if entries < min_entries:
         raise ValueError(f"HSK list has {entries} entries, expected >= {min_entries}")
+    return entries
+
+
+def check_shiberu(text: str, min_entries: int) -> int:
+    """Shiberu frequency TSV text in, number of words out.
+
+    Raises ValueError if the header isn't 'rank, lemma, per_million', a row
+    doesn't have three columns, ranks don't run 1, 2, 3, ..., a frequency
+    isn't a number, or there are fewer than min_entries rows.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0] != SHIBERU_HEADER:
+        raise ValueError(f"Shiberu header is not {SHIBERU_HEADER!r}")
+    entries = 0
+    for line_number, line in enumerate(lines[1:], start=2):
+        columns = line.split("\t")
+        if len(columns) != 3:
+            raise ValueError(f"Shiberu line {line_number} is malformed: {line!r}")
+        rank, _lemma, per_million = columns
+        if rank != str(entries + 1):
+            raise ValueError(f"Shiberu line {line_number}: rank {rank!r} out of order")
+        try:
+            float(per_million)
+        except ValueError as error:
+            raise ValueError(
+                f"Shiberu line {line_number}: frequency {per_million!r} is not a number"
+            ) from error
+        entries += 1
+    if entries < min_entries:
+        raise ValueError(f"Shiberu list has {entries} words, expected >= {min_entries}")
     return entries
 
 
@@ -302,6 +368,44 @@ def download_hsk(
     )
 
 
+def download_shiberu(
+    shiberu_list: ShiberuList, raw_dir: Path, force: bool, now: str
+) -> dict[str, Any] | None:
+    """Fetch one Shiberu list (.tsv.gz, unzipped) and its README into raw_dir.
+
+    Returns a manifest record, or None if skipped.
+    """
+    out_path = raw_dir / shiberu_list.out_name
+    readme_path = raw_dir / shiberu_list.readme_out_name
+    if out_path.exists() and readme_path.exists() and not force:
+        print(f"skip  {out_path.name} (exists; use --force to redo)")
+        return None
+    url = f"{SHIBERU_BASE_URL}{shiberu_list.remote_stem}.tsv.gz"
+    readme_url = f"{SHIBERU_BASE_URL}{shiberu_list.remote_stem}-README.txt"
+    data = gunzip(fetch(url))
+    entries = check_shiberu(data.decode("utf-8"), shiberu_list.min_entries)
+    readme = fetch(readme_url)
+    if b"CC BY-SA 4.0" not in readme:
+        raise ValueError(f"{readme_url} no longer states CC BY-SA 4.0; check the license")
+    save_atomic(readme, readme_path)
+    save_atomic(data, out_path)
+    print(f"ok    {out_path.name} ({entries} words)")
+    return make_record(
+        url,
+        data,
+        now,
+        {
+            "file": out_path.name,
+            "name": shiberu_list.name,
+            "license": "CC BY-SA 4.0",
+            "readme_url": readme_url,
+            "readme_file": readme_path.name,
+            "readme_sha256": sha256_hex(readme),
+            "entries": entries,
+        },
+    )
+
+
 def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
     """Command-line args in, exit code out (1 if a source is still missing)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -321,6 +425,14 @@ def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
         (
             "hsk30-characters",
             lambda: download_hsk(HSK_CHARACTERS, raw_dir, args.force, now),
+        ),
+        (
+            "shiberu-simplified",
+            lambda: download_shiberu(SHIBERU_SIMPLIFIED, raw_dir, args.force, now),
+        ),
+        (
+            "shiberu-traditional",
+            lambda: download_shiberu(SHIBERU_TRADITIONAL, raw_dir, args.force, now),
         ),
     ]
     for name, step in steps:
