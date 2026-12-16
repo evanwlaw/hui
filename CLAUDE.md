@@ -43,7 +43,7 @@ people who understand spoken Mandarin but can't read characters well.
 
 ## Data and licenses
 - Sources: CC-CEDICT (CC BY-SA), Make Me a Hanzi, Unihan, a spoken-frequency list,
-  Kokoro TTS for audio.
+  Kokoro TTS for audio, Tatoeba for example sentences (planned; license to confirm).
 - Never add a new data source without telling me its license first.
 - Every source and its license must be listed in README.md.
 
