@@ -7,7 +7,7 @@ people who understand spoken Mandarin but can't read characters well.
 - Parent brand: Project Hui (projecthui.com). App URL: learn.projecthui.com.
 - Never append Chinese characters to the product name. Exception: the README
   heading may carry the subtitle "回忆 → 会意 · from remembering to understanding"
-  as smaller text on its own line (`# HUIYI<br><sub>…</sub>`).
+  as smaller text on its own line (`# HUIYI<br><sub><sub>…</sub></sub>`).
 
 ## Stack
 - pipeline/: Python scripts that build the data. Runs locally only, never deployed.
