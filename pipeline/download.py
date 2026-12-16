@@ -4,6 +4,9 @@ Sources:
 - CC-CEDICT (CC BY-SA 4.0). MDBG prohibits scripted access, so you download
   the .gz by hand into data/raw/. This script checks it and unzips it.
 - Make Me a Hanzi dictionary.txt, fetched from GitHub at a pinned commit.
+- HSK 3.0 word and character lists (elkmovie/hsk30, MIT, (c) 2021 Pleco Inc.),
+  fetched from GitHub at a pinned commit. OCR'd from the official Ministry of
+  Education standard GF0025-2021.
 
 Usage: python -m pipeline.download [--force]
 """
@@ -19,8 +22,9 @@ import os
 import re
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
 
@@ -43,8 +47,48 @@ MMAH_URL = (
 MMAH_OUT_NAME = "makemeahanzi_dictionary.txt"
 MMAH_MIN_ENTRIES = 9_000
 
+HSK30_COMMIT = "7f3d4fdcfcb6e826001df062747c943d1fa8160e"
+HSK30_BASE_URL = f"https://raw.githubusercontent.com/elkmovie/hsk30/{HSK30_COMMIT}/"
+
+
+@dataclass(frozen=True)
+class HskFile:
+    """One HSK 3.0 list: where it lives, where it goes, and what it must contain."""
+
+    remote_name: str
+    out_name: str
+    headings: tuple[str, ...]
+    min_entries: int
+
+
+# Levels 7-9 are one combined group in the official standard ("七一九级").
+HSK_WORDS = HskFile(
+    remote_name="wordlist.txt",
+    out_name="hsk30_wordlist.txt",
+    headings=(
+        "一级词汇表", "二级词汇表", "三级词汇表",
+        "四级词汇表", "五级词汇表", "六级词汇表", "七一九级词汇表",
+    ),
+    min_entries=11_000,
+)
+# The character list ends with three handwriting lists: characters learners
+# should be able to write by hand at the elementary, intermediate and advanced
+# stages (初等 / 中等 / 高等手写字表).
+HSK_CHARACTERS = HskFile(
+    remote_name="charlist.txt",
+    out_name="hsk30_charlist.txt",
+    headings=(
+        "一级汉字表", "二级汉字表", "三级汉字表",
+        "四级汉字表", "五级汉字表", "六级汉字表", "七一九级汉字表",
+        "初等手写字表", "中等手写字表", "高等手写字表",
+    ),
+    min_entries=4_000,
+)
+
 # Traditional Simplified [pin1 yin1] /def 1/def 2/
 CEDICT_LINE = re.compile(r"^\S+ \S+ \[[^\]]*\] /.*/$")
+# Number, then a space (words) or a tab (characters), then the entry: "238 门"
+HSK_LINE = re.compile(r"^\d+[ \t]\S")
 
 
 def fetch(url: str) -> bytes:
@@ -112,6 +156,32 @@ def check_mmah(text: str, min_entries: int = MMAH_MIN_ENTRIES) -> int:
         raise ValueError(
             f"Make Me a Hanzi has {entries} entries, expected >= {min_entries}"
         )
+    return entries
+
+
+def check_hsk(text: str, headings: tuple[str, ...], min_entries: int) -> int:
+    """HSK 3.0 list text in, number of numbered entries out.
+
+    Raises ValueError if a level heading is missing, a line is neither a
+    comment, blank, heading nor numbered entry, or there are too few entries.
+    """
+    entries = 0
+    found_headings: set[str] = set()
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped in headings:
+            found_headings.add(stripped)
+        elif HSK_LINE.match(line):
+            entries += 1
+        else:
+            raise ValueError(f"HSK line {line_number} is malformed: {line!r}")
+    missing = [heading for heading in headings if heading not in found_headings]
+    if missing:
+        raise ValueError(f"HSK list is missing headings: {missing}")
+    if entries < min_entries:
+        raise ValueError(f"HSK list has {entries} entries, expected >= {min_entries}")
     return entries
 
 
@@ -203,6 +273,35 @@ def download_mmah(raw_dir: Path, force: bool, now: str) -> dict[str, Any] | None
     )
 
 
+def download_hsk(
+    hsk_file: HskFile, raw_dir: Path, force: bool, now: str
+) -> dict[str, Any] | None:
+    """Fetch one HSK 3.0 list from elkmovie/hsk30 into raw_dir.
+
+    Returns a manifest record, or None if skipped.
+    """
+    out_path = raw_dir / hsk_file.out_name
+    if out_path.exists() and not force:
+        print(f"skip  {out_path.name} (exists; use --force to redo)")
+        return None
+    url = HSK30_BASE_URL + hsk_file.remote_name
+    data = fetch(url)
+    entries = check_hsk(data.decode("utf-8"), hsk_file.headings, hsk_file.min_entries)
+    save_atomic(data, out_path)
+    print(f"ok    {out_path.name} ({entries} entries)")
+    return make_record(
+        url,
+        data,
+        now,
+        {
+            "file": out_path.name,
+            "commit": HSK30_COMMIT,
+            "license": "MIT, (c) 2021 Pleco Inc.",
+            "entries": entries,
+        },
+    )
+
+
 def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
     """Command-line args in, exit code out (1 if a source is still missing)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -215,15 +314,23 @@ def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
         json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
     )
 
-    for name, record in [
-        ("cc-cedict", prepare_cedict(raw_dir, args.force, now)),
-        ("makemeahanzi-dictionary", download_mmah(raw_dir, args.force, now)),
-    ]:
+    steps: list[tuple[str, Callable[[], dict[str, Any] | None]]] = [
+        ("cc-cedict", lambda: prepare_cedict(raw_dir, args.force, now)),
+        ("makemeahanzi-dictionary", lambda: download_mmah(raw_dir, args.force, now)),
+        ("hsk30-words", lambda: download_hsk(HSK_WORDS, raw_dir, args.force, now)),
+        (
+            "hsk30-characters",
+            lambda: download_hsk(HSK_CHARACTERS, raw_dir, args.force, now),
+        ),
+    ]
+    for name, step in steps:
+        record = step()
         if record is not None:
             manifest[name] = record
-
-    text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-    save_atomic(text.encode("utf-8"), manifest_path)
+            # Save after every source, so a later failure can't leave a saved
+            # file without its record (a re-run would skip it as "exists").
+            text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+            save_atomic(text.encode("utf-8"), manifest_path)
 
     missing = not (raw_dir / CEDICT_OUT_NAME).exists()
     return 1 if missing else 0

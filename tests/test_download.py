@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import gzip
 import json
 import os
@@ -188,7 +189,107 @@ def test_make_record() -> None:
     }
 
 
-# --- prepare_cedict / download_mmah / main ------------------------------
+# --- check_hsk ----------------------------------------------------------
+
+# Real lines from elkmovie/hsk30 (a few per level; levels 2-6 shortened).
+HSK_WORDS_SAMPLE = """\
+# HSK 3.0 word list
+# OCR'ed but not extensively proofread (yet)
+# Copyright (c) 2021 Pleco Inc.
+# Distributed under MIT license, see https://github.com/elkmovie/hsk30/ for details
+
+一级词汇表
+238 门
+241 们（朋友们）
+296 请
+354 他
+356 她
+416 行
+55 长
+
+二级词汇表
+515 它
+
+三级词汇表
+600 青
+
+四级词汇表
+283 行
+
+五级词汇表
+662 清
+
+六级词汇表
+1 爸爸｜爸
+
+七一九级词汇表
+1043 长（秘书长）
+"""
+
+HSK_CHARACTERS_SAMPLE = """\
+# HSK 3.0 character list
+# OCR'ed but not extensively proofread (yet)
+# Copyright (c) 2021 Pleco Inc.
+# Distributed under MIT license, see https://github.com/elkmovie/hsk30/ for details
+
+一级汉字表
+1\t门
+二级汉字表
+2\t青
+三级汉字表
+3\t清
+四级汉字表
+4\t请
+五级汉字表
+5\t们
+六级汉字表
+6\t他
+七一九级汉字表
+7\t她
+初等手写字表
+8\t行
+中等手写字表
+9\t长
+高等手写字表
+10\t它
+"""
+
+
+def test_check_hsk_words_counts_entries() -> None:
+    count = download.check_hsk(HSK_WORDS_SAMPLE, download.HSK_WORDS.headings, 13)
+    assert count == 13
+
+
+def test_check_hsk_characters_counts_entries() -> None:
+    count = download.check_hsk(
+        HSK_CHARACTERS_SAMPLE, download.HSK_CHARACTERS.headings, 10
+    )
+    assert count == 10
+
+
+def test_check_hsk_rejects_missing_heading() -> None:
+    no_level_6 = HSK_WORDS_SAMPLE.replace("六级词汇表\n", "")
+    # Without its heading, "1 爸爸｜爸" still counts, but 六级 is reported missing.
+    with pytest.raises(ValueError, match="六级词汇表"):
+        download.check_hsk(no_level_6, download.HSK_WORDS.headings, 1)
+
+
+def test_check_hsk_rejects_malformed_line() -> None:
+    with pytest.raises(ValueError, match="malformed"):
+        download.check_hsk(HSK_WORDS_SAMPLE + "门 238\n", download.HSK_WORDS.headings, 1)
+
+
+def test_check_hsk_rejects_too_few() -> None:
+    with pytest.raises(ValueError, match="13 entries"):
+        download.check_hsk(HSK_WORDS_SAMPLE, download.HSK_WORDS.headings, 14)
+
+
+def test_check_hsk_rejects_html_error_page() -> None:
+    with pytest.raises(ValueError, match="malformed"):
+        download.check_hsk("<html>404: Not Found</html>", download.HSK_WORDS.headings, 1)
+
+
+# --- prepare_cedict / download_mmah / download_hsk / main ---------------
 
 
 @pytest.fixture
@@ -199,6 +300,20 @@ def small_minimums(monkeypatch: pytest.MonkeyPatch) -> None:
     real_cedict, real_mmah = download.check_cedict, download.check_mmah
     monkeypatch.setattr(download, "check_cedict", lambda t: real_cedict(t, 1))
     monkeypatch.setattr(download, "check_mmah", lambda t: real_mmah(t, 1))
+    for name in ("HSK_WORDS", "HSK_CHARACTERS"):
+        small = dataclasses.replace(getattr(download, name), min_entries=1)
+        monkeypatch.setattr(download, name, small)
+
+
+def fake_fetch(url: str) -> bytes:
+    """Return the sample file that matches a source URL."""
+    if url == download.MMAH_URL:
+        return MMAH_SAMPLE.encode("utf-8")
+    if url.endswith("/wordlist.txt"):
+        return HSK_WORDS_SAMPLE.encode("utf-8")
+    if url.endswith("/charlist.txt"):
+        return HSK_CHARACTERS_SAMPLE.encode("utf-8")
+    raise AssertionError(f"unexpected URL {url}")
 
 
 def test_prepare_cedict_missing_gz_returns_none(tmp_path: Path) -> None:
@@ -238,21 +353,89 @@ def test_download_mmah_fetches(
     assert record["commit"] == download.MMAH_COMMIT
 
 
+def test_download_hsk_fetches_pinned_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    seen: list[str] = []
+
+    def recording_fetch(url: str) -> bytes:
+        seen.append(url)
+        return fake_fetch(url)
+
+    monkeypatch.setattr(download, "fetch", recording_fetch)
+    record = download.download_hsk(download.HSK_WORDS, tmp_path, force=False, now="t")
+    assert record is not None
+    assert seen == [
+        "https://raw.githubusercontent.com/elkmovie/hsk30/"
+        "7f3d4fdcfcb6e826001df062747c943d1fa8160e/wordlist.txt"
+    ]
+    assert record["entries"] == 13
+    assert record["commit"] == download.HSK30_COMMIT
+    assert record["license"] == "MIT, (c) 2021 Pleco Inc."
+    saved = (tmp_path / "hsk30_wordlist.txt").read_text("utf-8")
+    assert saved == HSK_WORDS_SAMPLE
+
+
+def test_download_hsk_skips_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / download.HSK_CHARACTERS.out_name).write_text("existing")
+
+    def no_network(url: str) -> bytes:
+        raise AssertionError("should not fetch")
+
+    monkeypatch.setattr(download, "fetch", no_network)
+    assert (
+        download.download_hsk(download.HSK_CHARACTERS, tmp_path, force=False, now="t")
+        is None
+    )
+
+
+def test_download_hsk_bad_file_is_not_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(download, "fetch", lambda url: b"<html>404</html>")
+    with pytest.raises(ValueError):
+        download.download_hsk(download.HSK_WORDS, tmp_path, force=False, now="t")
+    assert not (tmp_path / download.HSK_WORDS.out_name).exists()
+
+
+def test_main_records_earlier_sources_when_a_later_one_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    def characters_broken(url: str) -> bytes:
+        if url.endswith("/charlist.txt"):
+            return b"<html>404</html>"
+        return fake_fetch(url)
+
+    monkeypatch.setattr(download, "fetch", characters_broken)
+    with pytest.raises(ValueError):
+        download.main([], raw_dir=tmp_path)
+    manifest = json.loads((tmp_path / download.MANIFEST_NAME).read_text("utf-8"))
+    assert set(manifest) == {"makemeahanzi-dictionary", "hsk30-words"}
+
+
 def test_main_writes_files_and_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
 ) -> None:
     (tmp_path / download.CEDICT_GZ_NAME).write_bytes(
         gzip.compress(CEDICT_SAMPLE.encode("utf-8"))
     )
-    monkeypatch.setattr(download, "fetch", lambda url: MMAH_SAMPLE.encode("utf-8"))
+    monkeypatch.setattr(download, "fetch", fake_fetch)
     assert download.main([], raw_dir=tmp_path) == 0
     manifest = json.loads((tmp_path / download.MANIFEST_NAME).read_text("utf-8"))
-    assert set(manifest) == {"cc-cedict", "makemeahanzi-dictionary"}
+    assert set(manifest) == {
+        "cc-cedict",
+        "makemeahanzi-dictionary",
+        "hsk30-words",
+        "hsk30-characters",
+    }
 
 
 def test_main_returns_1_when_cedict_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
 ) -> None:
-    monkeypatch.setattr(download, "fetch", lambda url: MMAH_SAMPLE.encode("utf-8"))
+    monkeypatch.setattr(download, "fetch", fake_fetch)
     assert download.main([], raw_dir=tmp_path) == 1
     assert (tmp_path / download.MMAH_OUT_NAME).exists()
+    assert (tmp_path / download.HSK_WORDS.out_name).exists()
