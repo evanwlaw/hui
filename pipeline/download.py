@@ -11,6 +11,9 @@ Sources:
   traditional (Taiwan). The versioned .tsv.gz is unzipped; each list's README
   is saved next to it, because it holds the source credits the license asks
   to keep with copies.
+- Unihan (Unicode License v3), pinned to Unicode 18.0.0. Only
+  Unihan_Readings.txt is kept from the zip: character readings and how often
+  each reading is used.
 
 Usage: python -m pipeline.download [--force]
 """
@@ -21,11 +24,13 @@ import argparse
 import datetime
 import gzip
 import hashlib
+import io
 import json
 import os
 import re
 import sys
 import tempfile
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -120,6 +125,21 @@ SHIBERU_TRADITIONAL = ShiberuList(
     readme_out_name="shiberu_zh_hant_frequency_2026_README.txt",
     min_entries=55_000,
 )
+
+UNICODE_VERSION = "18.0.0"
+UNIHAN_URL = f"https://www.unicode.org/Public/{UNICODE_VERSION}/ucd/Unihan.zip"
+UNIHAN_LICENSE_URL = "https://www.unicode.org/license.txt"
+UNIHAN_MEMBER = "Unihan_Readings.txt"
+UNIHAN_OUT_NAME = "unihan_readings.txt"
+# Fields the merge uses; each must be present, with at least this many lines.
+UNIHAN_FIELDS = {
+    "kHanyuPinlu": 3_000,
+    "kHanyuPinyin": 30_000,
+    "kMandarin": 40_000,
+    "kXHC1983": 10_000,
+}
+# U+4E2A<tab>kMandarin<tab>gè
+UNIHAN_LINE = re.compile(r"^U\+[0-9A-F]{4,6}\t\w+\t\S")
 
 # Traditional Simplified [pin1 yin1] /def 1/def 2/
 CEDICT_LINE = re.compile(r"^\S+ \S+ \[[^\]]*\] /.*/$")
@@ -249,6 +269,37 @@ def check_shiberu(text: str, min_entries: int) -> int:
     if entries < min_entries:
         raise ValueError(f"Shiberu list has {entries} words, expected >= {min_entries}")
     return entries
+
+
+def check_unihan(
+    text: str, version: str = UNICODE_VERSION, fields: dict[str, int] = UNIHAN_FIELDS
+) -> dict[str, int]:
+    """Unihan_Readings.txt text in, number of lines per needed field out.
+
+    Raises ValueError if the header names another Unicode version, a data
+    line is malformed, or a needed field has fewer lines than expected.
+    """
+    if f"# Unicode Version {version}" not in text[:2000]:
+        raise ValueError(f"Unihan file is not Unicode {version}")
+    counts = dict.fromkeys(fields, 0)
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        if not UNIHAN_LINE.match(line):
+            raise ValueError(f"Unihan line {line_number} is malformed: {line!r}")
+        field = line.split("\t", 2)[1]
+        if field in counts:
+            counts[field] += 1
+    too_few = {field: n for field, n in counts.items() if n < fields[field]}
+    if too_few:
+        raise ValueError(f"Unihan fields with too few lines: {too_few}")
+    return counts
+
+
+def unzip_member(data: bytes, member: str) -> bytes:
+    """Zip archive bytes and a file name in, that file's bytes out."""
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        return archive.read(member)
 
 
 def save_atomic(data: bytes, dest: Path) -> None:
@@ -406,6 +457,36 @@ def download_shiberu(
     )
 
 
+def download_unihan(raw_dir: Path, force: bool, now: str) -> dict[str, Any] | None:
+    """Fetch Unihan.zip for the pinned Unicode version; save its readings file.
+
+    Returns a manifest record, or None if skipped.
+    """
+    out_path = raw_dir / UNIHAN_OUT_NAME
+    if out_path.exists() and not force:
+        print(f"skip  {out_path.name} (exists; use --force to redo)")
+        return None
+    archive = fetch(UNIHAN_URL)
+    data = unzip_member(archive, UNIHAN_MEMBER)
+    counts = check_unihan(data.decode("utf-8"))
+    save_atomic(data, out_path)
+    print(f"ok    {out_path.name} (Unicode {UNICODE_VERSION})")
+    return make_record(
+        UNIHAN_URL,
+        data,
+        now,
+        {
+            "file": out_path.name,
+            "zip_member": UNIHAN_MEMBER,
+            "zip_sha256": sha256_hex(archive),
+            "unicode_version": UNICODE_VERSION,
+            "license": "Unicode License v3",
+            "license_url": UNIHAN_LICENSE_URL,
+            "field_lines": counts,
+        },
+    )
+
+
 def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
     """Command-line args in, exit code out (1 if a source is still missing)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -434,6 +515,7 @@ def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
             "shiberu-traditional",
             lambda: download_shiberu(SHIBERU_TRADITIONAL, raw_dir, args.force, now),
         ),
+        ("unihan-readings", lambda: download_unihan(raw_dir, args.force, now)),
     ]
     for name, step in steps:
         record = step()

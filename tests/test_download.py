@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import dataclasses
 import gzip
+import io
 import json
 import os
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +45,43 @@ MMAH_SAMPLE = "\n".join(
         {"character": "长", "pinyin": ["cháng", "zhǎng"]},
     ]
 ) + "\n"
+
+# Real lines from Unihan_Readings.txt (Unicode 18.0.0), header shortened.
+UNIHAN_SAMPLE = """\
+# Unihan_Readings.txt
+# Date: 2026-07-31 00:00:00 GMT [KL]
+# Unicode Version 18.0.0
+#
+U+4E2A\tkHanyuPinlu\tgè(11693) ge(1891) gě(18)
+U+4E2A\tkHanyuPinyin\t10103.010:gè,gàn
+U+4E2A\tkMandarin\tgè
+U+4E2A\tkXHC1983\t0373.090:gě 0373.120:gè
+U+4EEC\tkHanyuPinlu\tmen(14950)
+U+4EEC\tkMandarin\tmen
+U+4EEC\tkXHC1983\t0777.030:men
+U+884C\tkHanyuPinlu\txíng(2943) háng(218)
+U+884C\tkHanyuPinyin\t20811.060:háng,xìng,xíng,hàng,héng
+U+884C\tkMandarin\txíng
+U+884C\tkXHC1983\t0442.080:háng 0443.050:hàng 0460.010:héng 1290.030:xíng
+U+957F\tkHanyuPinlu\tzhǎng(1879) cháng(1179)
+U+957F\tkMandarin\tzhǎng
+U+957F\tkXHC1983\t0121.040:cháng 1456.020:zhǎng
+"""
+UNIHAN_FEW = dict.fromkeys(download.UNIHAN_FIELDS, 1)
+
+
+def make_zip(files: dict[str, str]) -> bytes:
+    """File names and texts in, the bytes of a zip archive holding them out."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, text in files.items():
+            archive.writestr(name, text)
+    return buffer.getvalue()
+
+
+UNIHAN_ZIP = make_zip(
+    {"Unihan_Readings.txt": UNIHAN_SAMPLE, "Unihan_Variants.txt": "# not needed\n"}
+)
 
 
 # --- fetch ---------------------------------------------------------------
@@ -344,6 +383,53 @@ def test_check_shiberu_rejects_html_error_page() -> None:
         download.check_shiberu("<html>404</html>", 1)
 
 
+# --- check_unihan / unzip_member ----------------------------------------
+
+
+def test_check_unihan_counts_needed_fields() -> None:
+    counts = download.check_unihan(UNIHAN_SAMPLE, fields=UNIHAN_FEW)
+    assert counts == {"kHanyuPinlu": 4, "kHanyuPinyin": 2, "kMandarin": 4, "kXHC1983": 4}
+
+
+def test_check_unihan_rejects_other_version() -> None:
+    with pytest.raises(ValueError, match="18.0.0"):
+        download.check_unihan(UNIHAN_SAMPLE.replace("18.0.0", "17.0.0"), fields=UNIHAN_FEW)
+
+
+def test_check_unihan_rejects_malformed_line() -> None:
+    broken = UNIHAN_SAMPLE.replace("U+884C\tkMandarin\txíng", "U+884C kMandarin xíng")
+    with pytest.raises(ValueError, match="malformed"):
+        download.check_unihan(broken, fields=UNIHAN_FEW)
+
+
+def test_check_unihan_rejects_missing_field() -> None:
+    no_pinlu = "\n".join(
+        line for line in UNIHAN_SAMPLE.splitlines() if "kHanyuPinlu" not in line
+    )
+    with pytest.raises(ValueError, match="kHanyuPinlu"):
+        download.check_unihan(no_pinlu, fields=UNIHAN_FEW)
+
+
+def test_check_unihan_rejects_too_few() -> None:
+    with pytest.raises(ValueError, match="too few"):
+        download.check_unihan(UNIHAN_SAMPLE, fields={**UNIHAN_FEW, "kMandarin": 5})
+
+
+def test_check_unihan_rejects_html_error_page() -> None:
+    with pytest.raises(ValueError):
+        download.check_unihan("<html>404</html>", fields=UNIHAN_FEW)
+
+
+def test_unzip_member_reads_one_file() -> None:
+    data = download.unzip_member(UNIHAN_ZIP, "Unihan_Readings.txt")
+    assert data.decode("utf-8") == UNIHAN_SAMPLE
+
+
+def test_unzip_member_missing_file_raises() -> None:
+    with pytest.raises(KeyError):
+        download.unzip_member(UNIHAN_ZIP, "Unihan_Nope.txt")
+
+
 # --- prepare_cedict / download_mmah / download_hsk / main ---------------
 
 
@@ -355,6 +441,8 @@ def small_minimums(monkeypatch: pytest.MonkeyPatch) -> None:
     real_cedict, real_mmah = download.check_cedict, download.check_mmah
     monkeypatch.setattr(download, "check_cedict", lambda t: real_cedict(t, 1))
     monkeypatch.setattr(download, "check_mmah", lambda t: real_mmah(t, 1))
+    real_unihan = download.check_unihan
+    monkeypatch.setattr(download, "check_unihan", lambda t: real_unihan(t, fields=UNIHAN_FEW))
     for name in ("HSK_WORDS", "HSK_CHARACTERS", "SHIBERU_SIMPLIFIED", "SHIBERU_TRADITIONAL"):
         small = dataclasses.replace(getattr(download, name), min_entries=1)
         monkeypatch.setattr(download, name, small)
@@ -372,6 +460,8 @@ def fake_fetch(url: str) -> bytes:
         return gzip.compress(SHIBERU_SAMPLE.encode("utf-8"))
     if url.startswith(download.SHIBERU_BASE_URL) and url.endswith("-README.txt"):
         return SHIBERU_README
+    if url == download.UNIHAN_URL:
+        return UNIHAN_ZIP
     raise AssertionError(f"unexpected URL {url}")
 
 
@@ -539,6 +629,45 @@ def test_download_shiberu_stops_if_license_changed(
     assert not (tmp_path / download.SHIBERU_SIMPLIFIED.readme_out_name).exists()
 
 
+def test_download_unihan_fetches_pinned_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    seen: list[str] = []
+    monkeypatch.setattr(download, "fetch", lambda url: seen.append(url) or fake_fetch(url))
+    record = download.download_unihan(tmp_path, force=False, now="t")
+    assert record is not None
+    assert seen == ["https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip"]
+    assert record["unicode_version"] == "18.0.0"
+    assert record["license"] == "Unicode License v3"
+    assert record["zip_sha256"] == download.sha256_hex(UNIHAN_ZIP)
+    assert record["field_lines"]["kHanyuPinlu"] == 4
+    # Only the readings file is kept, unzipped.
+    assert (tmp_path / "unihan_readings.txt").read_text("utf-8") == UNIHAN_SAMPLE
+    assert [path.name for path in tmp_path.iterdir()] == ["unihan_readings.txt"]
+
+
+def test_download_unihan_skips_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / download.UNIHAN_OUT_NAME).write_text("existing")
+
+    def no_network(url: str) -> bytes:
+        raise AssertionError("should not fetch")
+
+    monkeypatch.setattr(download, "fetch", no_network)
+    assert download.download_unihan(tmp_path, force=False, now="t") is None
+
+
+def test_download_unihan_wrong_version_is_not_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    old = make_zip({"Unihan_Readings.txt": UNIHAN_SAMPLE.replace("18.0.0", "17.0.0")})
+    monkeypatch.setattr(download, "fetch", lambda url: old)
+    with pytest.raises(ValueError):
+        download.download_unihan(tmp_path, force=False, now="t")
+    assert not (tmp_path / download.UNIHAN_OUT_NAME).exists()
+
+
 def test_main_records_earlier_sources_when_a_later_one_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
 ) -> None:
@@ -570,6 +699,7 @@ def test_main_writes_files_and_manifest(
         "hsk30-characters",
         "shiberu-simplified",
         "shiberu-traditional",
+        "unihan-readings",
     }
 
 

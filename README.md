@@ -34,6 +34,7 @@ flowchart LR
 | [HSK 3.0 word and character lists](https://github.com/elkmovie/hsk30) by Pleco Inc. (commit `7f3d4fd`), from the official standard GF0025-2021 (source: [www.chinesetest.cn](https://www.chinesetest.cn)) | Learning order: HSK level of each word and character, handwriting lists | [MIT](https://github.com/elkmovie/hsk30/blob/master/LICENSE), © 2021 Pleco Inc. See note below. |
 | [Shiberu Chinese (Mandarin) Word Frequency List 2026](https://shiberu.app/chinese-frequency-list) by Shiberu | Word frequency, Simplified (mainland) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Shiberu Traditional Chinese (Taiwan) Word Frequency List 2026](https://shiberu.app/traditional-chinese-frequency-list) by Shiberu | Word frequency, Traditional (Taiwan) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Unihan database](https://www.unicode.org/reports/tr38/) (Unicode 18.0.0) `Unihan_Readings.txt`, by Unicode, Inc. | Character readings and how often each reading is used, to tell which reading a word uses (一个 → 个 gè) and to add readings CC-CEDICT lacks (钥 yào) | [Unicode License v3](https://www.unicode.org/license.txt) |
 
 Notes:
 - MDBG does not allow scripted downloads of CC-CEDICT. Download
@@ -50,3 +51,7 @@ Notes:
   collections (Zhihu, Baidu Tieba, Hupu, PTT, Dcard), OpenSubtitles and Chinese
   Wikipedia. Their full source credits are in
   [data/build/LICENSE](data/build/LICENSE).
+- From Unihan only these reading fields are used: `kHanyuPinlu` (reading
+  frequencies from the *Xiandai Hanyu Pinlu Cidian*), `kXHC1983` (readings in
+  the *Xiandai Hanyu Cidian*), `kHanyuPinyin` (readings in the *Hanyu Da
+  Zidian*) and `kMandarin` (most customary reading).

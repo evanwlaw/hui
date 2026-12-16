@@ -107,5 +107,19 @@ Each part of this data keeps the license of the source it comes from:
      The lists hold statistics about the texts (which words occur and how
      often), not the texts.
 
+5. Unihan database (Unicode Character Database) - Unihan_Readings.txt
+   Source:    https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip
+              (Unicode 18.0.0); documentation: https://www.unicode.org/reports/tr38/
+   Author:    Unicode, Inc.
+   License:   Unicode License v3 - https://www.unicode.org/license.txt
+              Copyright (c) 1991-2026 Unicode, Inc.
+   Changes:   Only the reading fields kHanyuPinlu, kXHC1983, kHanyuPinyin and
+              kMandarin are used: to choose which reading of a character a
+              word uses, and to add readings CC-CEDICT lacks. Readings were
+              converted from tone marks to tone numbers and reformatted into
+              JSON.
+   Texts:     The Unicode License v3, with its copyright and permission
+              notice, is in Unicode-License-v3.txt in this directory.
+
 The exact source files used for a build, with download dates and SHA-256
 hashes, are recorded by pipeline/download.py in data/raw/sources.json.
