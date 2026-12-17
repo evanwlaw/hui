@@ -121,5 +121,46 @@ Each part of this data keeps the license of the source it comes from:
    Texts:     The Unicode License v3, with its copyright and permission
               notice, is in Unicode-License-v3.txt in this directory.
 
+6. 普通话异读词审音表 (Table of Mandarin Words with Reviewed Variant
+   Pronunciations), 1985
+   Source:    https://zh.wikisource.org/w/index.php?oldid=2550568
+              (Wikisource transcription, revision 2550568)
+   Author:    Approved December 1985 by the State Language Commission, the
+              State Education Commission and the Ministry of Radio and
+              Television of the People's Republic of China.
+   License:   Public domain: an official government document, to which the
+              Copyright Law of the People's Republic of China does not apply
+              (Article 5(1)), as marked on Wikisource
+              (https://zh.wikisource.org/wiki/Template:PD-PRC-exempt).
+   Changes:   Where the table gives a character one reading in every word
+              (统读), that reading settles disagreements about the pinyin of
+              phrases CC-CEDICT doesn't list (pronunciation_source
+              "shenyin-1985"). Readings were converted from tone marks to
+              tone numbers.
+
+7. g2pW pronunciation model (predictions only)
+   Source:    https://huggingface.co/YC-Chen/g2pW
+              (revision fb4784f7dce8466a53dd4f3552f5a4c5b657b90c, file
+              G2PWModel-v2-onnx.zip); code: https://github.com/GitYCC/g2pW
+              Tokenizer: https://huggingface.co/google-bert/bert-base-chinese
+              (revision 8f23c25b06e129b6c986331a13d8d025a92cf0ea)
+   License:   Model weights and code: Apache License 2.0, as stated by their
+              authors. Tokenizer: Apache License 2.0.
+              https://www.apache.org/licenses/LICENSE-2.0
+              The model itself is not included or redistributed here; only
+              its predicted pinyin for phrases is used.
+   Unresolved: g2pW was trained on the CPP dataset (from the g2pM project),
+              which has no stated license. Whether the training data's terms
+              affect the use of the model's predictions has not been
+              established; this notice does not claim that commercial use
+              of the predictions is cleared. It must be resolved before
+              public release: documenting the question does not establish
+              permission.
+   Changes:   Predictions are compared with a dictionary-based guess. Where
+              the two agree, the pinyin is marked "inferred" (source
+              "consensus"); where pinyin shown comes from g2pW alone, it is
+              marked "unverified" (source "g2pw").
+
 The exact source files used for a build, with download dates and SHA-256
-hashes, are recorded by pipeline/download.py in data/raw/sources.json.
+hashes, are recorded by pipeline/download.py and pipeline/predict_g2pw.py in
+data/raw/sources.json.

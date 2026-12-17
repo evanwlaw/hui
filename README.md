@@ -35,6 +35,8 @@ flowchart LR
 | [Shiberu Chinese (Mandarin) Word Frequency List 2026](https://shiberu.app/chinese-frequency-list) by Shiberu | Word frequency, Simplified (mainland) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Shiberu Traditional Chinese (Taiwan) Word Frequency List 2026](https://shiberu.app/traditional-chinese-frequency-list) by Shiberu | Word frequency, Traditional (Taiwan) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Unihan database](https://www.unicode.org/reports/tr38/) (Unicode 18.0.0) `Unihan_Readings.txt`, by Unicode, Inc. | Character readings and how often each reading is used, to tell which reading a word uses (一个 → 个 gè) and to add readings CC-CEDICT lacks (钥 yào) | [Unicode License v3](https://www.unicode.org/license.txt) |
+| [普通话异读词审音表](https://zh.wikisource.org/w/index.php?oldid=2550568) (1985), Wikisource transcription, revision 2550568 | The official mainland ruling on disputed readings: where it reads a character one way in every word (统读, e.g. 究 jiū), it settles disagreements about phrase pinyin | Public domain: an official government document, excluded from copyright by Article 5(1) of the PRC Copyright Law ([as marked on Wikisource](https://zh.wikisource.org/wiki/Template:PD-PRC-exempt)) |
+| [g2pW](https://github.com/GitYCC/g2pW) pronunciation model ([YC-Chen/g2pW](https://huggingface.co/YC-Chen/g2pW), revision `fb4784f`, `G2PWModel-v2-onnx.zip`) with the [bert-base-chinese](https://huggingface.co/google-bert/bert-base-chinese) tokenizer (revision `8f23c25`) | A second opinion on the pinyin of phrases CC-CEDICT doesn't list (长时间 → cháng). Run separately; only its predictions are used, the model is not redistributed | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) (model weights, code and tokenizer). Training data: no stated license, see note below. |
 
 Notes:
 - MDBG does not allow scripted downloads of CC-CEDICT. Download
@@ -55,3 +57,24 @@ Notes:
   frequencies from the *Xiandai Hanyu Pinlu Cidian*), `kXHC1983` (readings in
   the *Xiandai Hanyu Cidian*), `kHanyuPinyin` (readings in the *Hanyu Da
   Zidian*) and `kMandarin` (most customary reading).
+- The 审音表 is used as transcribed on Wikisource, pinned to one revision;
+  the government's own copy is a scanned PDF. Only its 统读 ("one reading in
+  every word") entries are applied automatically, and three that the 2016
+  revision draft changes (荫, 粳, 剽) are sent to manual review instead.
+- **g2pW's training data has an unresolved license question.** The model was
+  trained on the CPP dataset (from the g2pM project), which has no stated
+  license. The model weights and code are Apache-2.0, but whether the
+  training data's terms affect the use of the model's predictions has not
+  been established, so commercial-use compliance should not be considered
+  settled. **It must be resolved before public release: documenting the
+  question does not establish permission.** g2pW's answers are only ever
+  marked "unverified" or used as one of two agreeing opinions, never as
+  checked data, and they are kept in their own file
+  (`data/raw/g2pw_readings.json`), apart from hand-checked corrections
+  (`curation/pronunciations.tsv`).
+- g2pW runs only in its own environment (`requirements-g2pw.txt`, about
+  2.3 GB with PyTorch): `python -m pipeline.predict_g2pw`. Nothing else in
+  the pipeline imports it, and the API never does.
+- g2pW follows Taiwan pronunciation (研究 yán jiù); HUIYI teaches mainland
+  pronunciation, so a known Taiwan reading from g2pW is never preferred over
+  the mainland one.

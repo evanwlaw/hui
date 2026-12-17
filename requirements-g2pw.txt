@@ -1,0 +1,11 @@
+# Only for pipeline/predict_g2pw.py, in its own environment (.venv-g2pw).
+# Never install these into .venv, and the API must never import them.
+# Versions are the ones used to evaluate g2pW (December 2026).
+g2pw==0.1.2
+onnxruntime==1.32.0
+transformers==5.27.1
+# g2pw imports torch but doesn't declare it.
+torch==2.15.0
+numpy==2.5.5
+tqdm==4.70.2
+requests==2.34.2

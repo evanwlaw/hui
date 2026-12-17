@@ -1,5 +1,6 @@
 # Python
 .venv/
+.venv-g2pw/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -10,6 +11,9 @@ __pycache__/
 
 # Raw downloaded data (big, re-downloadable, separate licenses)
 data/raw/
+
+# Generated review lists (rebuilt by python -m pipeline.resolve_pronunciations)
+data/review/
 
 # Claude personal settings (your local overrides)
 .claude/settings.local.json
