@@ -1,0 +1,248 @@
+# Phrases from the frequency lists that aren't ordinary standalone words, and
+# how the app may use them. Read by pipeline/learning_use.py on every build;
+# edit by hand. Words not listed are standalone flashcards.
+# Being listed says nothing against the phrase as language: valid says
+# whether it is real Mandarin, use says what the app does with it.
+#   word           the simplified phrase, as in the vocabulary
+#   rank           frequency rank when reviewed (empty if none); for reference only
+#   kind           segmentation error: the word splitter cut across word
+#                    boundaries (了以 = …了 + 以…); not a unit of Mandarin
+#                  misspelling: a typo for another word (自已 -> 自己)
+#                  spelling variant: a real but non-standard spelling (什麽, 特的)
+#                  construction: grammatical pattern, clear only in a sentence (之日起)
+#                  colloquial expression: spoken usage that needs a sentence (都值)
+#                  context reading: the reading depends on the meaning (一场)
+#                  dictionary word: a real entry in a rare sense, but its corpus
+#                    count mostly comes from pieces (时会)
+#                  proper name, slang
+#   valid          no only for segmentation errors and misspellings
+#   use            contextual: searchable; exercises only inside a sentence
+#                  reference: searchable, no exercises
+#                  excluded: never shown (only for valid = no)
+#   standard_form  for misspellings and spelling variants: the word to learn
+#   why            what it is, with a source where one exists
+word	rank	kind	valid	use	standard_form	why
+一场	854	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+这场	1956	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+般的	3231	construction	yes	contextual		…般的 'like a …' (梦一般的)
+的的	4340	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/的的 dí dí 'clear, bright' (literary). The corpus count is mostly doubled 的 (以…为目的的, typos), so no exercises
+了以	6866	segmentation error	no	excluded		particle 了 + the next word
+甚么	7006	spelling variant	yes	reference	什么	older written form of 什么 (CC-CEDICT 甚麼 'variant of 什麼')
+时会	7322	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/时会: shí huì 'opportune moment' (classical); corpus hits are mostly …时 + 会…. The dictionary word is kept with its dictionary reading; no exercises, since the corpus count mostly comes from pieces
+不上	7503	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/不上: bù shàng 'less than; cannot' (mostly literary); everyday use is inside 跟不上, 比不上. The dictionary word is kept with its dictionary reading; no exercises, since the corpus count mostly comes from pieces
+那场	7712	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+了近	9111	segmentation error	no	excluded		particle 了 + the next word
+地将	9256	segmentation error	no	excluded		地 + the next word
+两场	9429	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+自已	10934	misspelling	no	excluded	自己	common typo for 自己 zì jǐ (已 yǐ 'already' for 己 jǐ 'self')
+我个	11160	segmentation error	no	excluded		piece of 我个人
+吐出来	11554	context reading	yes	contextual		tǔ 'spit out' or tù 'vomit'
+万个	11836	construction	yes	contextual		number + classifier, from 上万个 / 几万个
+了下	12257	colloquial expression	yes	contextual		V了下 = V了一下 'did … a bit' (看了下)
+地被	12688	segmentation error	no	excluded		地 + the next word
+地向	13383	segmentation error	no	excluded		地 + the next word
+之日起	13425	construction	yes	contextual		fixed legal frame 自…之日起 'from the date of …'
+的么	13634	construction	yes	contextual		sentence-final 的 + 么 (是这样的么?)
+了有	14469	segmentation error	no	excluded		particle 了 + the next word
+地问	14732	segmentation error	no	excluded		地 + the next word
+首场	15136	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+没和	16103	construction	yes	contextual		没 + 和 'didn't … with' (没和他说); readable, not a unit
+时应	16368	segmentation error	no	excluded		cut across a word boundary around 应
+但当	16802	construction	yes	contextual		但 + 当 'but when' (但当他…时)
+真得	16900	colloquial expression	yes	contextual		真 + 得 děi 'really have to' (真得走了); also a common misspelling of 真的, so not redirected
+了会	17228	colloquial expression	yes	contextual		V了会(儿) 'for a while' (等了会)
+了要	17320	segmentation error	no	excluded		particle 了 + the next word
+一卷	17642	context reading	yes	contextual		juǎn 'a roll' or juàn 'a volume'
+三场	17794	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+地用	18194	segmentation error	no	excluded		地 + the next word
+一朝	18375	context reading	yes	contextual		zhāo 'one day' (一朝一夕) or cháo 'one dynasty'
+每场	19392	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+地想	19475	segmentation error	no	excluded		地 + the next word
+了上	19586	segmentation error	no	excluded		particle 了 + the next word
+几场	19687	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+什麽	20812	spelling variant	yes	reference	什么	written with the traditional 麽 (CC-CEDICT lists 麽 forms as variants of 么); same word as 什么
+的对	20885	segmentation error	no	excluded		的 + the next word
+地站	21017	segmentation error	no	excluded		地 + the next word
+这行	21554	context reading	yes	contextual		háng 'this line of work' (干这行) or xíng 'this works' (这行吗)
+整场	21633	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+多场	22654	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+了为	23950	segmentation error	no	excluded		particle 了 + the next word
+将球	24439	construction	yes	contextual		将 (= 把) + object: 将球踢进 'kick the ball in'
+检查和	25239	segmentation error	no	excluded		检查 + the conjunction 和
+了长	25280	segmentation error	no	excluded		particle 了 + the next word
+了前	25454	segmentation error	no	excluded		particle 了 + the next word
+了去	25655	segmentation error	no	excluded		particle 了 + the next word
+的往	25815	segmentation error	no	excluded		的 + the next word
+了用	26792	segmentation error	no	excluded		particle 了 + the next word
+吐出	27116	context reading	yes	contextual		tǔ 'spit out' or tù 'vomit'
+了让	27291	segmentation error	no	excluded		particle 了 + the next word
+重重的	27534	context reading	yes	contextual		zhòng zhòng 'heavy' or chóng chóng 'layer upon layer'
+单场	27551	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+了对	27840	segmentation error	no	excluded		particle 了 + the next word
+真是假	28104	segmentation error	no	excluded		piece of 是真是假 'true or false', where 是 is shì
+的看	28455	segmentation error	no	excluded		的 + the next word
+为对	28648	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+的等	29145	segmentation error	no	excluded		的 + the next word
+了高	29218	segmentation error	no	excluded		particle 了 + the next word
+百个	29410	construction	yes	contextual		number + classifier, from 几百个 / 数百个
+了手	30166	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/了手: liǎo shǒu 'to finish' (literary); corpus hits are mostly …了 + 手 (下了手). The dictionary word is kept with its dictionary reading; no exercises, since the corpus count mostly comes from pieces
+个面	30725	segmentation error	no	excluded		piece of 给个面子
+了门	31069	segmentation error	no	excluded		particle 了 + the next word
+盛放	31589	context reading	yes	contextual		shèng fàng 'in full bloom' or chéng fàng 'to hold (in a container)'
+四场	31767	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+般地	32752	construction	yes	contextual		…般地 'like a …' (奇迹般地)
+了爱	33939	segmentation error	no	excluded		particle 了 + the next word
+了比	34396	segmentation error	no	excluded		particle 了 + the next word
+石头砸	34935	construction	yes	contextual		subject + verb, from 石头砸了脚
+了向	35117	segmentation error	no	excluded		particle 了 + the next word
+地走了	35453	segmentation error	no	excluded		地 + the next word
+少华	35808	proper name	yes	reference		given name
+亿个	36079	construction	yes	contextual		number + classifier, from 上亿个
+将本	36138	segmentation error	no	excluded		piece of 将本求利 / 将本次
+的未	36399	segmentation error	no	excluded		的 + the next word
+着要	36607	segmentation error	no	excluded		着 + the next word
+愿为	37077	construction	yes	contextual		愿 + 为: wèi 'willing to … for' (愿为你) or wéi 'willing to be' (愿为奴); both readings kept
+特的	37175	spelling variant	yes	reference	特地	Variant of 特地 'specially' (汉典 https://www.zdic.net/hans/特的: tè de / tè dì)
+的说	37571	segmentation error	no	excluded		的 + the next word
+千个	37647	construction	yes	contextual		number + classifier, from 几千个 / 上千个
+彷佛	38888	spelling variant	yes	reference	仿佛	variant spelling of 仿佛 fǎng fú (CC-CEDICT 彷彿 / 仿佛 fang3 fu2)
+前应	39038	segmentation error	no	excluded		cut across a word boundary around 应 (…前 + 应该…)
+扎西	39496	proper name	yes	reference		Tibetan given name Tashi
+地朝	39795	segmentation error	no	excluded		地 + the next word
+康师傅	39950	proper name	yes	reference		instant-noodle brand
+了到	40219	segmentation error	no	excluded		particle 了 + the next word
+了能	40456	segmentation error	no	excluded		particle 了 + the next word
+怎麽	41032	spelling variant	yes	reference	怎么	written with the traditional 麽 (CC-CEDICT lists 麽 forms as variants of 么); same word as 怎么
+地会	42556	segmentation error	no	excluded		地 + the next word
+了行	42858	segmentation error	no	excluded		particle 了 + the next word
+阿扎尔	42998	proper name	yes	reference		transliterated name (Hazard, Azhar)
+了看	43178	segmentation error	no	excluded		particle 了 + the next word
+没当	43258	construction	yes	contextual		没 + 当: dàng (没当回事) or dāng (没当上)
+的直	43335	segmentation error	no	excluded		的 + the next word
+五场	43423	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+地拉	43672	segmentation error	no	excluded		地 + the next word
+的度	44015	segmentation error	no	excluded		的 + the next word
+令狐冲	44049	proper name	yes	reference		character in Jin Yong's 笑傲江湖
+了来	44174	segmentation error	no	excluded		particle 了 + the next word
+将人	44372	construction	yes	contextual		将 (= 把) + object: 将人送走
+这麽	44613	spelling variant	yes	reference	这么	written with the traditional 麽 (CC-CEDICT lists 麽 forms as variants of 么); same word as 这么
+着去	45447	segmentation error	no	excluded		着 + the next word
+地学	46752	segmentation error	no	excluded		地 + the next word
+那麽	46934	spelling variant	yes	reference	那么	written with the traditional 麽 (CC-CEDICT lists 麽 forms as variants of 么); same word as 那么
+为从	47031	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/为从: wéi cóng 'act as an accomplice' (legal); corpus hits are mostly 为 + 从…. The dictionary word is kept with its dictionary reading; no exercises, since the corpus count mostly comes from pieces
+场场	47318	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+贴子	47635	misspelling	no	excluded	帖子	misspelling of 帖子 tiě zi '(forum) post' (CC-CEDICT tie3 zi5)
+了非	47685	segmentation error	no	excluded		particle 了 + the next word
+了过	48130	segmentation error	no	excluded		particle 了 + the next word
+西柏坡	49158	proper name	yes	reference		village in Hebei, CPC headquarters 1948-49
+包中	49166	construction	yes	contextual		包 + 中 'in the bag' (放入包中, 背包中): bāo zhōng. The betting slang bāo zhòng has no source, so it was dropped
+已为	49405	construction	yes	contextual		已 + 为: wéi 'already is' (已为人母) or wèi 'already for' (已为你准备); both readings kept
+将车	49623	construction	yes	contextual		将 jiāng (= 把) + object: 将车停在 'park the car' (CC-CEDICT 将 jiang1 'used like 把')
+了车	50043	segmentation error	no	excluded		particle 了 + the next word
+似得	50212	misspelling	no	excluded	似的	misspelling of 似的 shì de (CC-CEDICT shi4 de5, Taiwan pr. si4 de5)
+着用	50261	segmentation error	no	excluded		cut across a word boundary
+长点	51033	construction	yes	contextual		长 + 点(儿): zhǎng 'grow a bit' (长点心) or cháng 'a bit longer'
+有假	51196	segmentation error	no	excluded		有 + 假期 / 假货 / 假的: jià or jiǎ depending on the next word
+个字符	51226	construction	yes	contextual		classifier + noun, from N个字符
+的至	51350	segmentation error	no	excluded		的 + the next word
+了像	52101	segmentation error	no	excluded		particle 了 + the next word
+空房	52591	context reading	yes	contextual		kōng fáng 'an empty room' or kòng fáng 'a vacant room'
+单的	52717	segmentation error	no	excluded		的 + the next word
+的别	54113	segmentation error	no	excluded		的 + the next word
+着有	54222	segmentation error	no	excluded		着 + 有; sometimes a misspelling of 著有
+将手	54470	construction	yes	contextual		将 (= 把) + object: 将手放下
+还生	55485	segmentation error	no	excluded		还 hái + the next word (还生气, 还生活)
+于为	55568	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+给毁	55632	colloquial expression	yes	contextual		passive 给 + verb: 给毁了 'got ruined'
+阿扎	55896	proper name	yes	reference		transliterated name piece (阿扎尔, 阿扎伦卡)
+了给	56205	segmentation error	no	excluded		particle 了 + the next word
+之的	56421	segmentation error	no	excluded		piece of 众矢之的 zhòng shǐ zhī dì 'target of public criticism' (CC-CEDICT zhong4 shi3 zhi1 di4; ranked next to it)
+应于	56667	construction	yes	contextual		formal 应于… 'should (be done) by …' (应于三日内)
+美地	56971	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/美地: měi dì 'fertile land' (classical); corpus hits are mostly …美地 (甜美地). The dictionary word is kept with its dictionary reading; no exercises, since the corpus count mostly comes from pieces
+一场场	57360	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+那行	57550	context reading	yes	contextual		xíng 'that works' (那行吧) or háng 'that line of work'
+的慢	57577	segmentation error	no	excluded		的 + the next word
+着名	57698	spelling variant	yes	reference	著名	Old variant spelling of 著名 zhù míng (nonstandard in Simplified today; CC-CEDICT 著名 zhu4 ming2). 着 has no zhù reading in CC-CEDICT, so its own pinyin stays unverified
+正处	58199	segmentation error	no	excluded		piece of 正处于 'is right in' (chǔ) or 正处级 (chù)
+朴树	58449	proper name	yes	reference		the singer Pǔ Shù; also the tree pò shù (CC-CEDICT 朴 po4 Celtis; Wiktionary 朴樹 pòshù)
+地玩	58554	segmentation error	no	excluded		地 + the next word
+三卷	58778	context reading	yes	contextual		juǎn 'rolls' or juàn 'volumes'
+了嘴	58822	segmentation error	no	excluded		particle 了 + the next word
+舍尔	58913	proper name	yes	reference		transliteration -sher (菲舍尔, CC-CEDICT Fei1 she3 er3)
+你种	59893	segmentation error	no	excluded		cut across a word boundary
+天不怕地	60099	segmentation error	no	excluded		piece of the idiom 天不怕地不怕
+着看	60722	segmentation error	no	excluded		着 + the next word
+相的	60727	segmentation error	no	excluded		cut across a word boundary
+着能	61103	segmentation error	no	excluded		着 + the next word
+我种	61417	segmentation error	no	excluded		cut across a word boundary
+人分	61793	segmentation error	no	excluded		cut across a word boundary
+将头	62042	construction	yes	contextual		将 (= 把) + object: 将头抬起
+上应	62332	segmentation error	no	excluded		cut across a word boundary around 应 (…上 + 应该…)
+差太	62378	segmentation error	no	excluded		差 + 太, from 差太多
+撸点	62711	slang	yes	reference		Internet slang; in a web corpus most likely ACG/porn slang ('the arousing part'), possibly 撸点串 'grab some skewers'. Searchable, no exercises
+看行	62828	segmentation error	no	excluded		cut across a word boundary
+个歉	62829	segmentation error	no	excluded		piece of the split verb 道个歉
+大干一场	63131	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+了反	63594	segmentation error	no	excluded		particle 了 + the next word
+下为	64149	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+地地	64695	segmentation error	no	excluded		piece of 地地道道
+了苏	64772	segmentation error	no	excluded		particle 了 + the next word
+了死	64872	segmentation error	no	excluded		particle 了 + the next word
+没为	65046	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+了想	65250	segmentation error	no	excluded		particle 了 + the next word
+华天	65557	proper name	yes	reference		company and hotel name
+得为	65753	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+的定	65793	segmentation error	no	excluded		的 + the next word
+七场	66041	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+的常	66191	segmentation error	no	excluded		的 + the next word
+伽罗	66277	proper name	yes	reference		transliterated name (Garo, Kāla, 独孤伽罗)
+我切	66516	segmentation error	no	excluded		cut across a word boundary
+了心	66843	segmentation error	no	excluded		particle 了 + the next word
+潘玮柏	67300	proper name	yes	reference		the Taiwanese singer Will Pan (Pān Wěibó)
+乱的	67440	construction	yes	contextual		adjective + 的 (乱的那些)
+来场	67974	colloquial expression	yes	contextual		来 + 场 'let's have a …' (来场比赛): chǎng for matches and shows, cháng for events (as in 一场)
+的越	68192	segmentation error	no	excluded		的 + the next word
+了低	68433	segmentation error	no	excluded		particle 了 + the next word
+大曲	68595	context reading	yes	contextual		qū 'liquor yeast' (泸州大曲) or qǔ 'grand suite (music)'
+地活	68879	segmentation error	no	excluded		地 + the next word
+的内	69895	segmentation error	no	excluded		的 + the next word
+着以	70331	segmentation error	no	excluded		cut across a word boundary
+为什麽	70549	spelling variant	yes	reference	为什么	written with the traditional 麽 (CC-CEDICT lists 麽 forms as variants of 么); same word as 为什么
+大乐	70652	context reading	yes	contextual		mostly from 大乐透 lottery (CC-CEDICT 乐透 le4 tou4): dà lè; 汉典 https://www.zdic.net/hans/大乐 also lists dà yuè (classical)
+着向	70883	segmentation error	no	excluded		着 + the next word
+地落	71216	segmentation error	no	excluded		地 + the next word
+了开	71247	segmentation error	no	excluded		particle 了 + the next word
+李的	71351	segmentation error	no	excluded		的 + the next word
+应勇	71630	proper name	yes	reference		person's name (surname 应 Yīng; CC-CEDICT surname 应 Ying1, Taiwan pr. Ying4)
+干死	71875	context reading	yes	contextual		gàn sǐ 'kill / (vulgar) beat' or gān sǐ 'dry up and die' (植物干死了)
+甚麽	71924	spelling variant	yes	reference	什么	written with the traditional 麽 (CC-CEDICT lists 麽 forms as variants of 么); same word as 什么
+划到	72699	construction	yes	contextual		划 + 到: huá 'swipe to' (划到底部) or huà 'assign to' (划到…名下)
+卷上	72792	construction	yes	contextual		N卷 + 上 'on the (exam) paper / scroll' (试卷上, 答在卷上): juàn shàng; juǎn shàng 'roll up' second
+起为	73083	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+了酒	73169	segmentation error	no	excluded		particle 了 + the next word
+给换	73242	colloquial expression	yes	contextual		给 + verb: 给换了 / 给我换
+地都	74109	segmentation error	no	excluded		地 + the next word
+为同	74755	segmentation error	no	excluded		cut across a word boundary around 为 (wéi or wèi depends on what follows)
+了请	75361	segmentation error	no	excluded		particle 了 + the next word
+中得	75466	dictionary word	yes	reference		汉典 https://www.zdic.net/hans/中得: zhōng de 'to accord with' (classical); corpus hits are mostly 中 + 得…. The dictionary word is kept with its dictionary reading; no exercises, since the corpus count mostly comes from pieces
+着来	75546	segmentation error	no	excluded		着 + the next word
+都值	76112	colloquial expression	yes	contextual		这一切都值了 'it was all worth it'
+地人	76504	segmentation error	no	excluded		地 + the next word
+十场	76647	context reading	yes	contextual		classifier 场: cháng for events (下了一场雨), chǎng for shows and matches (一场比赛)
+着大	76774	segmentation error	no	excluded		着 + the next word
+给于	76834	misspelling	no	excluded	给予	misspelling of 给予 jǐ yǔ (CC-CEDICT ji3 yu3)
+这地	77379	colloquial expression	yes	contextual		这地(儿) 'this place'
+了于	77402	segmentation error	no	excluded		particle 了 + the next word
+地干	77406	segmentation error	no	excluded		地 + the next word
+着下	77412	segmentation error	no	excluded		着 + the next word
+不中	77631	construction	yes	contextual		不 + 中: zhòng 'miss' (打不中, 猜不中) or zhōng (不中用; Henan 不中 'no good')
+地流	77972	segmentation error	no	excluded		地 + the next word
+和威廉	78118	construction	yes	contextual		和 + a name 'and William'
+的场	78171	segmentation error	no	excluded		的 + 场
+了出	78223	segmentation error	no	excluded		particle 了 + the next word
+了血	78440	segmentation error	no	excluded		particle 了 + the next word
+包和	78529	segmentation error	no	excluded		cut across a word boundary
+封电子邮件	78794	construction	yes	contextual		classifier + noun, from 一封电子邮件
+了生	79235	segmentation error	no	excluded		particle 了 + the next word
+了白	79269	segmentation error	no	excluded		particle 了 + the next word
+忽的	79445	spelling variant	yes	reference	忽地	Variant of 忽地 'suddenly' (汉典 https://www.zdic.net/hans/忽的 hū de; 教育部國語辭典 hū dì: https://dict.revised.moe.edu.tw/dictView.jsp?ID=82581)

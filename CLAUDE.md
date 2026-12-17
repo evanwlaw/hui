@@ -5,9 +5,6 @@ people who understand spoken Mandarin but can't read characters well.
 ## Naming
 - Product name: HUIYI. Technical identifiers (repo, packages, user agents): `huiyi`.
 - Parent brand: Project Hui (projecthui.com). App URL: learn.projecthui.com.
-- Never append Chinese characters to the product name. Exception: the README
-  heading may carry the subtitle "回忆 → 会意 · from remembering to understanding"
-  as smaller text on its own line (`# HUIYI<br><sub><sub>…</sub></sub>`).
 
 ## Stack
 - pipeline/: Python scripts that build the data. Runs locally only, never deployed.
@@ -32,7 +29,31 @@ people who understand spoken Mandarin but can't read characters well.
   version. You give hints, review, and point out bugs. Never write the first version.
 - Boilerplate (downloading, parsing file formats, config) you may write. Explain it after.
 - When I'm stuck, ask me a guiding question before giving the answer.
-- Never commit or push. I review and commit everything myself.
+- Whenever you write me a commit message, also update the case-study log at
+  ~/.claude/case-studies/huiyi.md: decisions and why, problems hit, lessons
+  learned, timeline. It's source material for a case study on my website.
+
+## How to explain things to me
+- Start from what the user of the app would experience: a short user story,
+  with mockups or examples where they help. Technical details come after.
+- I make every final decision. You recommend; you never decide for me or
+  treat something as decided until I say so.
+- For each choice, say whether it changes anything a user would notice. If it
+  doesn't, say so plainly so I know it's low-stakes, but still let me choose.
+- One choice at a time. Show your recommendation and the main alternative
+  side by side, each with what it means in practice, then ask one plain question.
+- No jargon (join, reference, schema, normalize) without a concrete example.
+- When I ask how others do it (Pleco, dictionaries), look it up and cite it;
+  don't answer from memory.
+- Keep it short. If you need a decision, the message is mostly that decision:
+  the problem in one or two sentences, one real example, the two options in
+  a sentence each, your recommendation, the question. Aim for under 15 lines.
+- Show the problem with one real example from the data (更好 came out
+  gēng hǎo, should be gèng hǎo), not with counts, tables or rule names.
+- Leave out numbers, tables and internal details unless they change my
+  decision. I can ask for more.
+- Don't mix a progress report with a question. If both, put the progress in
+  two or three bullets first, then the question.
 
 ## Code conventions
 - Python 3, standard library first. numpy/pillow only where needed.
