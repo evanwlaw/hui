@@ -1,0 +1,19 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// Runs a production build of the app on real lesson data, so the tests check
+// what would ship and can run while a dev server is open. HUIYI_DATA selects
+// the data folder (default ../data/build/mvp, written by `python -m pipeline.mvp`).
+const PORT = 5199
+
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 180_000,
+  use: { baseURL: `http://localhost:${PORT}` },
+  webServer: {
+    command: `npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
+    env: { HUIYI_DATA: process.env.HUIYI_DATA ?? '../data/build/mvp' },
+  },
+  projects: [{ name: 'phone', use: { ...devices['iPhone 13'], browserName: 'chromium' } }],
+})

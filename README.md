@@ -15,6 +15,25 @@ flowchart LR
     E --> F["App<br/>API + web"]
 ```
 
+## Running the app locally
+
+The browser prototype lives in `web/` and needs Python 3.12 and Node.js.
+Progress is stored in your browser.
+
+```bash
+source .venv/bin/activate
+python -m pipeline.build     # the export, into data/build/
+python -m pipeline.mvp       # the app's lesson data, into data/build/mvp/
+cd web && npm install && npm run dev
+```
+
+Then open the address Vite prints (usually http://localhost:5173).
+
+Tests: `pytest` for the pipeline. In `web/`, `npm test` runs the learning
+logic tests and `npm run e2e` runs the browser tests; the first time, run
+`npx playwright install chromium`. See the [learning design](docs/learning-design.md)
+and the [roadmap](docs/roadmap.md).
+
 ## License
 
 - **Code** in this repository is licensed under the GNU Affero General Public

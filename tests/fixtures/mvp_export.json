@@ -1,0 +1,1997 @@
+{
+ "note": "Real records from the export (python -m pipeline.build, 2026-12-17). Character word lists emptied to keep the file small; nothing else changed.",
+ "words": [
+  {
+   "simplified": "的",
+   "traditional": [
+    "的"
+   ],
+   "readings": [
+    {
+     "pinyin": "de5",
+     "traditional": "的",
+     "definitions": [
+      "of; ~'s (possessive particle)",
+      "(used after an attribute when it modifies a noun)",
+      "(used at the end of a declarative sentence for emphasis)",
+      "(used after a noun, verb or adjective to form a nominal expression, as in 皮革的[pi2 ge2 de5] \"one made of leather\" or 跑堂兒的|跑堂儿的[pao3 tang2 r5 de5] \"a waiter (literally, one who runs back and forth in a restaurant)\" or 新的[xin1 de5] \"new one\")",
+      "also pr. [di4] or [di5] in poetry and songs"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "de5"
+     ]
+    },
+    {
+     "pinyin": "di1",
+     "traditional": "的",
+     "definitions": [
+      "(bound form) a taxi; a cab (abbr. for 的士[di1 shi4])"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "di1"
+     ]
+    },
+    {
+     "pinyin": "di2",
+     "traditional": "的",
+     "definitions": [
+      "really and truly"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "di2"
+     ]
+    },
+    {
+     "pinyin": "di4",
+     "traditional": "的",
+     "definitions": [
+      "(bound form) bull's-eye; target"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "di4"
+     ]
+    }
+   ],
+   "default_reading": "de5",
+   "frequency_rank": 1,
+   "per_million": 57864.859,
+   "traditional_frequency": [
+    {
+     "traditional": "的",
+     "rank": 1,
+     "per_million": 53430.57
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "了",
+   "traditional": [
+    "了",
+    "瞭"
+   ],
+   "readings": [
+    {
+     "pinyin": "le5",
+     "traditional": "了",
+     "definitions": [
+      "(completed action marker)",
+      "(modal particle indicating change of state, situation now)",
+      "(modal particle intensifying preceding clause)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "le5"
+     ]
+    },
+    {
+     "pinyin": "liao3",
+     "traditional": "了",
+     "definitions": [
+      "to finish",
+      "(used with 得[de2] or 不[bu4] after a verb to express (im)possibility, as in 忘不了[wang4 bu5 liao3] \"cannot forget\")",
+      "(literary) (usually followed by a negative such as 無|无[wu2] or 不[bu4]) completely (not); entirely (not); (not) in the least",
+      "variant of 瞭|了[liao3]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "liao3"
+     ]
+    },
+    {
+     "pinyin": "liao3",
+     "traditional": "瞭",
+     "definitions": [
+      "(bound form) clear in one's mind; to understand clearly"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "liao3"
+     ]
+    },
+    {
+     "pinyin": "liao4",
+     "traditional": "瞭",
+     "definitions": [
+      "unofficial variant of 瞭[liao4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "liao4"
+     ]
+    }
+   ],
+   "default_reading": "le5",
+   "frequency_rank": 2,
+   "per_million": 25237.616,
+   "traditional_frequency": [
+    {
+     "traditional": "了",
+     "rank": 5,
+     "per_million": 9844.526
+    },
+    {
+     "traditional": "瞭",
+     "rank": 2759,
+     "per_million": 37.833
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "是",
+   "traditional": [
+    "是",
+    "昰"
+   ],
+   "readings": [
+    {
+     "pinyin": "shi4",
+     "traditional": "是",
+     "definitions": [
+      "to be (followed by substantives only)",
+      "correct; right; true",
+      "(respectful acknowledgement of a command) very well",
+      "(adverb for emphatic assertion)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "shi4"
+     ]
+    },
+    {
+     "pinyin": "shi4",
+     "traditional": "昰",
+     "definitions": [
+      "variant of 是[shi4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "shi4"
+     ]
+    }
+   ],
+   "default_reading": "shi4",
+   "frequency_rank": 4,
+   "per_million": 17565.064,
+   "traditional_frequency": [
+    {
+     "traditional": "是",
+     "rank": 3,
+     "per_million": 13782.477
+    },
+    {
+     "traditional": "昰",
+     "rank": 24700,
+     "per_million": 2.19
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "在",
+   "traditional": [
+    "在"
+   ],
+   "readings": [
+    {
+     "pinyin": "zai4",
+     "traditional": "在",
+     "definitions": [
+      "to exist; to be alive",
+      "(of sb or sth) to be (located) at",
+      "(used before a verb to indicate an action in progress)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "zai4"
+     ]
+    }
+   ],
+   "default_reading": "zai4",
+   "frequency_rank": 6,
+   "per_million": 12111.094,
+   "traditional_frequency": [
+    {
+     "traditional": "在",
+     "rank": 4,
+     "per_million": 11602.593
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "不",
+   "traditional": [
+    "不"
+   ],
+   "readings": [
+    {
+     "pinyin": "bu4",
+     "traditional": "不",
+     "definitions": [
+      "no; not so",
+      "(bound form) not; un-"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "bu4"
+     ]
+    }
+   ],
+   "default_reading": "bu4",
+   "frequency_rank": 7,
+   "per_million": 8011.935,
+   "traditional_frequency": [
+    {
+     "traditional": "不",
+     "rank": 11,
+     "per_million": 5258.118
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "和",
+   "traditional": [
+    "咊",
+    "和",
+    "龢"
+   ],
+   "readings": [
+    {
+     "pinyin": "he2",
+     "traditional": "咊",
+     "definitions": [
+      "old variant of 和[he2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "he2"
+     ]
+    },
+    {
+     "pinyin": "He2",
+     "traditional": "和",
+     "definitions": [
+      "surname He"
+     ],
+     "is_surname": true,
+     "character_readings": [
+      "he2"
+     ]
+    },
+    {
+     "pinyin": "he2",
+     "traditional": "和",
+     "definitions": [
+      "(joining two nouns) and; together with; with (Taiwan pr. [han4])",
+      "(math.) sum",
+      "to make peace",
+      "(sports) to draw; to tie",
+      "(bound form) harmonious",
+      "(bound form) Japan; Japanese"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "he2"
+     ]
+    },
+    {
+     "pinyin": "he4",
+     "traditional": "和",
+     "definitions": [
+      "to compose a poem in reply (to sb's poem) using the same rhyme sequence",
+      "to join in the singing",
+      "to chime in with others"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "he4"
+     ]
+    },
+    {
+     "pinyin": "hu2",
+     "traditional": "和",
+     "definitions": [
+      "to complete a set in mahjong or playing cards"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "hu2"
+     ]
+    },
+    {
+     "pinyin": "huo2",
+     "traditional": "和",
+     "definitions": [
+      "to combine a powdery substance (flour, plaster etc) with water",
+      "Taiwan pr. [huo4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "huo2"
+     ]
+    },
+    {
+     "pinyin": "huo4",
+     "traditional": "和",
+     "definitions": [
+      "to mix (ingredients) together",
+      "to blend",
+      "classifier for rinses of clothes",
+      "classifier for boilings of medicinal herbs"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "huo4"
+     ]
+    },
+    {
+     "pinyin": "he2",
+     "traditional": "龢",
+     "definitions": [
+      "(literary) harmonious (variant of 和[he2])"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "he2"
+     ]
+    }
+   ],
+   "default_reading": "he2",
+   "frequency_rank": 8,
+   "per_million": 7235.89,
+   "traditional_frequency": [
+    {
+     "traditional": "和",
+     "rank": 15,
+     "per_million": 4480.295
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "这",
+   "traditional": [
+    "這"
+   ],
+   "readings": [
+    {
+     "pinyin": "zhe4",
+     "traditional": "這",
+     "definitions": [
+      "(pronoun) this; these",
+      "(bound form) this; the (followed by a noun)",
+      "(bound form) this; these (followed by a classifier) (in this sense, commonly pr. [zhei4], esp. in Beijing)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "zhe4"
+     ]
+    },
+    {
+     "pinyin": "zhei4",
+     "traditional": "這",
+     "definitions": [
+      "(coll.) this"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "zhei4"
+     ]
+    }
+   ],
+   "default_reading": "zhe4",
+   "frequency_rank": 12,
+   "per_million": 5491.28,
+   "traditional_frequency": [
+    {
+     "traditional": "這",
+     "rank": 23,
+     "per_million": 3621.101
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "人",
+   "traditional": [
+    "人"
+   ],
+   "readings": [
+    {
+     "pinyin": "ren2",
+     "traditional": "人",
+     "definitions": [
+      "person; people (CL:個|个[ge4],位[wei4],名[ming2])"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ren2"
+     ]
+    }
+   ],
+   "default_reading": "ren2",
+   "frequency_rank": 15,
+   "per_million": 4628.442,
+   "traditional_frequency": [
+    {
+     "traditional": "人",
+     "rank": 20,
+     "per_million": 3928.129
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "一个",
+   "traditional": [
+    "一個"
+   ],
+   "readings": [
+    {
+     "pinyin": "yi1 ge5",
+     "traditional": "一個",
+     "definitions": [
+      "a; an; one",
+      "the whole (afternoon, summer vacation etc)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "yi1",
+      "ge4"
+     ]
+    }
+   ],
+   "default_reading": "yi1 ge5",
+   "frequency_rank": 18,
+   "per_million": 3592.741,
+   "traditional_frequency": [
+    {
+     "traditional": "一個",
+     "rank": 36,
+     "per_million": 2351.552
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "这个",
+   "traditional": [
+    "這個"
+   ],
+   "readings": [
+    {
+     "pinyin": "zhe4 ge5",
+     "traditional": "這個",
+     "definitions": [
+      "(pronoun) this",
+      "(adjective) this"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "zhe4",
+      "ge4"
+     ]
+    }
+   ],
+   "default_reading": "zhe4 ge5",
+   "frequency_rank": 37,
+   "per_million": 2682.761,
+   "traditional_frequency": [
+    {
+     "traditional": "這個",
+     "rank": 87,
+     "per_million": 1130.492
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "不是",
+   "traditional": [
+    "不是"
+   ],
+   "readings": [
+    {
+     "pinyin": "bu4 shi4",
+     "traditional": "不是",
+     "definitions": [
+      "no",
+      "is not",
+      "not"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "bu4",
+      "shi4"
+     ]
+    },
+    {
+     "pinyin": "bu4 shi5",
+     "traditional": "不是",
+     "definitions": [
+      "fault; blame"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "bu4",
+      "shi4"
+     ]
+    }
+   ],
+   "default_reading": "bu4 shi4",
+   "frequency_rank": 45,
+   "per_million": 2396.505,
+   "traditional_frequency": [
+    {
+     "traditional": "不是",
+     "rank": 90,
+     "per_million": 1102.637
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "个",
+   "traditional": [
+    "個",
+    "箇"
+   ],
+   "readings": [
+    {
+     "pinyin": "ge3",
+     "traditional": "個",
+     "definitions": [
+      "used in 自個兒|自个儿[zi4 ge3 r5]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ge3"
+     ]
+    },
+    {
+     "pinyin": "ge4",
+     "traditional": "個",
+     "definitions": [
+      "(classifier used before a noun that has no specific classifier)",
+      "(bound form) individual"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ge4"
+     ]
+    },
+    {
+     "pinyin": "ge4",
+     "traditional": "箇",
+     "definitions": [
+      "variant of 個|个[ge4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ge4"
+     ]
+    }
+   ],
+   "default_reading": "ge4",
+   "frequency_rank": 49,
+   "per_million": 2140.116,
+   "traditional_frequency": [
+    {
+     "traditional": "個",
+     "rank": 80,
+     "per_million": 1261.241
+    },
+    {
+     "traditional": "箇",
+     "rank": 25692,
+     "per_million": 2.069
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "真的",
+   "traditional": [
+    "真的"
+   ],
+   "readings": [
+    {
+     "pinyin": "zhen1 de5",
+     "traditional": "真的",
+     "definitions": [
+      "really; truly; indeed",
+      "real; true; genuine",
+      "(math.) proper"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "zhen1",
+      "de5"
+     ]
+    }
+   ],
+   "default_reading": "zhen1 de5",
+   "frequency_rank": 77,
+   "per_million": 1398.878,
+   "traditional_frequency": [
+    {
+     "traditional": "真的",
+     "rank": 70,
+     "per_million": 1530.94
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "进行",
+   "traditional": [
+    "進行"
+   ],
+   "readings": [
+    {
+     "pinyin": "jin4 xing2",
+     "traditional": "進行",
+     "definitions": [
+      "(of a process etc) to proceed; to be in progress; to be underway",
+      "(of people) to carry out; to conduct (an investigation or discussion etc)",
+      "(of an army etc) to be on the march; to advance"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "jin4",
+      "xing2"
+     ]
+    }
+   ],
+   "default_reading": "jin4 xing2",
+   "frequency_rank": 98,
+   "per_million": 1087.224,
+   "traditional_frequency": [
+    {
+     "traditional": "進行",
+     "rank": 134,
+     "per_million": 739.043
+    }
+   ],
+   "hsk_level": 2,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "为了",
+   "traditional": [
+    "為了"
+   ],
+   "readings": [
+    {
+     "pinyin": "wei4 le5",
+     "traditional": "為了",
+     "definitions": [
+      "for; for the purpose of; in order to"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "wei4",
+      "le5"
+     ]
+    }
+   ],
+   "default_reading": "wei4 le5",
+   "frequency_rank": 183,
+   "per_million": 582.808,
+   "traditional_frequency": [
+    {
+     "traditional": "為了",
+     "rank": 205,
+     "per_million": 515.282
+    }
+   ],
+   "hsk_level": 3,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "很多",
+   "traditional": [],
+   "readings": [
+    {
+     "pinyin": "hen3 duo1",
+     "traditional": "",
+     "definitions": [],
+     "is_surname": false,
+     "character_readings": [
+      "hen3",
+      "duo1"
+     ]
+    }
+   ],
+   "default_reading": "hen3 duo1",
+   "frequency_rank": 191,
+   "per_million": 555.402,
+   "traditional_frequency": [],
+   "hsk_level": null,
+   "in_dictionary": false,
+   "pronunciation_status": "inferred",
+   "pronunciation_source": "consensus",
+   "depends_on_g2pw": true,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "是不是",
+   "traditional": [
+    "是不是"
+   ],
+   "readings": [
+    {
+     "pinyin": "shi4 bu5 shi4",
+     "traditional": "是不是",
+     "definitions": [
+      "is or is not (used to form yes-no questions)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "shi4",
+      "bu4",
+      "shi4"
+     ]
+    }
+   ],
+   "default_reading": "shi4 bu5 shi4",
+   "frequency_rank": 240,
+   "per_million": 421.191,
+   "traditional_frequency": [
+    {
+     "traditional": "是不是",
+     "rank": 298,
+     "per_million": 353.908
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "行",
+   "traditional": [
+    "行"
+   ],
+   "readings": [
+    {
+     "pinyin": "hang2",
+     "traditional": "行",
+     "definitions": [
+      "(bound form) row; line",
+      "(bound form) line of business; trade; profession",
+      "(bound form) commercial firm",
+      "(bound form) to rank (first, second etc) among one's siblings (by age)",
+      "(in data tables) row; (Tw) column",
+      "classifier for rows or lines"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "hang2"
+     ]
+    },
+    {
+     "pinyin": "heng2",
+     "traditional": "行",
+     "definitions": [
+      "used in 道行[dao4 heng2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "heng2"
+     ]
+    },
+    {
+     "pinyin": "xing2",
+     "traditional": "行",
+     "definitions": [
+      "(bound form) to walk; to go; to travel",
+      "(literary) trip; journey; visit",
+      "(bound form) temporary; makeshift",
+      "(bound form) current; in circulation",
+      "(bound form) to do; to perform",
+      "capable; competent",
+      "all right; OK!; will do",
+      "behavior; conduct (Taiwan pr. [xing4])",
+      "(literary) about to; soon"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "xing2"
+     ]
+    }
+   ],
+   "default_reading": "xing2",
+   "frequency_rank": 319,
+   "per_million": 312.022,
+   "traditional_frequency": [
+    {
+     "traditional": "行",
+     "rank": 647,
+     "per_million": 168.014
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "了解",
+   "traditional": [
+    "了解",
+    "瞭解"
+   ],
+   "readings": [
+    {
+     "pinyin": "liao3 jie3",
+     "traditional": "了解",
+     "definitions": [
+      "to understand; to know about",
+      "to learn about; to find out"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "liao3",
+      "jie3"
+     ]
+    },
+    {
+     "pinyin": "liao3 jie3",
+     "traditional": "瞭解",
+     "definitions": [
+      "variant of 了解[liao3 jie3]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "liao3",
+      "jie3"
+     ]
+    }
+   ],
+   "default_reading": "liao3 jie3",
+   "frequency_rank": 332,
+   "per_million": 301.203,
+   "traditional_frequency": [
+    {
+     "traditional": "了解",
+     "rank": 565,
+     "per_million": 191.29
+    },
+    {
+     "traditional": "瞭解",
+     "rank": 1230,
+     "per_million": 90.57
+    }
+   ],
+   "hsk_level": 4,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "个人",
+   "traditional": [
+    "個人"
+   ],
+   "readings": [
+    {
+     "pinyin": "ge4 ren2",
+     "traditional": "個人",
+     "definitions": [
+      "an individual; oneself; (attributive) personal; one's own"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ge4",
+      "ren2"
+     ]
+    }
+   ],
+   "default_reading": "ge4 ren2",
+   "frequency_rank": 384,
+   "per_million": 264.681,
+   "traditional_frequency": [
+    {
+     "traditional": "個人",
+     "rank": 350,
+     "per_million": 309.52
+    }
+   ],
+   "hsk_level": 3,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "不了",
+   "traditional": [
+    "不了"
+   ],
+   "readings": [
+    {
+     "pinyin": "bu4 le5",
+     "traditional": "不了",
+     "definitions": [
+      "no thanks (used to politely but informally decline)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "bu4",
+      "le5"
+     ]
+    },
+    {
+     "pinyin": "bu4 liao3",
+     "traditional": "不了",
+     "definitions": [
+      "(as a resultative verb suffix) unable to (do sth)",
+      "(pattern: {verb} + 個|个[ge5] + ~) without end; incessantly"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "bu4",
+      "liao3"
+     ]
+    }
+   ],
+   "default_reading": "bu4 le5",
+   "frequency_rank": 508,
+   "per_million": 212.37,
+   "traditional_frequency": [
+    {
+     "traditional": "不了",
+     "rank": 1733,
+     "per_million": 63.407
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "银行",
+   "traditional": [
+    "銀行"
+   ],
+   "readings": [
+    {
+     "pinyin": "yin2 hang2",
+     "traditional": "銀行",
+     "definitions": [
+      "bank",
+      "CL:家[jia1],個|个[ge4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "yin2",
+      "hang2"
+     ]
+    }
+   ],
+   "default_reading": "yin2 hang2",
+   "frequency_rank": 769,
+   "per_million": 143.681,
+   "traditional_frequency": [
+    {
+     "traditional": "銀行",
+     "rank": 854,
+     "per_million": 130.809
+    }
+   ],
+   "hsk_level": 2,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "苹果",
+   "traditional": [
+    "蘋果"
+   ],
+   "readings": [
+    {
+     "pinyin": "Ping2 guo3",
+     "traditional": "蘋果",
+     "definitions": [
+      "Apple (American tech company)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ping2",
+      "guo3"
+     ]
+    },
+    {
+     "pinyin": "ping2 guo3",
+     "traditional": "蘋果",
+     "definitions": [
+      "apple",
+      "CL:個|个[ge4],顆|颗[ke1]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ping2",
+      "guo3"
+     ]
+    }
+   ],
+   "default_reading": "ping2 guo3",
+   "frequency_rank": 1147,
+   "per_million": 96.305,
+   "traditional_frequency": [
+    {
+     "traditional": "蘋果",
+     "rank": 1207,
+     "per_million": 92.553
+    }
+   ],
+   "hsk_level": 3,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "和平",
+   "traditional": [
+    "和平"
+   ],
+   "readings": [
+    {
+     "pinyin": "he2 ping2",
+     "traditional": "和平",
+     "definitions": [
+      "peace",
+      "peaceful"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "he2",
+      "ping2"
+     ]
+    }
+   ],
+   "default_reading": "he2 ping2",
+   "frequency_rank": 2086,
+   "per_million": 52.298,
+   "traditional_frequency": [
+    {
+     "traditional": "和平",
+     "rank": 2100,
+     "per_million": 51.657
+    }
+   ],
+   "hsk_level": 3,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "一",
+   "traditional": [
+    "一"
+   ],
+   "readings": [
+    {
+     "pinyin": "yi1",
+     "traditional": "一",
+     "definitions": [
+      "one",
+      "single",
+      "a (article)",
+      "as soon as",
+      "entire; whole; all; throughout",
+      "\"one\" radical in Chinese characters (Kangxi radical 1)",
+      "also pr. [yao1] for greater clarity when spelling out numbers digit by digit"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "yi1"
+     ]
+    }
+   ],
+   "default_reading": "yi1",
+   "frequency_rank": null,
+   "per_million": null,
+   "traditional_frequency": [],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  }
+ ],
+ "characters": [
+  {
+   "simplified": "的",
+   "traditional": [
+    "的"
+   ],
+   "frequency_rank": 1,
+   "estimated_per_million": 60749.413,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "de5",
+     "is_surname": false,
+     "definitions": [
+      "of; ~'s (possessive particle)",
+      "(used after an attribute when it modifies a noun)",
+      "(used at the end of a declarative sentence for emphasis)",
+      "(used after a noun, verb or adjective to form a nominal expression, as in 皮革的[pi2 ge2 de5] \"one made of leather\" or 跑堂兒的|跑堂儿的[pao3 tang2 r5 de5] \"a waiter (literally, one who runs back and forth in a restaurant)\" or 新的[xin1 de5] \"new one\")",
+      "also pr. [di4] or [di5] in poetry and songs"
+     ],
+     "first_word": "真的"
+    },
+    {
+     "pinyin": "di4",
+     "is_surname": false,
+     "definitions": [
+      "(bound form) bull's-eye; target"
+     ],
+     "first_word": "目的"
+    },
+    {
+     "pinyin": "di2",
+     "is_surname": false,
+     "definitions": [
+      "really and truly"
+     ],
+     "first_word": "的确"
+    },
+    {
+     "pinyin": "di1",
+     "is_surname": false,
+     "definitions": [
+      "(bound form) a taxi; a cab (abbr. for 的士[di1 shi4])"
+     ],
+     "first_word": "的士"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "是",
+   "traditional": [
+    "是",
+    "昰"
+   ],
+   "frequency_rank": 2,
+   "estimated_per_million": 28840.534,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "shi4",
+     "is_surname": false,
+     "definitions": [
+      "to be (followed by substantives only)",
+      "correct; right; true",
+      "(respectful acknowledgement of a command) very well",
+      "(adverb for emphatic assertion)",
+      "variant of 是[shi4]"
+     ],
+     "first_word": "是"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "了",
+   "traditional": [
+    "了",
+    "瞭"
+   ],
+   "frequency_rank": 3,
+   "estimated_per_million": 27314.046,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "le5",
+     "is_surname": false,
+     "definitions": [
+      "(completed action marker)",
+      "(modal particle indicating change of state, situation now)",
+      "(modal particle intensifying preceding clause)"
+     ],
+     "first_word": "为了"
+    },
+    {
+     "pinyin": "liao3",
+     "is_surname": false,
+     "definitions": [
+      "to finish",
+      "(used with 得[de2] or 不[bu4] after a verb to express (im)possibility, as in 忘不了[wang4 bu5 liao3] \"cannot forget\")",
+      "(literary) (usually followed by a negative such as 無|无[wu2] or 不[bu4]) completely (not); entirely (not); (not) in the least",
+      "variant of 瞭|了[liao3]",
+      "(bound form) clear in one's mind; to understand clearly"
+     ],
+     "first_word": "了解"
+    },
+    {
+     "pinyin": "liao4",
+     "is_surname": false,
+     "definitions": [
+      "unofficial variant of 瞭[liao4]"
+     ],
+     "first_word": null
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "不",
+   "traditional": [
+    "不"
+   ],
+   "frequency_rank": 5,
+   "estimated_per_million": 23395.991,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "bu4",
+     "is_surname": false,
+     "definitions": [
+      "no; not so",
+      "(bound form) not; un-"
+     ],
+     "first_word": "不"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "一",
+   "traditional": [
+    "一"
+   ],
+   "frequency_rank": 6,
+   "estimated_per_million": 19710.815,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "yi1",
+     "is_surname": false,
+     "definitions": [
+      "one",
+      "single",
+      "a (article)",
+      "as soon as",
+      "entire; whole; all; throughout",
+      "\"one\" radical in Chinese characters (Kangxi radical 1)",
+      "also pr. [yao1] for greater clarity when spelling out numbers digit by digit"
+     ],
+     "first_word": "一个"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "在",
+   "traditional": [
+    "在"
+   ],
+   "frequency_rank": 8,
+   "estimated_per_million": 15643.289,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "zai4",
+     "is_surname": false,
+     "definitions": [
+      "to exist; to be alive",
+      "(of sb or sth) to be (located) at",
+      "(used before a verb to indicate an action in progress)"
+     ],
+     "first_word": "在"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "这",
+   "traditional": [
+    "這"
+   ],
+   "frequency_rank": 10,
+   "estimated_per_million": 13917.131,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "zhe4",
+     "is_surname": false,
+     "definitions": [
+      "(pronoun) this; these",
+      "(bound form) this; the (followed by a noun)",
+      "(bound form) this; these (followed by a classifier) (in this sense, commonly pr. [zhei4], esp. in Beijing)"
+     ],
+     "first_word": "这个"
+    },
+    {
+     "pinyin": "zhei4",
+     "is_surname": false,
+     "definitions": [
+      "(coll.) this"
+     ],
+     "first_word": null
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "人",
+   "traditional": [
+    "人"
+   ],
+   "frequency_rank": 11,
+   "estimated_per_million": 13001.69,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "ren2",
+     "is_surname": false,
+     "definitions": [
+      "person; people (CL:個|个[ge4],位[wei4],名[ming2])"
+     ],
+     "first_word": "人"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "个",
+   "traditional": [
+    "個",
+    "箇"
+   ],
+   "frequency_rank": 12,
+   "estimated_per_million": 12404.517,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "ge4",
+     "is_surname": false,
+     "definitions": [
+      "(classifier used before a noun that has no specific classifier)",
+      "(bound form) individual",
+      "variant of 個|个[ge4]"
+     ],
+     "first_word": "一个"
+    },
+    {
+     "pinyin": "ge3",
+     "is_surname": false,
+     "definitions": [
+      "used in 自個兒|自个儿[zi4 ge3 r5]"
+     ],
+     "first_word": "自个儿"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "为",
+   "traditional": [
+    "為",
+    "爲"
+   ],
+   "frequency_rank": 14,
+   "estimated_per_million": 9707.431,
+   "hsk_level": 2,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "wei4",
+     "is_surname": false,
+     "definitions": [
+      "because of",
+      "for",
+      "to",
+      "variant of 為|为[wei4]"
+     ],
+     "first_word": "因为"
+    },
+    {
+     "pinyin": "wei2",
+     "is_surname": false,
+     "definitions": [
+      "as (in the capacity of)",
+      "to take sth as",
+      "to act as",
+      "to serve as",
+      "to behave as",
+      "to become",
+      "to be",
+      "to do",
+      "by (in the passive voice)",
+      "variant of 為|为[wei2]"
+     ],
+     "first_word": "成为"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "和",
+   "traditional": [
+    "咊",
+    "和",
+    "龢"
+   ],
+   "frequency_rank": 24,
+   "estimated_per_million": 7594.848,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "he2",
+     "is_surname": true,
+     "definitions": [
+      "old variant of 和[he2]",
+      "surname He",
+      "(joining two nouns) and; together with; with (Taiwan pr. [han4])",
+      "(math.) sum",
+      "to make peace",
+      "(sports) to draw; to tie",
+      "(bound form) harmonious",
+      "(bound form) Japan; Japanese",
+      "(literary) harmonious (variant of 和[he2])"
+     ],
+     "first_word": "和平"
+    },
+    {
+     "pinyin": "he4",
+     "is_surname": false,
+     "definitions": [
+      "to compose a poem in reply (to sb's poem) using the same rhyme sequence",
+      "to join in the singing",
+      "to chime in with others"
+     ],
+     "first_word": "附和"
+    },
+    {
+     "pinyin": "hu2",
+     "is_surname": false,
+     "definitions": [
+      "to complete a set in mahjong or playing cards"
+     ],
+     "first_word": null
+    },
+    {
+     "pinyin": "huo2",
+     "is_surname": false,
+     "definitions": [
+      "to combine a powdery substance (flour, plaster etc) with water",
+      "Taiwan pr. [huo4]"
+     ],
+     "first_word": null
+    },
+    {
+     "pinyin": "huo4",
+     "is_surname": false,
+     "definitions": [
+      "to mix (ingredients) together",
+      "to blend",
+      "classifier for rinses of clothes",
+      "classifier for boilings of medicinal herbs"
+     ],
+     "first_word": null
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "多",
+   "traditional": [
+    "多"
+   ],
+   "frequency_rank": 49,
+   "estimated_per_million": 4671.596,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "duo1",
+     "is_surname": false,
+     "definitions": [
+      "many; much; more; a lot of",
+      "too many; in excess",
+      "(after a numeral) ... odd",
+      "how (to what extent) (Taiwan pr. [duo2])",
+      "(bound form) multi-; poly-"
+     ],
+     "first_word": "多"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "行",
+   "traditional": [
+    "行"
+   ],
+   "frequency_rank": 52,
+   "estimated_per_million": 4485.892,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "xing2",
+     "is_surname": false,
+     "definitions": [
+      "(bound form) to walk; to go; to travel",
+      "(literary) trip; journey; visit",
+      "(bound form) temporary; makeshift",
+      "(bound form) current; in circulation",
+      "(bound form) to do; to perform",
+      "capable; competent",
+      "all right; OK!; will do",
+      "behavior; conduct (Taiwan pr. [xing4])",
+      "(literary) about to; soon"
+     ],
+     "first_word": "进行"
+    },
+    {
+     "pinyin": "hang2",
+     "is_surname": false,
+     "definitions": [
+      "(bound form) row; line",
+      "(bound form) line of business; trade; profession",
+      "(bound form) commercial firm",
+      "(bound form) to rank (first, second etc) among one's siblings (by age)",
+      "(in data tables) row; (Tw) column",
+      "classifier for rows or lines"
+     ],
+     "first_word": "银行"
+    },
+    {
+     "pinyin": "heng2",
+     "is_surname": false,
+     "definitions": [
+      "used in 道行[dao4 heng2]"
+     ],
+     "first_word": "道行"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "很",
+   "traditional": [
+    "很"
+   ],
+   "frequency_rank": 57,
+   "estimated_per_million": 4138.635,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "hen3",
+     "is_surname": false,
+     "definitions": [
+      "very; quite",
+      "(also, often used before an adjective without intensifying its meaning, i.e. as a meaningless syntactic element)"
+     ],
+     "first_word": "很"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "真",
+   "traditional": [
+    "真"
+   ],
+   "frequency_rank": 69,
+   "estimated_per_million": 3636.89,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "zhen1",
+     "is_surname": false,
+     "definitions": [
+      "really",
+      "truly",
+      "indeed",
+      "real",
+      "true",
+      "genuine"
+     ],
+     "first_word": "真的"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "进",
+   "traditional": [
+    "進"
+   ],
+   "frequency_rank": 91,
+   "estimated_per_million": 3124.427,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "jin4",
+     "is_surname": false,
+     "definitions": [
+      "to go forward",
+      "to advance",
+      "to go in",
+      "to enter",
+      "to put in",
+      "to submit",
+      "to take in",
+      "to admit",
+      "(math.) base of a number system",
+      "classifier for sections in a building or residential compound"
+     ],
+     "first_word": "进行"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "果",
+   "traditional": [
+    "果"
+   ],
+   "frequency_rank": 119,
+   "estimated_per_million": 2629.049,
+   "hsk_level": 1,
+   "handwriting": "elementary",
+   "readings": [
+    {
+     "pinyin": "guo3",
+     "is_surname": false,
+     "definitions": [
+      "fruit",
+      "result",
+      "resolute",
+      "indeed",
+      "if really"
+     ],
+     "first_word": "如果"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "平",
+   "traditional": [
+    "平"
+   ],
+   "frequency_rank": 232,
+   "estimated_per_million": 1437.303,
+   "hsk_level": 2,
+   "handwriting": "intermediate",
+   "readings": [
+    {
+     "pinyin": "ping2",
+     "is_surname": true,
+     "definitions": [
+      "surname Ping",
+      "flat; level; smooth",
+      "to make even; to level",
+      "equal; on the same level",
+      "(bound form) fair; impartial",
+      "to tie; to draw",
+      "(bound form) average; ordinary",
+      "(bound form) calm; peaceful",
+      "(bound form) to quell; to suppress; to put down",
+      "(abbr. for 平聲|平声[ping2 sheng1])",
+      "(coll.) square meter (abbr. for 平方米[ping2 fang1 mi3])"
+     ],
+     "first_word": "水平"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "解",
+   "traditional": [
+    "解"
+   ],
+   "frequency_rank": 236,
+   "estimated_per_million": 1403.186,
+   "hsk_level": 3,
+   "handwriting": "advanced",
+   "readings": [
+    {
+     "pinyin": "jie3",
+     "is_surname": false,
+     "definitions": [
+      "to divide",
+      "to break up",
+      "to split",
+      "to separate",
+      "to dissolve",
+      "to solve",
+      "to melt",
+      "to remove",
+      "to untie",
+      "to loosen",
+      "to open",
+      "to emancipate",
+      "to explain",
+      "to understand",
+      "to know",
+      "a solution",
+      "a dissection"
+     ],
+     "first_word": "了解"
+    },
+    {
+     "pinyin": "xie4",
+     "is_surname": true,
+     "definitions": [
+      "surname Xie",
+      "acrobatic display (esp. on horseback) (old)",
+      "variant of 懈[xie4] and 邂[xie4] (old)"
+     ],
+     "first_word": "浑身解数"
+    },
+    {
+     "pinyin": "jie4",
+     "is_surname": false,
+     "definitions": [
+      "to transport under guard"
+     ],
+     "first_word": "押解"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "银",
+   "traditional": [
+    "銀"
+   ],
+   "frequency_rank": 732,
+   "estimated_per_million": 377.701,
+   "hsk_level": 2,
+   "handwriting": "intermediate",
+   "readings": [
+    {
+     "pinyin": "yin2",
+     "is_surname": false,
+     "definitions": [
+      "silver",
+      "silver-colored",
+      "relating to money or currency"
+     ],
+     "first_word": "银行"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "苹",
+   "traditional": [
+    "苹",
+    "蘋"
+   ],
+   "frequency_rank": 1401,
+   "estimated_per_million": 106.853,
+   "hsk_level": 3,
+   "handwriting": "intermediate",
+   "readings": [
+    {
+     "pinyin": "ping2",
+     "is_surname": false,
+     "definitions": [
+      "(artemisia)",
+      "duckweed",
+      "used in 蘋果|苹果[ping2 guo3]"
+     ],
+     "first_word": "苹果"
+    }
+   ],
+   "words": []
+  }
+ ]
+}

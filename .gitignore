@@ -26,3 +26,6 @@ data/review/
 # Mac / editor
 .DS_Store
 .vscode/
+
+# Generated app data (rebuilt by python -m pipeline.mvp)
+data/build/mvp/
