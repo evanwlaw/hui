@@ -14,6 +14,9 @@ Sources:
 - Unihan (Unicode License v3), pinned to Unicode 18.0.0. Only
   Unihan_Readings.txt is kept from the zip: character readings and how often
   each reading is used.
+- 普通话异读词审音表 (1985, public domain as a Chinese government document),
+  Wikisource's transcription at a pinned revision. The official ruling on
+  mainland readings of characters with disputed pronunciations.
 
 Usage: python -m pipeline.download [--force]
 """
@@ -140,6 +143,16 @@ UNIHAN_FIELDS = {
 }
 # U+4E2A<tab>kMandarin<tab>gè
 UNIHAN_LINE = re.compile(r"^U\+[0-9A-F]{4,6}\t\w+\t\S")
+
+# 普通话异读词审音表 (1985): the official mainland ruling on characters with
+# disputed readings (期 qī everywhere; 场 cháng in 一场雨). The government's
+# PDF is a scan, so we use Wikisource's transcription, pinned to one revision.
+SHENYIN_REVISION = 2550568  # 2025-04-13
+SHENYIN_URL = f"https://zh.wikisource.org/w/index.php?oldid={SHENYIN_REVISION}&action=raw"
+SHENYIN_LICENSE_URL = "https://zh.wikisource.org/wiki/Template:PD-PRC-exempt"
+SHENYIN_OUT_NAME = "shenyin_1985.txt"
+SHENYIN_MIN_ENTRIES = 800
+SHENYIN_LICENSE_MARKS = ("{{PD-CN}}", "{{PD-PRC-exempt}}")
 
 # Traditional Simplified [pin1 yin1] /def 1/def 2/
 CEDICT_LINE = re.compile(r"^\S+ \S+ \[[^\]]*\] /.*/$")
@@ -294,6 +307,23 @@ def check_unihan(
     if too_few:
         raise ValueError(f"Unihan fields with too few lines: {too_few}")
     return counts
+
+
+def check_shenyin(text: str, min_entries: int = SHENYIN_MIN_ENTRIES) -> int:
+    """审音表 wikitext in, number of entry lines (lines starting with a character) out.
+
+    Raises ValueError if it isn't the 1985 table, no longer carries its
+    public-domain license mark, or has fewer entries than expected.
+    """
+    header = text[:600]
+    if "title = 普通话异读词审音表" not in header or "year = 1985" not in header:
+        raise ValueError("审音表 file is not the 1985 table")
+    if not any(mark in text for mark in SHENYIN_LICENSE_MARKS):
+        raise ValueError("审音表 page no longer carries its public-domain license mark")
+    entries = sum(1 for line in text.splitlines() if line and "一" <= line[0] <= "鿿")
+    if entries < min_entries:
+        raise ValueError(f"审音表 has {entries} entries, expected at least {min_entries}")
+    return entries
 
 
 def unzip_member(data: bytes, member: str) -> bytes:
@@ -487,6 +517,33 @@ def download_unihan(raw_dir: Path, force: bool, now: str) -> dict[str, Any] | No
     )
 
 
+def download_shenyin(raw_dir: Path, force: bool, now: str) -> dict[str, Any] | None:
+    """Fetch the pinned Wikisource revision of the 1985 审音表 and save it.
+
+    Returns a manifest record, or None if skipped.
+    """
+    out_path = raw_dir / SHENYIN_OUT_NAME
+    if out_path.exists() and not force:
+        print(f"skip  {out_path.name} (exists; use --force to redo)")
+        return None
+    data = fetch(SHENYIN_URL)
+    entries = check_shenyin(data.decode("utf-8"))
+    save_atomic(data, out_path)
+    print(f"ok    {out_path.name} ({entries} entries, revision {SHENYIN_REVISION})")
+    return make_record(
+        SHENYIN_URL,
+        data,
+        now,
+        {
+            "file": out_path.name,
+            "wikisource_revision": SHENYIN_REVISION,
+            "license": "Public domain (PRC Copyright Law, Article 5(1): official document)",
+            "license_url": SHENYIN_LICENSE_URL,
+            "entries": entries,
+        },
+    )
+
+
 def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
     """Command-line args in, exit code out (1 if a source is still missing)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -516,6 +573,7 @@ def main(argv: list[str] | None = None, raw_dir: Path = RAW_DIR) -> int:
             lambda: download_shiberu(SHIBERU_TRADITIONAL, raw_dir, args.force, now),
         ),
         ("unihan-readings", lambda: download_unihan(raw_dir, args.force, now)),
+        ("shenyin-1985", lambda: download_shenyin(raw_dir, args.force, now)),
     ]
     for name, step in steps:
         record = step()

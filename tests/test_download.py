@@ -69,6 +69,28 @@ U+957F\tkXHC1983\t0121.040:cháng 1456.020:zhǎng
 """
 UNIHAN_FEW = dict.fromkeys(download.UNIHAN_FIELDS, 1)
 
+# Real lines of the 1985 审音表 on Wikisource (revision 2550568), header shortened.
+SHENYIN_SAMPLE = """\
+{{Header
+| title = 普通话异读词审音表
+| year = 1985 | month = 12
+}}
+
+==C==
+场（一）chǎng<br />
+　～合　～所　冷～　捧～<br />
+　（二）cháng<br />
+　外～　-{zh-hans:圩;zh-hant:墟}-～　～院　一～雨<br />
+==Q==
+期 qī（统读）<br />
+==X==
+行 xíng<br />
+　操～　德～　发～　品～<br />
+
+{{PD-CN}}
+[[Category:中华人民共和国政府文件]]
+"""
+
 
 def make_zip(files: dict[str, str]) -> bytes:
     """File names and texts in, the bytes of a zip archive holding them out."""
@@ -420,6 +442,31 @@ def test_check_unihan_rejects_html_error_page() -> None:
         download.check_unihan("<html>404</html>", fields=UNIHAN_FEW)
 
 
+def test_check_shenyin_counts_entries() -> None:
+    assert download.check_shenyin(SHENYIN_SAMPLE, min_entries=1) == 3
+
+
+def test_check_shenyin_rejects_2016_draft() -> None:
+    draft = SHENYIN_SAMPLE.replace("year = 1985", "year = 2016")
+    with pytest.raises(ValueError, match="not the 1985 table"):
+        download.check_shenyin(draft, min_entries=1)
+
+
+def test_check_shenyin_rejects_missing_license_mark() -> None:
+    with pytest.raises(ValueError, match="license"):
+        download.check_shenyin(SHENYIN_SAMPLE.replace("{{PD-CN}}", ""), min_entries=1)
+
+
+def test_check_shenyin_rejects_too_few() -> None:
+    with pytest.raises(ValueError, match="expected at least 4"):
+        download.check_shenyin(SHENYIN_SAMPLE, min_entries=4)
+
+
+def test_check_shenyin_rejects_html_error_page() -> None:
+    with pytest.raises(ValueError):
+        download.check_shenyin("<html>404</html>", min_entries=1)
+
+
 def test_unzip_member_reads_one_file() -> None:
     data = download.unzip_member(UNIHAN_ZIP, "Unihan_Readings.txt")
     assert data.decode("utf-8") == UNIHAN_SAMPLE
@@ -443,6 +490,8 @@ def small_minimums(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(download, "check_mmah", lambda t: real_mmah(t, 1))
     real_unihan = download.check_unihan
     monkeypatch.setattr(download, "check_unihan", lambda t: real_unihan(t, fields=UNIHAN_FEW))
+    real_shenyin = download.check_shenyin
+    monkeypatch.setattr(download, "check_shenyin", lambda t: real_shenyin(t, 1))
     for name in ("HSK_WORDS", "HSK_CHARACTERS", "SHIBERU_SIMPLIFIED", "SHIBERU_TRADITIONAL"):
         small = dataclasses.replace(getattr(download, name), min_entries=1)
         monkeypatch.setattr(download, name, small)
@@ -462,6 +511,8 @@ def fake_fetch(url: str) -> bytes:
         return SHIBERU_README
     if url == download.UNIHAN_URL:
         return UNIHAN_ZIP
+    if url == download.SHENYIN_URL:
+        return SHENYIN_SAMPLE.encode("utf-8")
     raise AssertionError(f"unexpected URL {url}")
 
 
@@ -668,6 +719,40 @@ def test_download_unihan_wrong_version_is_not_saved(
     assert not (tmp_path / download.UNIHAN_OUT_NAME).exists()
 
 
+def test_download_shenyin_fetches_pinned_revision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    seen: list[str] = []
+    monkeypatch.setattr(download, "fetch", lambda url: seen.append(url) or fake_fetch(url))
+    record = download.download_shenyin(tmp_path, force=False, now="t")
+    assert record is not None
+    assert seen == ["https://zh.wikisource.org/w/index.php?oldid=2550568&action=raw"]
+    assert record["wikisource_revision"] == 2550568
+    assert record["license"].startswith("Public domain")
+    assert record["entries"] == 3
+    assert (tmp_path / "shenyin_1985.txt").read_text("utf-8") == SHENYIN_SAMPLE
+
+
+def test_download_shenyin_skips_existing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / download.SHENYIN_OUT_NAME).write_text("existing")
+
+    def no_network(url: str) -> bytes:
+        raise AssertionError("should not fetch")
+
+    monkeypatch.setattr(download, "fetch", no_network)
+    assert download.download_shenyin(tmp_path, force=False, now="t") is None
+
+
+def test_download_shenyin_without_license_mark_is_not_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
+) -> None:
+    unmarked = SHENYIN_SAMPLE.replace("{{PD-CN}}", "").encode("utf-8")
+    monkeypatch.setattr(download, "fetch", lambda url: unmarked)
+    with pytest.raises(ValueError):
+        download.download_shenyin(tmp_path, force=False, now="t")
+    assert not (tmp_path / download.SHENYIN_OUT_NAME).exists()
+
+
 def test_main_records_earlier_sources_when_a_later_one_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, small_minimums: None
 ) -> None:
@@ -700,6 +785,7 @@ def test_main_writes_files_and_manifest(
         "shiberu-simplified",
         "shiberu-traditional",
         "unihan-readings",
+        "shenyin-1985",
     }
 
 
