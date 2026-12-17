@@ -149,8 +149,14 @@ Each part of this data keeps the license of the source it comes from:
               https://www.apache.org/licenses/LICENSE-2.0
               The model itself is not included or redistributed here; only
               its predicted pinyin for phrases is used.
-   Unresolved: g2pW was trained on the CPP dataset (from the g2pM project),
-              which has no stated license. Whether the training data's terms
+   Unresolved: The g2pW paper (Chen et al., Interspeech 2022) says the
+              released weights were trained on MPB, the authors' in-house
+              dataset, which is not public and has no published license.
+              The public CPP dataset (from the g2pM project) is used there
+              only as a benchmark. The checkpoint used here has no statement
+              of its own training data (its version file says v3.0), so
+              this is not independently verified. The Apache License covers
+              the weights and code; whether the training data's terms
               affect the use of the model's predictions has not been
               established; this notice does not claim that commercial use
               of the predictions is cleared. It must be resolved before
