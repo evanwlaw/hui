@@ -629,6 +629,33 @@ def test_correction_that_drops_a_dictionary_reading_raises() -> None:
     assert [reading["definitions"] for reading in kept["readings"]] == [["long"], ["chief"]]
 
 
+def test_correction_reorders_dictionary_readings_keeping_meanings_and_spelling() -> None:
+    """CC-CEDICT lists 东西 'east and west' before 'thing', and 孙子 'Sun Tzu' before
+    'grandson'. Putting the everyday reading first keeps every reading's own
+    definitions, and the name keeps CC-CEDICT's capital (Sun1 zi3)."""
+    cedict = parse_cedict(
+        "東 东 [dong1] /east/\n西 西 [xi1] /west/\n孫 孙 [sun1] /grandson/\n子 子 [zi3] /son/\n"
+        "東西 东西 [dong1 xi1] /east and west/\n東西 东西 [dong1 xi5] /thing/stuff/person/\n"
+        "孫子 孙子 [Sun1 zi3] /Sun Tzu/\n孫子 孙子 [sun1 zi5] /grandson/son's son/\n"
+    )
+    words = build_words(
+        [{"word": "东西", "rank": 153, "per_million": 666.985}, {"word": "孙子", "rank": 4572, "per_million": 15.0}],
+        [], cedict, [],
+    )
+    readings = dictionary_character_readings(cedict)
+    things, grandson = (apply_correction(word, pinyins, readings, {}, taiwan_readings(cedict))
+                        for word, pinyins in zip(words, (["dong1 xi5", "dong1 xi1"], ["sun1 zi5", "sun1 zi3"])))
+    assert [(reading["pinyin"], reading["definitions"]) for reading in things["readings"]] == [
+        ("dong1 xi5", ["thing", "stuff", "person"]),
+        ("dong1 xi1", ["east and west"]),
+    ]
+    assert [(reading["pinyin"], reading["definitions"]) for reading in grandson["readings"]] == [
+        ("sun1 zi5", ["grandson", "son's son"]),
+        ("Sun1 zi3", ["Sun Tzu"]),
+    ]
+    assert grandson["readings"][1]["character_readings"] == ["sun1", "zi3"]
+
+
 def test_taiwan_readings_spell_u_umlaut() -> None:
     # CC-CEDICT writes ü as u: inside definitions; g2pW writes nüe4.
     line = "謔 谑 [xue4] /joy/to joke/to banter/to tease/to mock/Taiwan pr. [nu:e4]/\n"

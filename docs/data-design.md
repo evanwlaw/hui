@@ -1,324 +1,552 @@
-# Data design: merged character and word records
+# HUIYI data design
 
-How the pipeline's merge step combines the sources into the data the app uses,
-and why. Decided 2026-12-16.
+HUIYI helps heritage speakers read Mandarin they know by ear. A learner
+who knows *yínháng* (“bank”) can connect it to 银行 and learn how to read
+行 in other words.
 
-## Principle: frequency first, HSK as a label
+| Record | Purpose | Example |
+|---|---|---|
+| Word | Link a spelling to its meanings, pronunciations and permitted exercises. | 银行 uses 行 *háng* and can be practiced alone. |
+| Character | Group words by reading and select an example to teach each one. | 行 links to 银行 under *háng* and 不行 under *xíng*. |
 
-HUIYI's learners are heritage speakers. They already understand much of the
-spoken language, and their skills are uneven across speaking, listening,
-reading and writing. A fixed exam order (HSK level 1, then 2, ...) doesn't
-match that. HUIYI orders learning by **how often words and characters are
-actually used**, and shows the HSK level only as an optional label.
+The local Python pipeline builds both records, determines practice
+eligibility, writes pronunciation review files and exports learner-facing
+JSON. [Search, lessons and audio](#planned-app-behavior) are planned.
 
-Measured on the Shiberu simplified list (web, forums, subtitles, Wikipedia):
+[Technical reference](#technical-reference) · [Record fields](#record-fields) ·
+[Export files](#export-files) · [JSON examples](#json-examples) ·
+[Coverage calculations](#coverage-calculations) · [Pronunciation rules](#pronunciation-rules) ·
+[Review checks](#review-checks) · [Licenses](#licenses-and-risks)
 
-| Top words by frequency | Share of running text | Characters used | Characters not in HSK |
+## Curriculum
+
+HUIYI prioritizes frequent words because heritage speakers may know them
+in conversation long before they can read them. HSK 3.0 levels are
+optional labels.
+
+The initial curriculum targets the **3,000–5,000 most frequent words**.
+Before filtering for lessons, the top 5,000 account for **82.3% of the
+total estimated word frequency** in Shiberu's simplified list. They use
+**1,810 distinct Han characters**, including 22 outside HSK.
+
+| Measure | What it tells us | Example |
+|---|---|---|
+| Word frequency | Shiberu's estimated rate for a spelling as a whole word | 行 on its own |
+| Character frequency | Estimated rate for a character across all listed words | 行 on its own and in 银行, 进行 and other words |
+| Character reading order | Which pronunciation to introduce first for one character | *xíng* before *háng* for 行 |
+
+The 1,810 characters in the top 5,000 words account for 97.1% of the list's
+estimated Han character frequency. Ranking characters independently
+and taking the top 2,000 gives 98.2%.
+
+[Coverage](#coverage-calculations) measures a share of estimated frequency
+within Shiberu's dataset. **Vocabulary knowledge** means knowing words and
+their meanings. A learner might recognize 银 and 行 without knowing 银行.
+**Reading comprehension** also requires understanding how the words fit
+together in a passage. The percentages measure neither skill.
+
+## Search and practice rules
+
+Some words need a sentence to make an exercise fair. Both readings of
+一场 are verified. The next word tells the learner which one to use in
+一场雨 (*cháng*) or 一场比赛 (*chǎng*).
+
+| `learning_use` | Search and browsing | Exercises | Example |
 |---|---|---|---|
-| 1,000 | 64.5% | 690 | 2 |
-| 3,000 | 77.0% | 1,376 | 9 |
-| 5,000 | 82.3% | 1,810 | 22 |
-| 10,000 | 88.4% | 2,556 | 122 |
+| `standalone` (default) | Visible | Alone or in context | 银行 |
+| `contextual` | Visible | In a sentence only | 一场 |
+| `reference` | Visible | None | 什麽, a variant of 什么 |
+| `excluded` | Hidden | None | 自已, a typo for 自己 |
 
-- The 1,000 most frequent characters cover 91.6% of characters in running
-  text; the top 2,000 cover 98.2%; the top 3,000 cover 99.6%.
-- HSK's 3,000 characters cover 99.3%, but leave out frequent chat characters
-  heritage speakers need for WeChat and Weibo: 嗯 啥 呃 咋 噢 哟 诶 咯 嗨.
+**Graded pronunciation also requires a reliable reading.**
+[`pronunciation_exercise`](../pipeline/learning_use.py) returns `none` for
+any `unverified` word, even when its general use is `standalone`.
 
-## Sources and what each provides
+[Curated exceptions](../curation/fragments.tsv) record the entry's kind,
+validity, permitted use and reason. Only misspellings and word boundary
+errors can be hidden. CC-CEDICT entries must remain visible. Spelling
+variants and typos keep separate records. A redirect must point to a
+visible word, so searching for 自已 can still lead to 自己.
 
-| Source | Provides |
+**Frequency applies to a spelling.** 的的 can span a word boundary, as in
+目的 / 的. Shiberu publishes rates without the original sentences, so we
+can't tell how often 的的 has its literary meaning. HUIYI keeps it for
+reference only and never assigns the spelling's rank to that meaning: the
+export gives these entries no rank, rate or traditional frequency.
+
+## Pronunciation
+
+**Mainland Mandarin is the default.** HUIYI retains documented Taiwanese
+readings as valid alternatives. For example, 长堤 lists *cháng dī* first
+and *cháng tí* as an alternative. The pipeline checks the sources below
+in order. Word frequency plays no part in choosing a word's pronunciation.
+
+| `pronunciation_status` | When it applies | `pronunciation_source` |
+|---|---|---|
+| `verified` | A reviewer supplied readings in the intended order. | `manual` |
+| `dictionary` | CC-CEDICT lists the word. Keep its entries in file order. | `cc-cedict` |
+| `inferred` | A dictionary-based guess and the g2pW model agree, or the 1985 pronunciation standard resolves every difference. | `consensus`, `shenyin-1985` |
+| `unverified` | A guess remains unresolved or no reading is available. | `g2pw`, `dictionary-guess`, `null` |
+
+A word's pronunciation and its character links serve different purposes.
+In 一个, 个 has a neutral tone in the word (`ge5`). The character page
+groups it under the full tone *gè* (`ge4`). Using the link for playback
+would lose that distinction.
+
+Agreement can still produce errors. See [pronunciation rules](#pronunciation-rules)
+and [review checks](#review-checks). An `inferred` reading still depends on
+g2pW: `consensus` means agreement with its prediction, and a
+`shenyin-1985` ruling chose between two candidates, one of them g2pW's.
+The export marks these, and `g2pw` readings, with `depends_on_g2pw`.
+
+## Character reading order
+
+HUIYI uses **Unihan reading counts** to choose which pronunciation to
+teach first. The counts come from a historical frequency dictionary. They
+guide teaching order but can't establish which reading is most common
+today. When the counts are inconclusive, the builder falls back to the
+frequency of each reading's first unambiguous example word.
+
+For example, Unihan records *dōu* far more often than *dū* for 都. That
+puts *dōu* first even though 成都 (*dū*) ranks above 全都 (*dōu*) in
+Shiberu. For 茄, Unihan counts only *jiā*, and only 10 times, which is too
+few to decide. The fallback puts *qié* (番茄, "tomato") first.
+[Reading order and example words](#reading-order-and-example-words) gives
+the exact rule.
+
+Order and examples are chosen separately. Each reading can have its own
+teaching example: for 行, 进行 illustrates *xíng*, 银行 illustrates *háng*
+and 道行 illustrates *héng*.
+
+## Planned app behavior
+
+The export preserves the full set of visible word links. The app
+will choose how many to show and how to present them.
+
+| Feature | Intended behavior |
 |---|---|
-| Shiberu frequency lists (simplified, mainland; traditional, Taiwan) | Which words exist in the dictionary, and their frequency |
-| CC-CEDICT | Pinyin readings, definitions, traditional forms, surname entries |
-| Make Me a Hanzi (`dictionary.txt`) | Decomposition, radical, etymology (sound and meaning components) |
-| HSK 3.0 lists | Optional HSK level of each word and character; handwriting stage |
-| Unihan (`Unihan_Readings.txt`) | How often each reading of a character is used (个: gè 11,693, gě 18), and readings CC-CEDICT lacks (钥 yào, 血 xiě) |
+| Word page | Show simplified and traditional forms, highlight each character's reading in this word and link to its other readings. Mark unverified guesses. |
+| Common words | Show up to 20 non-reference words from the top 5,000 by rank. If none qualify, show the first available non-reference word. |
+| More compounds | Group remaining words by reading. Put reference entries last within each group and label them using `reference_kind`. |
+| Search | Preserve spelling redirects even when the source spelling is hidden. |
+| Display and audio | Use tone marks for display. Apply spoken tone changes for 一 and 不, as in 一段 (*yí duàn*) and 不对 (*bú duì*). Use `default_reading` when a word is taught on its own; in a sentence, choose the reading the context needs (一场雨 *cháng*, 一场比赛 *chǎng*). |
 
-Licenses and credits: see [README.md](../README.md) and
-[data/build/LICENSE](../data/build/LICENSE).
+## Technical reference
 
-## Dictionary and learning set
+### Pipeline
 
-- **Dictionary:** all 80,000 words in the Shiberu simplified list, joined with
-  CC-CEDICT. Nothing is cut from the dictionary itself.
-- **Learning set:** the most frequent words and characters come first. The
-  initial curriculum is the top ~3,000–5,000 words, which use about 2,000
-  characters (98% of running text).
-- **Character frequency** is the sum of the frequencies (per million) of the
-  words that contain the character.
+Build words first so characters can link to them without copying definitions.
+The review command runs steps 1–3. The build command runs steps 1–5 and
+writes nothing unless every export check passes.
 
-## Character record
+1. [Merge](../pipeline/merge.py) 80,000 simplified Shiberu entries by rank,
+   then append 174 additional HSK words in HSK order. Expand alternative
+   and optional forms, skip grammar patterns and keep the lowest word
+   level. Level 7 represents levels 7–9.
+2. [Match readings](../pipeline/match_readings.py) to character positions
+   and generate a dictionary-based guess for missing phrases.
+3. Apply [practice rules](../pipeline/learning_use.py), then
+   [resolve pronunciations](../pipeline/resolve_pronunciations.py)
+   and generate the review reports.
+4. [Build characters](../pipeline/characters.py) from the resulting words,
+   CC-CEDICT, Make Me a Hanzi, HSK and Unihan's reading counts. Include
+   each Han character in visible words plus every HSK character, currently
+   5,147 in total.
+5. [Export](../pipeline/build.py) learner-facing JSON for the
+   [app](#planned-app-behavior) with `python -m pipeline.build`, by default
+   into `data/build/` (`--output DIR` writes elsewhere). See
+   [export files](#export-files). Check the
+   [export structure and redistribution terms](#step-5-export-checks)
+   before sharing the data.
+
+### Record fields
+
+A single spelling such as 行 can have both a word record and a character
+record. Each uses `simplified` as its key. `traditional` lists distinct
+CC-CEDICT forms (发 → 發, 髮). Each record has its own nullable
+`frequency_rank` and `hsk_level`. Here `null` represents Python `None`.
+
+| Word fields | Contract |
+|---|---|
+| `in_dictionary` | Whether CC-CEDICT lists this spelling |
+| `per_million` | Simplified word rate or `null` |
+| `traditional_frequency` | One `{traditional, rank, per_million}` per matching form in Shiberu's Taiwan list |
+| `readings` | Each stores `pinyin`, `traditional`, `definitions`, `is_surname` and `character_readings`. |
+| `pronunciation_status`, `pronunciation_source` | [Evidence for the word's readings](#pronunciation) |
+| `learning_use`, `standard_form` | [Practice policy and optional redirect](#search-and-practice-rules) |
+
+When `in_dictionary` is false, `traditional` is empty. Each reading has an
+empty traditional string and empty definitions. This affects 29,555
+Shiberu entries (208 in the top 5,000) and 27 HSK words, with overlap.
+The HSK transcription was only partly proofread.
+
+| Character fields | Contract |
+|---|---|
+| `estimated_per_million` | Estimated occurrences per million words or `null` |
+| `readings` | Each stores lowercase `pinyin`, `definitions`, `is_surname` and nullable `first_word`. |
+| `words` | One `{word, reading}` per distinct match across all positions and pronunciations. Keep one null reading if none match. |
+| `handwriting` | Optional HSK handwriting stage |
+| `decomposition`, `radical`, `etymology` | Nullable Make Me a Hanzi fields. Etymology contains `type`, `phonetic`, `semantic`, `hint`. |
+
+**Character readings.** A CC-CEDICT definition beginning with `surname `
+sets `is_surname`. Character records merge definitions by lowercase pinyin,
+so 门 `men2` includes “door” and the surname `Men2`. A reading found only
+through a visible word gets empty definitions.
+
+### Export files
+
+The build writes one JSON array or object per file, one record per line,
+in vocabulary or character-rank order. The same inputs and code give
+byte-identical files: `build_info.json` records SHA-256 hashes of the
+inputs, the curation files, the pipeline code and each output, never the
+build time or git state.
+
+| File | Contents |
+|---|---|
+| `words.json` | Every visible word: the word fields above plus the export fields below. Excluded words are absent. |
+| `characters.json` | Character records without the Make Me a Hanzi fields |
+| `hanzi_components.json` | `{simplified, decomposition, radical, etymology}` for each character Make Me a Hanzi covers |
+| `redirects.json` | `{spelling: standard_form}`, including hidden misspellings (自已 → 自己) |
+| `build_info.json` | Input hashes, the sources behind each exported field, pronunciation source counts and the license note |
+| `build_report.txt` | Counts, checks passed and known gaps |
+
+The license files in `data/build/` are copied alongside when building
+anywhere else.
+
+| Export word fields | Contract |
+|---|---|
+| `default_reading` | The reading taught when the word stands alone. A one-character word follows its character's [reading order](#reading-order-and-example-words) (还 `hai2`, though CC-CEDICT lists `Huan2` first); other words take their first reading. Context-specific readings and audio are chosen by the app. |
+| `pronunciation_exercise` | `none`, `in a sentence` or `standalone`, from [practice rules](#search-and-practice-rules) |
+| `reference_kind` | The curated kind of a reference word (`proper name`, `dictionary word`, `spelling variant`, `slang`), for its label; otherwise `null` |
+| `depends_on_g2pw` | True for `consensus`, `shenyin-1985` and `g2pw` readings (27,271 words in the current build) |
+
+A `dictionary word` (的的, 时会) exports `frequency_rank` and
+`per_million` as `null` and `traditional_frequency` as empty.
+
+### JSON examples
+
+These are complete records from steps 3 and 4, serialized as JSON.
+The word 钥匙 (“key”) links to 钥 under `yao4`. CC-CEDICT mentions *yào*
+in a note on *yuè*, so the separate `yao4` reading has no definitions.
+
+<details>
+<summary>Word record for 钥匙</summary>
 
 ```json
 {
-  "simplified": "行",
-  "traditional": ["行"],
-  "frequency_rank": 120,
-  "per_million": 1234.5,
-  "hsk_level": 1,
-  "handwriting": "elementary",
+  "simplified": "钥匙",
+  "traditional": ["鑰匙"],
   "readings": [
-    {"pinyin": "xing2", "is_surname": false, "definitions": ["to walk; to go"], "first_word": "不行"},
-    {"pinyin": "hang2", "is_surname": false, "definitions": ["row; line", "profession"], "first_word": "银行"},
-    {"pinyin": "heng2", "is_surname": false, "definitions": ["used in 道行"], "first_word": "道行"}
+    {
+      "pinyin": "yao4 shi5",
+      "traditional": "鑰匙",
+      "definitions": ["key", "CL:把[ba3]"],
+      "is_surname": false,
+      "character_readings": ["yao4", "shi5"]
+    }
   ],
-  "decomposition": "⿰彳亍",
-  "radical": "行",
-  "etymology": {"type": "ideographic", "phonetic": null, "semantic": null, "hint": "..."},
+  "frequency_rank": 3662,
+  "per_million": 27.654,
+  "traditional_frequency": [
+    {"traditional": "鑰匙", "rank": 4528, "per_million": 20.79}
+  ],
+  "hsk_level": 7,
+  "in_dictionary": true,
+  "pronunciation_status": "dictionary",
+  "pronunciation_source": "cc-cedict",
+  "learning_use": "standalone",
+  "standard_form": null
+}
+```
+
+</details>
+
+<details>
+<summary>Character record for 钥</summary>
+
+```json
+{
+  "simplified": "钥",
+  "traditional": ["鑰"],
+  "frequency_rank": 2127,
+  "estimated_per_million": 35.726,
+  "hsk_level": 7,
+  "handwriting": null,
+  "readings": [
+    {
+      "pinyin": "yao4",
+      "is_surname": false,
+      "definitions": [],
+      "first_word": "钥匙"
+    },
+    {
+      "pinyin": "yue4",
+      "is_surname": false,
+      "definitions": ["key", "also pr. [yao4]"],
+      "first_word": "钥"
+    }
+  ],
+  "decomposition": "⿰钅月",
+  "radical": "钅",
+  "etymology": {
+    "type": "pictophonetic",
+    "phonetic": "月",
+    "semantic": "钅",
+    "hint": "metal"
+  },
   "words": [
-    {"word": "不行", "reading": "xing2"},
-    {"word": "银行", "reading": "hang2"}
+    {"word": "钥匙", "reading": "yao4"},
+    {"word": "密钥", "reading": "yao4"},
+    {"word": "密钥", "reading": "yue4"},
+    {"word": "私钥", "reading": "yao4"},
+    {"word": "公钥", "reading": "yao4"},
+    {"word": "钥匙扣", "reading": "yao4"},
+    {"word": "万能钥匙", "reading": "yao4"},
+    {"word": "金钥匙", "reading": "yao4"},
+    {"word": "钥", "reading": "yue4"}
   ]
 }
 ```
 
-## Word record
+</details>
 
-Each word is stored **once**, in its own record. A character's `words` list
-only names the word and the reading the character has in it; the app looks up
-the word's details from its record. Pleco works the same way: compounds are
-their own dictionary entries, and a character's "Words" tab lists them.
+**Reading check for 钥.** CC-CEDICT gives all three words below with
+`yao4` only. The 1985 审音表 gives 钥匙 and 锁钥 as examples, but doesn't
+specify these three words.
 
-```json
-{
-  "simplified": "银行",
-  "traditional": ["銀行"],
-  "readings": [
-    {"pinyin": "yin2 hang2", "traditional": "銀行", "definitions": ["bank"], "is_surname": false}
-  ],
-  "frequency_rank": 769,
-  "per_million": 143.681,
-  "traditional_frequency": [{"traditional": "銀行", "rank": 854, "per_million": 130.809}],
-  "hsk_level": 2,
-  "in_dictionary": true,
-  "pronunciation_status": "dictionary",
-  "pronunciation_source": "cc-cedict"
-}
-```
-
-- **Everyday phrases missing from CC-CEDICT** (很多, 两个, 来说: 29,555 of
-  Shiberu's 80,000 words, 208 of the top 5,000) are kept, with
-  `"in_dictionary": false` and no definitions. Their pinyin is settled at
-  build time, never in the app (see "Pronunciation of phrases" below).
-- **HSK words missing from Shiberu** (174, e.g. 一, 七, 不客气) are kept with
-  no frequency, so their HSK level isn't lost.
-
-Numbers in the example are placeholders. Field names follow CLAUDE.md: full
-words, pinyin with tone numbers.
-
-### Pronunciation of phrases
-
-HUIYI teaches **mainland** pronunciation. Taiwan readings are valid regional
-alternatives, never the default (decided 2026-12-16).
-
-Every word has a `pronunciation_status` and a `pronunciation_source`:
-
-| Status | Meaning | Sources | In the app |
-|---|---|---|---|
-| `dictionary` | from CC-CEDICT | `cc-cedict` | normal |
-| `verified` | checked by hand; always wins | `manual` | normal |
-| `inferred` | not checked, but two independent methods agree, or the 1985 审音表 settles it | `consensus`, `shenyin-1985` | normal |
-| `unverified` | best guess | `g2pw`, `dictionary-guess` | shown with a marker in dictionary browsing; never in graded pronunciation exercises |
-
-How a phrase is settled (`pipeline/resolve_pronunciations.py`):
-
-1. Hand corrections in `curation/pronunciations.tsv` win. They can list
-   several valid readings (一场: yī cháng in 一场雨, yī chǎng in 一场比赛).
-2. Otherwise compare our own guess (the longest CC-CEDICT words inside the
-   phrase, then Unihan's main reading of each leftover character; word
-   frequency plays no part) with g2pW's. Same answer: `inferred`.
-3. Different answers, character by character:
-   - the 1985 审音表 reads the character one way in every word (统读) and
-     that reading is one of the two answers: take it. If that settles every
-     difference, the phrase is `inferred` with source `shenyin-1985`. Three
-     统读 readings revised by the 2016 draft (荫, 粳, 剽) are never applied.
-     Entries that only list example words (场 cháng in 一场雨) or rules with
-     exceptions (结) are not applied automatically. The table never decides
-     neutral vs full tone: it lists citation tones (戚 qī), while 亲戚 is
-     qīn qi, so 亲戚家 goes to review instead.
-   - g2pW gives CC-CEDICT's Taiwan reading where our guess gives the
-     mainland one (综 zōng, Taiwan zòng): keep ours. Notes on surname
-     entries don't count (应 Yīng, Taiwan Yìng, says nothing about 应
-     'should'), and neither does a Taiwan reading that is also a mainland
-     reading of the character (结 jié 'result').
-   - otherwise g2pW's reading (长时间 cháng).
-4. A phrase not settled by a hand correction, agreement or the 审音表 is
-   `unverified` and listed in `data/review/pronunciation_queue.tsv`, most
-   frequent first, labelled "neutral tone only" (两个 gè / ge) or "different
-   reading". A fixed random sample of inferred phrases per frequency band,
-   in `data/review/inferred_sample.tsv`, estimates how many are still wrong.
-
-g2pW's answers stay in `data/raw/g2pw_readings.json`, apart from the hand
-corrections. Known limitation: when a dictionary word inside a phrase has
-several readings, our guess takes the first listed (结果显示 got jiē guǒ, "to
-bear fruit"); such phrases end up unverified and in the review queue.
-
-Every hand-checked syllable must be a sound some source gives that
-character, so a typo (zhogn1) stops the build. A Taiwan reading is filed
-under the mainland reading it belongs to (长堤 tí under 堤 dī), so the word
-still appears on the character's page. The build warns about any reading
-that can't be filed; one is left: 小作坊 fang5, where 坊 fāng and fáng
-share the neutral tone and no source says which (CC-CEDICT's own 作坊 has
-the same problem).
-
-Pronunciation and learning eligibility are separate questions.
-`curation/fragments.tsv` (read by `pipeline/learning_use.py` on every build)
-lists phrases from the frequency lists that aren't ordinary standalone
-words. Each row says what the phrase is (`kind`), whether it is real
-Mandarin (`valid`), and what the app may do with it (`use`, stored on the
-word record as `learning_use`):
-
-| use | what the learner sees | examples |
+| Word | Current build | Evidence for alternatives |
 |---|---|---|
-| `standalone` (not listed) | flashcards and exercises | 银行, 自己 |
-| `contextual` | searchable; exercises only inside a sentence | 一场 (cháng / chǎng), 这行, 之日起, 都值 |
-| `reference` | searchable, no exercises | names (应勇), rare senses (时会, 的的), slang, variant spellings (什麽 -> 什么) |
-| `excluded` | never shown | segmentation errors (了以), misspellings (自已 -> 自己) |
+| 密钥 | `mi4 yao4 \| mi4 yue4` (`verified`) | [《现代汉语词典》, 7th ed., as cited by 新华日报](https://www.xwpx.com/article/2025/0423/article_71980.html) and [《中日辞典》](https://kotobank.jp/zhjaword/密钥) give `mi4 yue4` and conversational `mi4 yao4`. |
+| 私钥 | `si1 yao4` | [360百科](https://baike.so.com/doc/5284811-5519118.html) lists `si1 yue4`. |
+| 公钥 | `gong1 yao4` | [杨新安](https://blog.sina.com.cn/s/blog_502595370102w49e.html) gives `gong1 yue4` as a formal reading. |
 
-Only segmentation errors and misspellings can be excluded, and never a
-CC-CEDICT word: its dictionary meaning stays available even when its corpus
-count comes from pieces. Misspellings and variant spellings name a
-`standard_form` for search to lead to, but stay separate words: 什麽 is a
-real spelling, 自已 is a typo. Excluded phrases are not put in the review
-queue. Names and slang are not excluded wholesale; each is judged on what
-it's worth to a learner.
+A [manual correction](../curation/pronunciations.tsv) keeps both
+pronunciations of 密钥, conversational `mi4 yao4` first, so the character
+record links it under both `yao4` and `yue4`. 私钥 and 公钥 keep
+CC-CEDICT's `yao4`: the evidence for `yue4` is weaker, and the sources
+don't establish the same distinction between formal and conversational
+usage for those words.
 
-For a `dictionary word` row (时会, 的的), the frequency rank belongs to the
-corpus string, which is mostly pieces of other words; it says nothing about
-how common the dictionary sense is. The app must not present it as that
-word's frequency.
+### Reading order and example words
 
-Graded pronunciation exercises (`pronunciation_exercise` in
-`pipeline/learning_use.py`): never for `excluded` or `reference` words, nor
-for any word whose reading is `unverified` (the review queue); only inside a
-sentence for `contextual` words; otherwise standalone. Spelling redirects
-(`spelling_redirects`) include hidden misspellings, so a search for 自已
-still leads to 自己; a redirect may not point at an excluded word.
+**Order.** [Unihan's `kHanyuPinlu`](https://www.unicode.org/reports/tr38/#kHanyuPinlu)
+draws on 《现代汉语频率词典》 (first published in 1986). The
+[parser](../pipeline/parse_unihan.py) reads 5,680 occurrences of `dou1`
+and 93 of `du1` for 都. These counts are independent of Shiberu's word rates.
+An absent count doesn't rule out a reading. For 钥, only `yao4` has a
+count, while Unihan's `kXHC1983` lists both `yao4` and `yue4`.
 
-Neutral tones follow documented usage, not character or repetition
-patterns (2026-12-16):
+[`order_readings()`](../pipeline/characters.py) sorts a character's
+readings in three groups:
 
-- **Potential complements** (睡不着, 看不到, 回不去): 不 is written neutral
-  first, full-tone bù kept as an alternative. This is the convention of most
-  CC-CEDICT potential-complement entries (看不见 kan4 bu5 jian4, 来不及 lai2
-  bu5 ji2; about 95 of 130), and each note cites a CC-CEDICT entry with the
-  same verb where there is one. A directional 来 after it keeps its tone
-  (CC-CEDICT 忙不过来 mang2 bu4 guo4 lai2). Questions (行不行, 去不去) and
-  adverb + 不 (绝不会, 并不多) are not potential complements and are left as
-  they are.
-- **Reduplicated verbs** (想想, 问问): only where a dictionary gives that
-  word a neutral second syllable (聊聊 liáo liao, 走走 zǒu zou, 瞧瞧 qiáo
-  qiao in 汉典; 看看, 说说 in CC-CEDICT). Sources disagree word by word (汉典
-  想想 xiǎng xiǎng), so other reduplicated verbs keep the full tone.
-- **AABB adjectives** (清清楚楚): full tones, as 汉典 and Wiktionary give
-  them, unless a dictionary says otherwise for that word (模模糊糊).
-- 一 and 不 keep their dictionary tones in the data (一段 yi1 duan4, 不对
-  bu4 dui4). Their spoken tone changes (yí duàn, bú duì) are handled
-  separately, by the learning features that show or play them, never
-  written into the readings.
+1. Readings counted at least 50 times (`CONCLUSIVE_COUNT`), highest count
+   first: 都 `dou1` (5,680) before `du1` (93); 吧 `ba5` (2,073) before
+   `ba1`, which has no count.
+2. Every other reading, whether its count is small or absent, by the rank
+   of its `first_word`: 茄 `qie2` (番茄, rank 10,714) before `jia1` (雪茄,
+   rank 23,045, counted 10 times).
+3. Readings with no `first_word`, in CC-CEDICT order.
 
-Carry forward to steps 4–5 (character records and the learner-facing
-JSON), and check there:
+A count below 50 is too small to show that an uncounted reading is rarer,
+so it doesn't outrank one. The threshold is a tunable constant. On the
+current data, the order puts *dōu*, *ba*, *ne*, *gěi* and *gèng* first for
+都, 吧, 呢, 给 and 更, where the fallback alone put *dū*, *bā*, *ní*, *jǐ*
+and *gēng* first.
 
-- excluded words don't appear, but their spelling redirects do;
-- contextual words get no standalone exercise;
-- unverified, excluded and reference words get no graded pronunciation
-  exercise (the 15 words left in the review queue are all unverified);
-- the first reading is the one taught and played;
-- a `dictionary word` row's frequency isn't shown as its sense's frequency;
-- 一 and 不 tone changes are applied for display and audio, not stored.
+A single-character *word* keeps CC-CEDICT's file order in its readings
+(还 lists the surname *Huán* first). The export's `default_reading`
+follows the character's order instead, so 还 is taught as *hái*. Longer
+words take their first reading. CC-CEDICT's file order can put a rare
+sense first: of the 50 multi-reading CC-CEDICT words in the top 5,000, 26
+list a full-tone reading before a neutral one. Each was reviewed for its
+everyday meaning, not for tone:
 
-Remaining uncertainties (2026-12-16), recorded, not forced:
+- 13 are reordered in `curation/pronunciations.tsv`, everyday sense first,
+  with the other reading and its definitions kept: 东西 *dōngxi* "thing"
+  before *dōng xī* "east and west", and likewise 地方, 多少, 告诉, 故事,
+  人家, 妻子, 好处, 小子, 说法, 生意, 本事 and 孙子. Each row cites
+  CC-CEDICT and 汉典's 国语辞典 or Wiktionary.
+- 13 keep CC-CEDICT's order because their first reading already carries
+  the everyday sense: 不是 *bù shì* "is not", 出来, 起来 *qǐ lai* "to get
+  up", 过去, 女人, 过来, 精神, 土地, 老公, 说道, 地下, 分子 and 开通.
 
-- **The review queue (15 words)**, all unverified, so never graded. Names:
-  少华, 华天, 伽罗, 琍. Pieces whose reading depends on the next word:
-  没当, 长点, 划到, 不中, 干死, 真得. No word-level source for the reading
-  shown: 一斗, 噎着. Little learning value: 风子, 耶耶耶. 着名: a variant of
-  著名, but 着 has no zhù reading in CC-CEDICT.
-- **小作坊** xiao3 zuo1 fang5 isn't filed under either reading of 坊 (fāng
-  or fáng); CC-CEDICT's 作坊 zuo1 fang5 has the same gap.
-- **Weakly sourced verified readings:** 结结实实 jiē jiē shí shí follows the
-  pattern of 汉典's 清清楚楚, with no page of its own; 规规矩矩 and 漂漂亮亮
-  rest on Wiktionary alone.
-- **Potential complements** (睡不着 shuì bu zháo) follow CC-CEDICT's usual
-  convention rather than a source for each phrase; full-tone bù is kept as
-  an alternative.
-- **g2pW-only readings** (shown as unverified) and readings where g2pW agrees
-  with our guess (inferred) haven't been checked by hand beyond the fixed
-  sample in data/review/inferred_sample.tsv.
+**Words and examples.** The builder lists ranked words first, then
+unranked words by HSK level. Reference words come last, sorted the same
+way. Excluded words never appear.
 
-Sources evaluated and not used (2026-12-16): pypinyin and pypinyin-dict
-(phrase data partly scraped from zdic.net with no stated terms; no better
-than our own data); Taiwan MOE 國語辭典簡編本 / 重編國語辭典修訂本 (CC BY-ND
-3.0 TW, and their terms forbid changing entries or converting them to
-simplified characters; Taiwan pronunciation; cover 14% of the phrases);
-NAER TBCL lists (CC BY, but cover 19 of the phrases).
+To select `first_word`, scan the standalone and contextual words in that
+order. Skip unverified pronunciations and take the first word with exactly
+one distinct matched reading for the character. 板上钉钉 links to both
+*dìng* and *dīng* for 钉, so it introduces neither. The example doesn't
+affect a reading's position in group 1.
 
-### Decisions
+### Coverage calculations
 
-- **Traditional is a list.** Some simplified characters have several
-  traditional forms (发 → 發, 髮; 干 → 乾, 幹, 干). The app shows both the
-  simplified and traditional forms. `traditional_frequency` gives each
-  traditional form's rank in the Shiberu traditional list (Mandarin written
-  in Traditional characters), one entry per form found (发 → 發 and 髮).
-- **Surname readings are kept**, marked `"is_surname": true` (门 `Men2`,
-  清 `Qing1`). Heritage speakers meet surnames constantly. A reading counts
-  as a surname when any of its CC-CEDICT definitions starts with "surname ".
-- **Words with Latin letters are kept** (T恤 T-shirt, U盘 USB drive, 阿Q:
-  29 words). They are everyday words, so T恤 appears under 恤.
-- **Each word records which reading of the character it uses** (银行 → 行
-  `hang2`), found by matching the word's pinyin syllable by syllable. Each
-  reading then has a first-needed word, so characters with several readings
-  (行, 长) can be taught one reading at a time.
-- **`words` holds every word containing the character**, sorted by frequency,
-  each with its reading. Nothing is cut; the app decides what to show.
+Both tables use all 80,000 entries in Shiberu's 2026 simplified list
+before lesson filtering. Each percentage is a share of the list's estimated
+frequency. The source sentences are unavailable for measuring actual text
+coverage.
 
-## How the app shows words under a character
+Shiberu combines rates from mainland web pages, forums, subtitles and
+Wikipedia using a weighted median for each word. Each `per_million` is a
+blended rate per million word occurrences. These rates needn't sum to a
+million. Shiberu omits some forms, including 一 and 第一.
 
-```
-行  xíng / háng
+**Word coverage** is the selected words' share of total listed word
+frequency. For the top 5,000, divide their combined rate (787,582.434)
+by the sum for all 80,000 words (957,203.866) to get 82.3%.
+The character columns count each distinct Han character once,
+using [`is_chinese`](../pipeline/match_readings.py) to exclude letters like
+T in T恤.
 
-Common words      不行 · 银行 · 自行车 · 流行 · 行为 · 进行 · 旅行 · 行业 · …
-More compounds ▸
-  xíng   运行 · 行动 · 罪行 · 品行 · …
-  háng   外行 · 同行 · 行情 · …
-  héng   道行
-```
+| Word ranks | Share of total estimated word frequency in the list | Distinct Han characters in these words | Of those, absent from HSK's character list |
+|---|---:|---:|---:|
+| 1–1,000 | 64.5% | 690 | 2 |
+| 1–3,000 | 77.0% | 1,376 | 9 |
+| 1–5,000 | 82.3% | 1,810 | 22 |
+| 1–10,000 | 88.4% | 2,555 | 121 |
 
-- **Common words:** the character's words that are in the top 5,000 words
-  overall, sorted by frequency. At least 1 (so rare characters still show
-  their most frequent word), at most 20.
-- **More compounds:** all remaining words, grouped by reading, sorted by
-  frequency within each group.
-- The cutoff (5,000), minimum (1) and cap (20) are **app settings**, not baked
-  into the data, so they can be tuned with real learners.
+**Character coverage** is the selected characters' share of total estimated
+Han character frequency. Divide the sum of their estimates by 1,547,815.695,
+the sum across all Han characters in the list.
 
-## How the app shows a word's characters
+[`character_frequencies`](../pipeline/characters.py) adds a word's rate
+once per Han character position. 妈妈 contributes twice to 妈. The estimate
+includes hidden spellings because a suspected word boundary error still
+contains Han characters. Words without rates contribute nothing.
 
-A learner taps 银行:
+The builder rounds character estimates to three decimals and ranks positive
+values highest first. Unranked characters follow ranked ones. Both tables round
+percentages to one decimal place.
 
-```
-银行  (銀行)
-yínháng · bank
+| Selection method | Han characters selected | Share of total estimated Han character frequency in the list |
+|---|---:|---:|
+| Character ranks 1–1,000 | 1,000 | 91.6% |
+| Distinct characters in word ranks 1–5,000 | 1,810 | 97.1% |
+| Character ranks 1–2,000 | 2,000 | 98.2% |
+| Character ranks 1–3,000 | 3,000 | 99.6% |
+| HSK character list | 3,000 | 99.3% |
 
-Characters in this word
-  银  yín   silver
-  行  háng  row, profession     also: xíng, héng
-```
+### Pronunciation rules
 
-- Each character shows **the reading it has in this word**, in full.
-- The character's **other readings** follow in small text after "also:".
-  Characters with one reading (银) show no "also".
-- Tapping a character opens its full page with every reading.
+Store space-separated pinyin with tone numbers (`yin2 hang2`). Tone 5
+marks a neutral syllable. Keep dictionary tones for 一 and 不 when their
+pronunciation changes predictably in speech.
 
-## Known gaps
+**Phrases missing from CC-CEDICT.** The matcher takes the longest dictionary
+compound from the left, preferring lowercase readings over names. For each
+remaining single character it tries Unihan's main reading, then CC-CEDICT.
+Taking the first eligible pronunciation can select the wrong sense of 结果
+in 结果显示.
 
-- Shiberu leaves out numbers (一, 二十三, 第一), so they have no frequency;
-  their HSK level still places them.
-- 27 HSK words (e.g. 车上, 不太, 见过) are phrases with no CC-CEDICT entry;
-  the merge step must decide how to define them.
-- Make Me a Hanzi lists only some readings (行 only xíng), so readings come
-  from CC-CEDICT; its pinyin is a fallback.
-- The HSK lists were OCR'd and not fully proofread; every HSK word is checked
-  against CC-CEDICT during the merge.
+The resolver reverses predictable tone changes for 一 and 不 in g2pW's
+predictions before comparison. For each disagreement it applies these
+rules in order.
+
+1. Accept a uniform (统读) ruling from the 1985 审音表 if it matches either
+   candidate. Skip neutral versus full tone, rules with exceptions,
+   example-only entries and the rulings revised in the 2016 draft for 荫,
+   粳 and 剽.
+2. Keep the dictionary guess if g2pW has no answer or supplies its documented
+   Taiwan counterpart. Ignore regional notes on capitalized entries and
+   Taiwan readings also listed as mainland readings.
+3. Otherwise use the model syllable. Any use of rule 2 or 3 leaves the
+   entire phrase `unverified`.
+
+**Character matching.** `character_readings` has one slot per written
+position. Try an exact CC-CEDICT match, then a unique match ignoring tone.
+If several tones fit, Unihan's reading counts must have a single winner.
+If the sound is absent, Unihan can supply a reading such as 钥 `yao4`.
+When rematching disputed or corrected words, a unique mainland equivalent
+can take priority over a new or unmatched Taiwan reading.
+
+Letters and unmatched positions get `null`. A syllable count mismatch
+leaves every slot `null`.
+
+**Manual corrections.** In [pronunciations.tsv](../curation/pronunciations.tsv),
+separate alternatives with `|` and supply one syllable per position. The
+build rejects unknown words, unsupported sounds and dropped dictionary
+pronunciations. The last two checks ignore tone. Tone-only changes can
+retain definitions.
+
+For potential complements such as 睡不着, list neutral `bu5` first and
+retain `bu4`. This convention doesn't extend to questions like 行不行.
+Repeated verbs take a neutral second syllable where documented. Adjectives
+such as 清清楚楚 generally retain full tones.
+
+### Review checks
+
+Run `python -m pipeline.resolve_pronunciations` to refresh the two reports
+in `data/review/`. Edit the curation files for corrections.
+`python -m pipeline.build` writes `build_report.txt` with the export
+checks and known gaps; any failed check stops the build.
+
+| Check | What to look for in the current data |
+|---|---|
+| `pronunciation_queue.tsv` | 15 unresolved non-excluded words, most frequent first. |
+| `inferred_sample.tsv` | Reproducible spot checks by source and frequency band. Overall accuracy remains unmeasured. |
+| `unmapped_readings()` | 小作坊's reviewed `fang5` has no match for 坊. Its alternative `fang1` still provides a link. |
+| `unmatched_words()` | Nine visible words, including 暖和 and 作坊, lack a matched reading for a character. Listed as known gaps; they don't stop the build. |
+| `character_problems()`, `export_problems()` | None in the current build. They stop it if an excluded word is exported, a contextual word is practiced alone, an unverified or reference word is graded, a misleading frequency is exported, a reference word reaches Common words, a default reading isn't a real reading, or a spoken tone change of 一 or 不 is stored. |
+| Character metadata | 琍 and 碁 have empty reading lists. Make Me a Hanzi lacks entries for 76 characters. |
+
+Review evidence varies. 结结实实 follows an analogy, while 规规矩矩 and
+漂漂亮亮 rely on Wiktionary alone. The correction notes record the evidence.
+
+### Licenses and risks
+
+The [g2pW model weights](https://huggingface.co/YC-Chen/g2pW),
+[code](https://github.com/GitYCC/g2pW) and tokenizer are licensed under
+[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), which permits
+commercial use.
+
+**Potential licensing risk.** The g2pW paper describes training on MPB,
+a private dataset with no published license. The training data and its
+license remain unverified for the exact checkpoint HUIYI uses. Whether
+those terms affect use of the predictions is unknown.
+
+Run [g2pW](../pipeline/predict_g2pw.py) in its separate environment.
+Only predictions from `data/raw/g2pw_readings.json` enter the merge.
+HUIYI does not redistribute the model.
+
+AGPL-3.0 covers project code. When redistributing generated data, include
+[data/build/LICENSE](../data/build/LICENSE) and the applicable notices
+below. The [README](../README.md#data-sources) lists the downloads.
+
+| Source | What to preserve when sharing data |
+|---|---|
+| [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | Credit CC-CEDICT and MDBG. Retain the source header's CEDICT credit to Paul Andrew Denisowski (© 1997, 1998). Download manually from MDBG. |
+| Shiberu | Credit the 2026 [simplified](https://shiberu.app/chinese-frequency-list) and [traditional](https://shiberu.app/traditional-chinese-frequency-list) lists by name. Keep both links and the upstream credits in `data/build/LICENSE`. |
+| [Make Me a Hanzi](https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/COPYING) | Keep `dictionary.txt` derivatives under LGPL-3.0-or-later. Retain notices, identify changes and dates, include [LGPLv3](../data/build/LGPL-3.0.txt) and [GPLv3](../data/build/GPL-3.0.txt), and provide corresponding source for non-source distributions. Stroke graphics are excluded. |
+| HSK | Include [Pleco's copyright and MIT notice](../data/build/MIT-hsk30.txt) with copies or substantial portions of its transcription. The official lists have no stated license. |
+| Unihan | Include the [Unicode License v3 copyright and permission notice](../data/build/Unicode-License-v3.txt) with the data or its documentation. |
+| 1985 审音表 | [Wikisource](https://zh.wikisource.org/wiki/普通话异读词审音表) marks the official document as public domain in mainland China. The build records revision 2550568. |
+
+For **CC-CEDICT and both Shiberu lists**, retain source and license links,
+note changes and keep HUIYI's adaptations under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Taiwan's [Ministry of Education dictionaries](https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/index.html) restrict adaptation and
+simplified conversion. Some pypinyin phrase data has unclear reuse terms.
+Neither source feeds the pipeline.
+
+#### Step 5 export checks
+
+The JSON examples show internal records. The build keeps Make Me a
+Hanzi's fields in their own file, lists the sources behind each exported
+field in `build_info.json` and copies the license files. These make the
+parts identifiable; they don't by themselves establish compliance. Before
+distributing an export, check how the data is combined and which terms
+apply to each part.
+
+- Trace each exported field to its sources. Keep Make Me a Hanzi's
+  decomposition, radical and etymology independently identifiable and
+  reusable under LGPL-3.0-or-later alongside the CC BY-SA dictionary
+  and frequency data.
+- Check whether [CC BY-SA 4.0, sections 3–4](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)
+  also covers the assembled database. Field labels alone cannot resolve
+  that question. Distribution terms must preserve recipients' rights
+  under each applicable license.
+- Verify the actual download includes the credits, change notices and
+  license texts listed above, plus access to corresponding source where
+  [LGPLv3](../data/build/LGPL-3.0.txt) requires it.
