@@ -156,6 +156,7 @@ def test_build_word_full_record() -> None:
                 "traditional": "銀行",
                 "definitions": ["bank", "CL:家[jia1],個|个[ge4]"],
                 "is_surname": False,
+                "character_readings": [],
             }
         ],
         "frequency_rank": 769,
@@ -163,7 +164,10 @@ def test_build_word_full_record() -> None:
         "traditional_frequency": [{"traditional": "銀行", "rank": 854, "per_million": 130.809}],
         "hsk_level": 2,
         "in_dictionary": True,
-        "pinyin_guessed": False,
+        "pronunciation_status": "dictionary",
+        "pronunciation_source": "cc-cedict",
+        "learning_use": "standalone",
+        "standard_form": None,
     }
 
 

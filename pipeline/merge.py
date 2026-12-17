@@ -8,18 +8,19 @@ See docs/data-design.md for the design. This file is built one step at a time:
   traditional forms, and HSK level.
 
   Words missing from CC-CEDICT (很多, 两个) are kept with no readings yet and
-  "in_dictionary": false. Their pinyin is guessed in a later step, once each
-  character's most common reading is known.
+  "in_dictionary": false, pronunciation "unverified". Their pinyin is filled
+  in by pipeline/match_readings.py and pipeline/resolve_pronunciations.py.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TypedDict
+from pathlib import Path
+from typing import Literal, TypedDict
 
-from pipeline.parse_cedict import CedictEntry
-from pipeline.parse_hsk import HskWord
-from pipeline.parse_shiberu import ShiberuWord
+from pipeline.parse_cedict import CedictEntry, parse_cedict
+from pipeline.parse_hsk import HskWord, parse_hsk_words
+from pipeline.parse_shiberu import ShiberuWord, parse_shiberu
 
 SURNAME_PREFIX = "surname "
 
@@ -29,6 +30,32 @@ class WordReading(TypedDict):
     traditional: str
     definitions: list[str]
     is_surname: bool
+    # The reading each character uses, one per character: 银行 -> ["yin2", "hang2"].
+    # None for a letter (T in T恤) or a character that couldn't be matched.
+    # Empty until step 2 (pipeline/match_readings.py) fills it in.
+    character_readings: list[str | None]
+
+
+# How far a word's pinyin can be trusted (see pipeline/resolve_pronunciations.py):
+#   dictionary  from CC-CEDICT
+#   verified    checked by hand (curation/pronunciations.tsv); always wins
+#   inferred    not checked, but two independent methods agree, or the 1985
+#               审音表 settles it
+#   unverified  a best guess; shown with a marker, never used in graded exercises
+PronunciationStatus = Literal["dictionary", "verified", "inferred", "unverified"]
+# What decided it: cc-cedict, manual, consensus (our guess and g2pW agree),
+# shenyin-1985, g2pw, dictionary-guess (our own guess), or None (no pinyin yet).
+PronunciationSource = Literal[
+    "cc-cedict", "manual", "consensus", "shenyin-1985", "g2pw", "dictionary-guess"
+]
+# How the app may use a word (curation/fragments.tsv; see pipeline/learning_use.py):
+#   standalone  a normal word: flashcards and exercises (the default)
+#   contextual  searchable; exercises only inside a sentence, because its
+#               reading or meaning depends on context (一场 cháng / chǎng)
+#   reference   searchable, no exercises: names, rare senses, slang, variants
+#   excluded    not a unit of Mandarin (了以) or a misspelling (自已): never
+#               shown; a search for a misspelling goes to standard_form
+LearningUse = Literal["standalone", "contextual", "reference", "excluded"]
 
 
 class TraditionalFrequency(TypedDict):
@@ -46,7 +73,10 @@ class WordRecord(TypedDict):
     traditional_frequency: list[TraditionalFrequency]
     hsk_level: int | None
     in_dictionary: bool
-    pinyin_guessed: bool
+    pronunciation_status: PronunciationStatus
+    pronunciation_source: PronunciationSource | None
+    learning_use: LearningUse
+    standard_form: str | None  # the form to learn instead (自已 -> 自己), if any
 
 
 def unique_in_order(items: Iterable[str]) -> list[str]:
@@ -90,6 +120,7 @@ def word_readings(entries: list[CedictEntry]) -> list[WordReading]:
             "traditional": entry["traditional"],
             "definitions": entry["definitions"],
             "is_surname": is_surname(entry),
+            "character_readings": [],
         }
         for entry in entries
     ]
@@ -132,7 +163,10 @@ def build_word(
         "traditional_frequency": traditional_frequencies(traditional, traditional_index),
         "hsk_level": hsk_level,
         "in_dictionary": bool(entries),
-        "pinyin_guessed": False,
+        "pronunciation_status": "dictionary" if entries else "unverified",
+        "pronunciation_source": "cc-cedict" if entries else None,
+        "learning_use": "standalone",
+        "standard_form": None,
     }
 
 
@@ -168,3 +202,17 @@ def build_words(
         if word not in in_shiberu
     ]
     return words
+
+
+def load_words(raw_dir: Path) -> list[WordRecord]:
+    """Raw data folder in, step 1's word records (from the files in it) out."""
+
+    def read(name: str) -> str:
+        return (raw_dir / name).read_text("utf-8")
+
+    return build_words(
+        parse_shiberu(read("shiberu_zh_frequency_2026.tsv")),
+        parse_shiberu(read("shiberu_zh_hant_frequency_2026.tsv")),
+        parse_cedict(read("cedict_ts.u8")),
+        parse_hsk_words(read("hsk30_wordlist.txt")),
+    )
