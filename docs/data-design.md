@@ -11,7 +11,9 @@ who knows *yínháng* (“bank”) can connect it to 银行 and learn how to rea
 
 The local Python pipeline builds both records, determines practice
 eligibility, writes pronunciation review files and exports learner-facing
-JSON. [Search, lessons and audio](#planned-app-behavior) are planned.
+JSON. Lessons, cards and audio are described in the
+[learning design](learning-design.md); [word pages and search](#planned-app-behavior)
+are planned.
 
 [Technical reference](#technical-reference) · [Record fields](#record-fields) ·
 [Export files](#export-files) · [JSON examples](#json-examples) ·
@@ -129,7 +131,7 @@ will choose how many to show and how to present them.
 | Common words | Show up to 20 non-reference words from the top 5,000 by rank. If none qualify, show the first available non-reference word. |
 | More compounds | Group remaining words by reading. Put reference entries last within each group and label them using `reference_kind`. |
 | Search | Preserve spelling redirects even when the source spelling is hidden. |
-| Display and audio | Use tone marks for display. Apply spoken tone changes for 一 and 不, as in 一段 (*yí duàn*) and 不对 (*bú duì*). Use `default_reading` when a word is taught on its own; in a sentence, choose the reading the context needs (一场雨 *cháng*, 一场比赛 *chǎng*). |
+| Readings in context | Use `default_reading` when a word is taught on its own; in a sentence, choose the reading the context needs (一场雨 *cháng*, 一场比赛 *chǎng*). Display pinyin and audio for lessons are implemented; see the [learning design](learning-design.md#text-shown-on-cards). |
 
 ## Technical reference
 
@@ -215,7 +217,7 @@ anywhere else.
 
 | Export word fields | Contract |
 |---|---|
-| `default_reading` | The reading taught when the word stands alone. A one-character word follows its character's [reading order](#reading-order-and-example-words) (还 `hai2`, though CC-CEDICT lists `Huan2` first); other words take their first reading. Context-specific readings and audio are chosen by the app. |
+| `default_reading` | The reading taught when the word stands alone. A one-character word follows its character's [reading order](#reading-order-and-example-words) (还 `hai2`, though CC-CEDICT lists `Huan2` first). Other words take their first reading, except that a capitalized proper-name reading gives way to a common-word reading with the same syllables (苹果 `ping2 guo3` "apple", not `Ping2 guo3` "Apple (American tech company)"; 356 words, 31 in the top 5,000). Proper-name readings stay in `readings`. Context-specific readings and audio are chosen by the app. |
 | `pronunciation_exercise` | `none`, `in a sentence` or `standalone`, from [practice rules](#search-and-practice-rules) |
 | `reference_kind` | The curated kind of a reference word (`proper name`, `dictionary word`, `spelling variant`, `slang`), for its label; otherwise `null` |
 | `depends_on_g2pw` | True for `consensus`, `shenyin-1985` and `g2pw` readings (27,271 words in the current build) |
@@ -356,7 +358,8 @@ and *gēng* first.
 A single-character *word* keeps CC-CEDICT's file order in its readings
 (还 lists the surname *Huán* first). The export's `default_reading`
 follows the character's order instead, so 还 is taught as *hái*. Longer
-words take their first reading. CC-CEDICT's file order can put a rare
+words take their first reading, or the common-word reading with the same
+syllables when the first is a proper name. CC-CEDICT's file order can put a rare
 sense first: of the 50 multi-reading CC-CEDICT words in the top 5,000, 26
 list a full-tone reading before a neutral one. Each was reviewed for its
 everyday meaning, not for tone:

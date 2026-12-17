@@ -140,9 +140,37 @@ def test_default_reading_longer_word_takes_its_first_reading() -> None:
     assert [reading["pinyin"] for reading in exported()["一场"]["readings"]] == ["yi1 chang2", "yi1 chang3"]
 
 
+def longer_word(lines: str) -> WordRecord:
+    """Real CC-CEDICT lines for one longer word in; that word as step 3 leaves it."""
+    cedict = parse_cedict(lines)
+    simplified = cedict[0]["simplified"]
+    words, _ = match_readings(build_words([{"word": simplified, "rank": 1, "per_million": 1.0}], [], cedict, []), cedict, {})
+    return words[0]
+
+
+def test_default_reading_prefers_common_word_over_proper_name_with_same_syllables() -> None:
+    """CC-CEDICT lists 苹果's "Apple (American tech company)" first; the learner is taught "apple".
+    The proper-name reading stays in the record for dictionary browsing."""
+    word = longer_word(
+        "蘋果 苹果 [Ping2 guo3] /Apple (American tech company)/\n蘋果 苹果 [ping2 guo3] /apple/CL:個|个[ge4],顆|颗[ke1]/\n"
+    )
+    assert default_reading(word, None) == "ping2 guo3"
+    assert [reading["pinyin"] for reading in word["readings"]] == ["Ping2 guo3", "ping2 guo3"]
+
+
+def test_default_reading_keeps_proper_name_without_common_word_reading() -> None:
+    """中国 is only a proper name; 南海's second reading is still capitalized."""
+    assert default_reading(longer_word("中國 中国 [Zhong1 guo2] /China/\n"), None) == "Zhong1 guo2"
+    nan_hai = longer_word(
+        "南海 南海 [Nan2 Hai3] /South China Sea/\n南海 南海 [Nan2 hai3] /see 南海區|南海区[Nan2 hai3 Qu1]/\n"
+    )
+    assert default_reading(nan_hai, None) == "Nan2 Hai3"
+
+
 def test_default_reading_without_character_record_or_readings() -> None:
+    """Without a character record, 还's surname Huan2 still gives way to huan2."""
     word = next(word for word in settled_words() if word["simplified"] == "还")
-    assert default_reading(word, None) == "Huan2"
+    assert default_reading(word, None) == "huan2"
     assert default_reading({**word, "readings": []}, None) is None
 
 

@@ -1,0 +1,3861 @@
+{
+ "note": "Real records from python -m pipeline.mvp (2026-12-17): lessons 1-20 and the lesson for 了解, with every word they use.",
+ "lessons": [
+  {
+   "number": 1,
+   "word": "的",
+   "pinyin": "de5",
+   "new": [
+    {
+     "character": "的",
+     "pinyin": "de5"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "的",
+     "pinyin": "de5",
+     "words": [
+      "真的",
+      "的话",
+      "别的"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 2,
+   "word": "了",
+   "pinyin": "le5",
+   "new": [
+    {
+     "character": "了",
+     "pinyin": "le5"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "了",
+     "pinyin": "le5",
+     "words": [
+      "为了",
+      "除了",
+      "不了"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 3,
+   "word": "我",
+   "pinyin": "wo3",
+   "new": [
+    {
+     "character": "我",
+     "pinyin": "wo3"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "我",
+     "pinyin": "wo3",
+     "words": [
+      "我们",
+      "我国",
+      "自我"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 4,
+   "word": "是",
+   "pinyin": "shi4",
+   "new": [
+    {
+     "character": "是",
+     "pinyin": "shi4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "是",
+     "pinyin": "shi4",
+     "words": [
+      "不是",
+      "就是",
+      "但是"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 5,
+   "word": "你",
+   "pinyin": "ni3",
+   "new": [
+    {
+     "character": "你",
+     "pinyin": "ni3"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "你",
+     "pinyin": "ni3",
+     "words": [
+      "你们",
+      "你好"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 6,
+   "word": "在",
+   "pinyin": "zai4",
+   "new": [
+    {
+     "character": "在",
+     "pinyin": "zai4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "在",
+     "pinyin": "zai4",
+     "words": [
+      "现在",
+      "存在",
+      "正在"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 7,
+   "word": "不",
+   "pinyin": "bu4",
+   "new": [
+    {
+     "character": "不",
+     "pinyin": "bu4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "不",
+     "pinyin": "bu4",
+     "words": [
+      "不是",
+      "不会",
+      "不能"
+     ]
+    }
+   ],
+   "unlocks": [
+    "不是",
+    "是不是",
+    "不了"
+   ]
+  },
+  {
+   "number": 8,
+   "word": "和",
+   "pinyin": "he2",
+   "new": [
+    {
+     "character": "和",
+     "pinyin": "he2"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "和",
+     "pinyin": "he2",
+     "words": [
+      "和平",
+      "和谐"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 9,
+   "word": "就",
+   "pinyin": "jiu4",
+   "new": [
+    {
+     "character": "就",
+     "pinyin": "jiu4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "就",
+     "pinyin": "jiu4",
+     "words": [
+      "就是",
+      "就算",
+      "就要"
+     ]
+    }
+   ],
+   "unlocks": [
+    "就是"
+   ]
+  },
+  {
+   "number": 10,
+   "word": "有",
+   "pinyin": "you3",
+   "new": [
+    {
+     "character": "有",
+     "pinyin": "you3"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "有",
+     "pinyin": "you3",
+     "words": [
+      "没有",
+      "还有",
+      "只有"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 11,
+   "word": "都",
+   "pinyin": "dou1",
+   "new": [
+    {
+     "character": "都",
+     "pinyin": "dou1"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "都",
+     "pinyin": "dou1",
+     "words": [
+      "全都"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 12,
+   "word": "这",
+   "pinyin": "zhe4",
+   "new": [
+    {
+     "character": "这",
+     "pinyin": "zhe4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "这",
+     "pinyin": "zhe4",
+     "words": [
+      "这个",
+      "这样",
+      "这么"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 13,
+   "word": "他",
+   "pinyin": "ta1",
+   "new": [
+    {
+     "character": "他",
+     "pinyin": "ta1"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "他",
+     "pinyin": "ta1",
+     "words": [
+      "他们",
+      "其他",
+      "他人"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 14,
+   "word": "也",
+   "pinyin": "ye3",
+   "new": [
+    {
+     "character": "也",
+     "pinyin": "ye3"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "也",
+     "pinyin": "ye3",
+     "words": [
+      "也许",
+      "再也",
+      "也好"
+     ]
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 15,
+   "word": "人",
+   "pinyin": "ren2",
+   "new": [
+    {
+     "character": "人",
+     "pinyin": "ren2"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "人",
+     "pinyin": "ren2",
+     "words": [
+      "男人",
+      "有人",
+      "别人"
+     ]
+    }
+   ],
+   "unlocks": [
+    "有人",
+    "他人",
+    "人人"
+   ]
+  },
+  {
+   "number": 16,
+   "word": "说",
+   "pinyin": "shuo1",
+   "new": [
+    {
+     "character": "说",
+     "pinyin": "shuo1"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "说",
+     "pinyin": "shuo1",
+     "words": [
+      "说话",
+      "听说",
+      "说明"
+     ]
+    }
+   ],
+   "unlocks": [
+    "也就是说",
+    "就是说"
+   ]
+  },
+  {
+   "number": 17,
+   "word": "吧",
+   "pinyin": "ba5",
+   "new": [
+    {
+     "character": "吧",
+     "pinyin": "ba5"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "吧",
+     "pinyin": "ba5",
+     "words": []
+    }
+   ],
+   "unlocks": []
+  },
+  {
+   "number": 18,
+   "word": "一个",
+   "pinyin": "yi1 ge5",
+   "new": [
+    {
+     "character": "一",
+     "pinyin": "yi1"
+    },
+    {
+     "character": "个",
+     "pinyin": "ge4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "一",
+     "pinyin": "yi1",
+     "words": [
+      "一下",
+      "一样",
+      "一定"
+     ]
+    },
+    {
+     "character": "个",
+     "pinyin": "ge4",
+     "words": [
+      "这个",
+      "那个",
+      "个人"
+     ]
+    }
+   ],
+   "unlocks": [
+    "这个",
+    "个",
+    "个人",
+    "一个个",
+    "一一"
+   ]
+  },
+  {
+   "number": 19,
+   "word": "好",
+   "pinyin": "hao3",
+   "new": [
+    {
+     "character": "好",
+     "pinyin": "hao3"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "好",
+     "pinyin": "hao3",
+     "words": [
+      "好好",
+      "最好",
+      "好像"
+     ]
+    }
+   ],
+   "unlocks": [
+    "好好",
+    "不好",
+    "你好",
+    "好人",
+    "好不好",
+    "也好",
+    "说好"
+   ]
+  },
+  {
+   "number": 20,
+   "word": "会",
+   "pinyin": "hui4",
+   "new": [
+    {
+     "character": "会",
+     "pinyin": "hui4"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "会",
+     "pinyin": "hui4",
+     "words": [
+      "不会",
+      "社会",
+      "机会"
+     ]
+    }
+   ],
+   "unlocks": [
+    "不会",
+    "一会"
+   ]
+  },
+  {
+   "number": 247,
+   "word": "了解",
+   "pinyin": "liao3 jie3",
+   "new": [
+    {
+     "character": "了",
+     "pinyin": "liao3"
+    },
+    {
+     "character": "解",
+     "pinyin": "jie3"
+    }
+   ],
+   "say_it_in": [
+    {
+     "character": "了",
+     "pinyin": "liao3",
+     "words": [
+      "受不了"
+     ]
+    },
+    {
+     "character": "解",
+     "pinyin": "jie3",
+     "words": [
+      "解决",
+      "理解",
+      "解释"
+     ]
+    }
+   ],
+   "unlocks": [
+    "理解",
+    "解",
+    "分解"
+   ]
+  }
+ ],
+ "words": [
+  {
+   "simplified": "的",
+   "traditional": "",
+   "pinyin": "de5",
+   "display": "de",
+   "meaning": "particle marking possession or description, as in 我的 \"my\" and 新的 \"the new one\"",
+   "character_readings": [
+    "de5"
+   ],
+   "frequency_rank": 1,
+   "depends_on_g2pw": false,
+   "audio": "via:真的",
+   "entries": [
+    {
+     "pinyin": "de5",
+     "display": "de",
+     "traditional": "的",
+     "definitions": [
+      "of; ~'s (possessive particle)",
+      "(used after an attribute when it modifies a noun)",
+      "(used at the end of a declarative sentence for emphasis)",
+      "(used after a noun, verb or adjective to form a nominal expression, as in 皮革的[pi2 ge2 de5] \"one made of leather\" or 跑堂兒的|跑堂儿的[pao3 tang2 r5 de5] \"a waiter (literally, one who runs back and forth in a restaurant)\" or 新的[xin1 de5] \"new one\")",
+      "also pr. [di4] or [di5] in poetry and songs"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "di1",
+     "display": "dī",
+     "traditional": "的",
+     "definitions": [
+      "(bound form) a taxi; a cab (abbr. for 的士[di1 shi4])"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "di2",
+     "display": "dí",
+     "traditional": "的",
+     "definitions": [
+      "really and truly"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "di4",
+     "display": "dì",
+     "traditional": "的",
+     "definitions": [
+      "(bound form) bull's-eye; target"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "了",
+   "traditional": "",
+   "pinyin": "le5",
+   "display": "le",
+   "meaning": "completed action marker",
+   "character_readings": [
+    "le5"
+   ],
+   "frequency_rank": 2,
+   "depends_on_g2pw": false,
+   "audio": "via:为了",
+   "entries": [
+    {
+     "pinyin": "le5",
+     "display": "le",
+     "traditional": "了",
+     "definitions": [
+      "(completed action marker)",
+      "(modal particle indicating change of state, situation now)",
+      "(modal particle intensifying preceding clause)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "liao3",
+     "display": "liǎo",
+     "traditional": "了",
+     "definitions": [
+      "to finish",
+      "(used with 得[de2] or 不[bu4] after a verb to express (im)possibility, as in 忘不了[wang4 bu5 liao3] \"cannot forget\")",
+      "(literary) (usually followed by a negative such as 無|无[wu2] or 不[bu4]) completely (not); entirely (not); (not) in the least",
+      "variant of 瞭|了[liao3]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "liao3",
+     "display": "liǎo",
+     "traditional": "瞭",
+     "definitions": [
+      "(bound form) clear in one's mind; to understand clearly"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "liao4",
+     "display": "liào",
+     "traditional": "瞭",
+     "definitions": [
+      "unofficial variant of 瞭[liao4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "我",
+   "traditional": "",
+   "pinyin": "wo3",
+   "display": "wǒ",
+   "meaning": "I; me; my",
+   "character_readings": [
+    "wo3"
+   ],
+   "frequency_rank": 3,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "wo3",
+     "display": "wǒ",
+     "traditional": "我",
+     "definitions": [
+      "I; me; my"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "是",
+   "traditional": "",
+   "pinyin": "shi4",
+   "display": "shì",
+   "meaning": "to be",
+   "character_readings": [
+    "shi4"
+   ],
+   "frequency_rank": 4,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "shi4",
+     "display": "shì",
+     "traditional": "是",
+     "definitions": [
+      "to be (followed by substantives only)",
+      "correct; right; true",
+      "(respectful acknowledgement of a command) very well",
+      "(adverb for emphatic assertion)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "shi4",
+     "display": "shì",
+     "traditional": "昰",
+     "definitions": [
+      "variant of 是[shi4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "你",
+   "traditional": "",
+   "pinyin": "ni3",
+   "display": "nǐ",
+   "meaning": "you",
+   "character_readings": [
+    "ni3"
+   ],
+   "frequency_rank": 5,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ni3",
+     "display": "nǐ",
+     "traditional": "你",
+     "definitions": [
+      "you (informal, as opposed to courteous 您[nin2])"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "ni3",
+     "display": "nǐ",
+     "traditional": "妳",
+     "definitions": [
+      "you (Note: In Taiwan, 妳 is used to address females, but in mainland China, it is not commonly used. Instead, 你 is used to address both males and females.)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "在",
+   "traditional": "",
+   "pinyin": "zai4",
+   "display": "zài",
+   "meaning": "at; in; (before a verb) in the middle of doing",
+   "character_readings": [
+    "zai4"
+   ],
+   "frequency_rank": 6,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zai4",
+     "display": "zài",
+     "traditional": "在",
+     "definitions": [
+      "to exist; to be alive",
+      "(of sb or sth) to be (located) at",
+      "(used before a verb to indicate an action in progress)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "不",
+   "traditional": "",
+   "pinyin": "bu4",
+   "display": "bù",
+   "meaning": "no; not so",
+   "character_readings": [
+    "bu4"
+   ],
+   "frequency_rank": 7,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bu4",
+     "display": "bù",
+     "traditional": "不",
+     "definitions": [
+      "no; not so",
+      "(bound form) not; un-"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "和",
+   "traditional": "",
+   "pinyin": "he2",
+   "display": "hé",
+   "meaning": "and; together with; with",
+   "character_readings": [
+    "he2"
+   ],
+   "frequency_rank": 8,
+   "depends_on_g2pw": false,
+   "audio": "via:和平",
+   "entries": [
+    {
+     "pinyin": "he2",
+     "display": "hé",
+     "traditional": "咊",
+     "definitions": [
+      "old variant of 和[he2]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "He2",
+     "display": "Hé",
+     "traditional": "和",
+     "definitions": [
+      "surname He"
+     ],
+     "proper_name": true,
+     "is_surname": true
+    },
+    {
+     "pinyin": "he2",
+     "display": "hé",
+     "traditional": "和",
+     "definitions": [
+      "(joining two nouns) and; together with; with (Taiwan pr. [han4])",
+      "(math.) sum",
+      "to make peace",
+      "(sports) to draw; to tie",
+      "(bound form) harmonious",
+      "(bound form) Japan; Japanese"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "he4",
+     "display": "hè",
+     "traditional": "和",
+     "definitions": [
+      "to compose a poem in reply (to sb's poem) using the same rhyme sequence",
+      "to join in the singing",
+      "to chime in with others"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "hu2",
+     "display": "hú",
+     "traditional": "和",
+     "definitions": [
+      "to complete a set in mahjong or playing cards"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "huo2",
+     "display": "huó",
+     "traditional": "和",
+     "definitions": [
+      "to combine a powdery substance (flour, plaster etc) with water",
+      "Taiwan pr. [huo4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "huo4",
+     "display": "huò",
+     "traditional": "和",
+     "definitions": [
+      "to mix (ingredients) together",
+      "to blend",
+      "classifier for rinses of clothes",
+      "classifier for boilings of medicinal herbs"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "he2",
+     "display": "hé",
+     "traditional": "龢",
+     "definitions": [
+      "(literary) harmonious (variant of 和[he2])"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "就",
+   "traditional": "",
+   "pinyin": "jiu4",
+   "display": "jiù",
+   "meaning": "in that case; then",
+   "character_readings": [
+    "jiu4"
+   ],
+   "frequency_rank": 9,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jiu4",
+     "display": "jiù",
+     "traditional": "就",
+     "definitions": [
+      "(after a suppositional clause) in that case; then",
+      "(after a clause of action) as soon as; immediately after",
+      "(same as 就是[jiu4 shi4]) merely; nothing else but; simply; just; precisely; exactly",
+      "only; as little as",
+      "as much as; as many as",
+      "to approach; to move towards",
+      "to undertake; to engage in",
+      "(often followed by 著|着[zhe5]) taking advantage of",
+      "(of food) to go with",
+      "with regard to; concerning",
+      "(bound form) to reach; to attain (as in 一蹴而就[yi1 cu4 er2 jiu4])",
+      "(pattern: 就[jiu4] ... 也[ye3] ...) even if ... still ...",
+      "(pattern: 不[bu4] ... 就[jiu4] ...) if not ... then must be ..."
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "有",
+   "traditional": "",
+   "pinyin": "you3",
+   "display": "yǒu",
+   "meaning": "to have; there is",
+   "character_readings": [
+    "you3"
+   ],
+   "frequency_rank": 10,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "you3",
+     "display": "yǒu",
+     "traditional": "有",
+     "definitions": [
+      "to have; there is",
+      "(bound form) having; with; -ful; -ed; -al (as in 有意[you3 yi4] intentional)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "都",
+   "traditional": "",
+   "pinyin": "dou1",
+   "display": "dōu",
+   "meaning": "all; both; entirely",
+   "character_readings": [
+    "dou1"
+   ],
+   "frequency_rank": 11,
+   "depends_on_g2pw": false,
+   "audio": "via:全都",
+   "entries": [
+    {
+     "pinyin": "Du1",
+     "display": "Dū",
+     "traditional": "都",
+     "definitions": [
+      "surname Du"
+     ],
+     "proper_name": true,
+     "is_surname": true
+    },
+    {
+     "pinyin": "dou1",
+     "display": "dōu",
+     "traditional": "都",
+     "definitions": [
+      "all; both; entirely",
+      "(used for emphasis) even",
+      "already",
+      "(not) at all"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "du1",
+     "display": "dū",
+     "traditional": "都",
+     "definitions": [
+      "capital city",
+      "metropolis"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "这",
+   "traditional": "這",
+   "pinyin": "zhe4",
+   "display": "zhè",
+   "meaning": "this; these",
+   "character_readings": [
+    "zhe4"
+   ],
+   "frequency_rank": 12,
+   "depends_on_g2pw": false,
+   "audio": "via:这个",
+   "entries": [
+    {
+     "pinyin": "zhe4",
+     "display": "zhè",
+     "traditional": "這",
+     "definitions": [
+      "(pronoun) this; these",
+      "(bound form) this; the (followed by a noun)",
+      "(bound form) this; these (followed by a classifier) (in this sense, commonly pr. [zhei4], esp. in Beijing)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "zhei4",
+     "display": "zhèi",
+     "traditional": "這",
+     "definitions": [
+      "(coll.) this"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "他",
+   "traditional": "",
+   "pinyin": "ta1",
+   "display": "tā",
+   "meaning": "he; him; his",
+   "character_readings": [
+    "ta1"
+   ],
+   "frequency_rank": 13,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ta1",
+     "display": "tā",
+     "traditional": "他",
+     "definitions": [
+      "(third-person singular) (since the early 20th century, usu. male) he; him; his",
+      "(bound form) other; another; some other (as in 他日[ta1 ri4] and 他人[ta1 ren2])"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "也",
+   "traditional": "",
+   "pinyin": "ye3",
+   "display": "yě",
+   "meaning": "also; too; as well; either",
+   "character_readings": [
+    "ye3"
+   ],
+   "frequency_rank": 14,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "Ye3",
+     "display": "Yě",
+     "traditional": "也",
+     "definitions": [
+      "surname Ye"
+     ],
+     "proper_name": true,
+     "is_surname": true
+    },
+    {
+     "pinyin": "ye3",
+     "display": "yě",
+     "traditional": "也",
+     "definitions": [
+      "also; too; as well; (not ...) either",
+      "(used after a verbal or nominal expression X to indicate that X is an extreme or unexpected case) even (X)",
+      "(literary) particle having functions similar to 啊[a5]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "人",
+   "traditional": "",
+   "pinyin": "ren2",
+   "display": "rén",
+   "meaning": "person; people",
+   "character_readings": [
+    "ren2"
+   ],
+   "frequency_rank": 15,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ren2",
+     "display": "rén",
+     "traditional": "人",
+     "definitions": [
+      "person; people (CL:個|个[ge4],位[wei4],名[ming2])"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "说",
+   "traditional": "說",
+   "pinyin": "shuo1",
+   "display": "shuō",
+   "meaning": "to speak; to talk; to say",
+   "character_readings": [
+    "shuo1"
+   ],
+   "frequency_rank": 16,
+   "depends_on_g2pw": false,
+   "audio": "via:说话",
+   "entries": [
+    {
+     "pinyin": "shui4",
+     "display": "shuì",
+     "traditional": "說",
+     "definitions": [
+      "to persuade"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "shuo1",
+     "display": "shuō",
+     "traditional": "說",
+     "definitions": [
+      "to speak; to talk; to say",
+      "to explain; to comment",
+      "to scold; to tell off",
+      "(bound form) theory; doctrine"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "shuo1",
+     "display": "shuō",
+     "traditional": "説",
+     "definitions": [
+      "variant of 說|说[shuo1]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "吧",
+   "traditional": "",
+   "pinyin": "ba5",
+   "display": "ba",
+   "meaning": "modal particle indicating suggestion or surmise",
+   "character_readings": [
+    "ba5"
+   ],
+   "frequency_rank": 17,
+   "depends_on_g2pw": false,
+   "audio": "none",
+   "entries": [
+    {
+     "pinyin": "ba1",
+     "display": "bā",
+     "traditional": "吧",
+     "definitions": [
+      "bar (loanword) (serving drinks, or providing Internet access etc)",
+      "to puff (on a pipe etc)",
+      "(onom.) bang",
+      "abbr. for 貼吧|贴吧[tie1 ba1]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "ba5",
+     "display": "ba",
+     "traditional": "吧",
+     "definitions": [
+      "(modal particle indicating suggestion or surmise)",
+      "...right?",
+      "...OK?",
+      "...I presume."
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "bia1",
+     "display": "biā",
+     "traditional": "吧",
+     "definitions": [
+      "(onom.) smack!"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一个",
+   "traditional": "一個",
+   "pinyin": "yi1 ge5",
+   "display": "yí ge",
+   "meaning": "a; an; one",
+   "character_readings": [
+    "yi1",
+    "ge4"
+   ],
+   "frequency_rank": 18,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 ge5",
+     "display": "yí ge",
+     "traditional": "一個",
+     "definitions": [
+      "a; an; one",
+      "the whole (afternoon, summer vacation etc)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "好",
+   "traditional": "",
+   "pinyin": "hao3",
+   "display": "hǎo",
+   "meaning": "good",
+   "character_readings": [
+    "hao3"
+   ],
+   "frequency_rank": 19,
+   "depends_on_g2pw": false,
+   "audio": "via:好好",
+   "entries": [
+    {
+     "pinyin": "hao3",
+     "display": "hǎo",
+     "traditional": "好",
+     "definitions": [
+      "good",
+      "appropriate; proper",
+      "all right!",
+      "(before a verb) easy to",
+      "(before a verb) good to",
+      "(before an adjective for exclamatory effect) so",
+      "(verb complement indicating completion)",
+      "(of two people) close; on intimate terms",
+      "(after a form of address) hello"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "hao4",
+     "display": "hào",
+     "traditional": "好",
+     "definitions": [
+      "to be fond of; to have a tendency to; to be prone to"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "会",
+   "traditional": "會",
+   "pinyin": "hui4",
+   "display": "huì",
+   "meaning": "can; to have the skill; to know how to",
+   "character_readings": [
+    "hui4"
+   ],
+   "frequency_rank": 20,
+   "depends_on_g2pw": false,
+   "audio": "via:不会",
+   "entries": [
+    {
+     "pinyin": "hui4",
+     "display": "huì",
+     "traditional": "會",
+     "definitions": [
+      "can; to have the skill; to know how to",
+      "to be likely to; to be sure to",
+      "to meet; to get together",
+      "meeting; gathering",
+      "(suffix) union; group; association",
+      "(bound form) a moment (Taiwan pr. [hui3])"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "kuai4",
+     "display": "kuài",
+     "traditional": "會",
+     "definitions": [
+      "(bound form) to reckon accounts"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "没有",
+   "traditional": "沒有",
+   "pinyin": "mei2 you3",
+   "display": "méi yǒu",
+   "meaning": "haven't",
+   "character_readings": [
+    "mei2",
+    "you3"
+   ],
+   "frequency_rank": 28,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "mei2 you3",
+     "display": "méi yǒu",
+     "traditional": "沒有",
+     "definitions": [
+      "haven't",
+      "hasn't",
+      "doesn't exist",
+      "to not have",
+      "to not be"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "这个",
+   "traditional": "這個",
+   "pinyin": "zhe4 ge5",
+   "display": "zhè ge",
+   "meaning": "this",
+   "character_readings": [
+    "zhe4",
+    "ge4"
+   ],
+   "frequency_rank": 37,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zhe4 ge5",
+     "display": "zhè ge",
+     "traditional": "這個",
+     "definitions": [
+      "(pronoun) this",
+      "(adjective) this"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "我们",
+   "traditional": "我們",
+   "pinyin": "wo3 men5",
+   "display": "wǒ men",
+   "meaning": "we; us; ourselves",
+   "character_readings": [
+    "wo3",
+    "men5"
+   ],
+   "frequency_rank": 43,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "wo3 men5",
+     "display": "wǒ men",
+     "traditional": "我們",
+     "definitions": [
+      "we; us; ourselves"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "不是",
+   "traditional": "",
+   "pinyin": "bu4 shi4",
+   "display": "bú shì",
+   "meaning": "no",
+   "character_readings": [
+    "bu4",
+    "shi4"
+   ],
+   "frequency_rank": 45,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bu4 shi4",
+     "display": "bú shì",
+     "traditional": "不是",
+     "definitions": [
+      "no",
+      "is not",
+      "not"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "bu4 shi5",
+     "display": "bú shi",
+     "traditional": "不是",
+     "definitions": [
+      "fault; blame"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "就是",
+   "traditional": "",
+   "pinyin": "jiu4 shi4",
+   "display": "jiù shì",
+   "meaning": "exactly; precisely",
+   "character_readings": [
+    "jiu4",
+    "shi4"
+   ],
+   "frequency_rank": 46,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jiu4 shi4",
+     "display": "jiù shì",
+     "traditional": "就是",
+     "definitions": [
+      "exactly; precisely",
+      "only; simply; just",
+      "(used correlatively with 也[ye3]) even; even if"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "个",
+   "traditional": "個",
+   "pinyin": "ge4",
+   "display": "gè",
+   "meaning": "classifier used before a noun that has no specific classifier",
+   "character_readings": [
+    "ge4"
+   ],
+   "frequency_rank": 49,
+   "depends_on_g2pw": false,
+   "audio": "via:一个",
+   "entries": [
+    {
+     "pinyin": "ge3",
+     "display": "gě",
+     "traditional": "個",
+     "definitions": [
+      "used in 自個兒|自个儿[zi4 ge3 r5]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "ge4",
+     "display": "gè",
+     "traditional": "個",
+     "definitions": [
+      "(classifier used before a noun that has no specific classifier)",
+      "(bound form) individual"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "ge4",
+     "display": "gè",
+     "traditional": "箇",
+     "definitions": [
+      "variant of 個|个[ge4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "现在",
+   "traditional": "現在",
+   "pinyin": "xian4 zai4",
+   "display": "xiàn zài",
+   "meaning": "now; at present; currently",
+   "character_readings": [
+    "xian4",
+    "zai4"
+   ],
+   "frequency_rank": 69,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "xian4 zai4",
+     "display": "xiàn zài",
+     "traditional": "現在",
+     "definitions": [
+      "now; at present; currently"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "真的",
+   "traditional": "",
+   "pinyin": "zhen1 de5",
+   "display": "zhēn de",
+   "meaning": "really; truly; indeed",
+   "character_readings": [
+    "zhen1",
+    "de5"
+   ],
+   "frequency_rank": 77,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zhen1 de5",
+     "display": "zhēn de",
+     "traditional": "真的",
+     "definitions": [
+      "really; truly; indeed",
+      "real; true; genuine",
+      "(math.) proper"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "他们",
+   "traditional": "他們",
+   "pinyin": "ta1 men5",
+   "display": "tā men",
+   "meaning": "they; them",
+   "character_readings": [
+    "ta1",
+    "men5"
+   ],
+   "frequency_rank": 79,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ta1 men5",
+     "display": "tā men",
+     "traditional": "他們",
+     "definitions": [
+      "they; them"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "这样",
+   "traditional": "這樣",
+   "pinyin": "zhe4 yang4",
+   "display": "zhè yàng",
+   "meaning": "this way; like this; so",
+   "character_readings": [
+    "zhe4",
+    "yang4"
+   ],
+   "frequency_rank": 82,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zhe4 yang4",
+     "display": "zhè yàng",
+     "traditional": "這樣",
+     "definitions": [
+      "this way; like this; so",
+      "(before a noun) this kind of; such"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "但是",
+   "traditional": "",
+   "pinyin": "dan4 shi4",
+   "display": "dàn shì",
+   "meaning": "but; however",
+   "character_readings": [
+    "dan4",
+    "shi4"
+   ],
+   "frequency_rank": 94,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "dan4 shi4",
+     "display": "dàn shì",
+     "traditional": "但是",
+     "definitions": [
+      "but; however"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "这么",
+   "traditional": "這麼",
+   "pinyin": "zhe4 me5",
+   "display": "zhè me",
+   "meaning": "this way; like this",
+   "character_readings": [
+    "zhe4",
+    "me5"
+   ],
+   "frequency_rank": 97,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zhe4 me5",
+     "display": "zhè me",
+     "traditional": "這麼",
+     "definitions": [
+      "this way; like this",
+      "(indicating quantity or degree) so; this; such"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "zhe4 me5",
+     "display": "zhè me",
+     "traditional": "這麽",
+     "definitions": [
+      "variant of 這麼|这么[zhe4 me5]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "还有",
+   "traditional": "還有",
+   "pinyin": "hai2 you3",
+   "display": "hái yǒu",
+   "meaning": "there still remain; there is still",
+   "character_readings": [
+    "hai2",
+    "you3"
+   ],
+   "frequency_rank": 100,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "hai2 you3",
+     "display": "hái yǒu",
+     "traditional": "還有",
+     "definitions": [
+      "there still remain(s); there is (or are) still",
+      "in addition"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "不会",
+   "traditional": "不會",
+   "pinyin": "bu4 hui4",
+   "display": "bú huì",
+   "meaning": "improbable",
+   "character_readings": [
+    "bu4",
+    "hui4"
+   ],
+   "frequency_rank": 102,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bu4 hui4",
+     "display": "bú huì",
+     "traditional": "不會",
+     "definitions": [
+      "improbable",
+      "unlikely",
+      "will not (act, happen etc)",
+      "not able",
+      "not having learned to do sth",
+      "(coll.) (Tw) don't mention it",
+      "not at all"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "不能",
+   "traditional": "",
+   "pinyin": "bu4 neng2",
+   "display": "bù néng",
+   "meaning": "cannot",
+   "character_readings": [
+    "bu4",
+    "neng2"
+   ],
+   "frequency_rank": 106,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bu4 neng2",
+     "display": "bù néng",
+     "traditional": "不能",
+     "definitions": [
+      "cannot",
+      "must not",
+      "should not"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一下",
+   "traditional": "",
+   "pinyin": "yi1 xia4",
+   "display": "yí xià",
+   "meaning": "a bit; a little",
+   "character_readings": [
+    "yi1",
+    "xia4"
+   ],
+   "frequency_rank": 113,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 xia4",
+     "display": "yí xià",
+     "traditional": "一下",
+     "definitions": [
+      "(after a verb) a bit; a little (indicating brief duration, or softening the tone, or suggesting giving sth a try)",
+      "all at once; suddenly"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一样",
+   "traditional": "一樣",
+   "pinyin": "yi1 yang4",
+   "display": "yí yàng",
+   "meaning": "same",
+   "character_readings": [
+    "yi1",
+    "yang4"
+   ],
+   "frequency_rank": 117,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 yang4",
+     "display": "yí yàng",
+     "traditional": "一樣",
+     "definitions": [
+      "same",
+      "like",
+      "equal to",
+      "the same as",
+      "just like"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "你们",
+   "traditional": "你們",
+   "pinyin": "ni3 men5",
+   "display": "nǐ men",
+   "meaning": "you",
+   "character_readings": [
+    "ni3",
+    "men5"
+   ],
+   "frequency_rank": 140,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ni3 men5",
+     "display": "nǐ men",
+     "traditional": "你們",
+     "definitions": [
+      "you (plural)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "那个",
+   "traditional": "那個",
+   "pinyin": "na4 ge5",
+   "display": "nà ge",
+   "meaning": "that one",
+   "character_readings": [
+    "na4",
+    "ge4"
+   ],
+   "frequency_rank": 142,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "na4 ge5",
+     "display": "nà ge",
+     "traditional": "那個",
+     "definitions": [
+      "that one",
+      "that thing",
+      "that (as opposed to this)",
+      "(used before a verb or adjective for emphasis)",
+      "(used to humorously or indirectly refer to sth embarrassing, funny etc, or when one can't think of the right word)",
+      "(used in speech as a filler, similar to \"umm\", \"you know\" etc)",
+      "(euph.) menstruation",
+      "sex",
+      "also pr. [nei4 ge5]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一定",
+   "traditional": "",
+   "pinyin": "yi1 ding4",
+   "display": "yí dìng",
+   "meaning": "surely; certainly; definitely",
+   "character_readings": [
+    "yi1",
+    "ding4"
+   ],
+   "frequency_rank": 151,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 ding4",
+     "display": "yí dìng",
+     "traditional": "一定",
+     "definitions": [
+      "surely; certainly; definitely",
+      "fixed; settled",
+      "a certain ...; a given ..."
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "的话",
+   "traditional": "的話",
+   "pinyin": "de5 hua4",
+   "display": "de huà",
+   "meaning": "if (coming after a conditional clause)",
+   "character_readings": [
+    "de5",
+    "hua4"
+   ],
+   "frequency_rank": 166,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "de5 hua4",
+     "display": "de huà",
+     "traditional": "的話",
+     "definitions": [
+      "if (coming after a conditional clause)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "为了",
+   "traditional": "為了",
+   "pinyin": "wei4 le5",
+   "display": "wèi le",
+   "meaning": "for; for the purpose of; in order to",
+   "character_readings": [
+    "wei4",
+    "le5"
+   ],
+   "frequency_rank": 183,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "wei4 le5",
+     "display": "wèi le",
+     "traditional": "為了",
+     "definitions": [
+      "for; for the purpose of; in order to"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "只有",
+   "traditional": "",
+   "pinyin": "zhi3 you3",
+   "display": "zhǐ yǒu",
+   "meaning": "only have ...; there is only ...",
+   "character_readings": [
+    "zhi3",
+    "you3"
+   ],
+   "frequency_rank": 198,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zhi3 you3",
+     "display": "zhǐ yǒu",
+     "traditional": "只有",
+     "definitions": [
+      "only have ...; there is only ...",
+      "(used in combination with 才[cai2]) it is only if ... (that one can ...) (as in 只有通過治療才能痊愈|只有通过治疗才能痊愈[zhi3 you3 tong1 guo4 zhi4 liao2 cai2 neng2 quan2 yu4] \"the only way to cure it is with therapy\")",
+      "it is only (someone) who ... (as in 只有男性才有此需要[zhi3 you3 nan2 xing4 cai2 you3 ci3 xu1 yao4] \"only men would have such a requirement\")",
+      "(used to express lack of alternatives) can only; have no choice but to (as in 只有屈服[zhi3 you3 qu1 fu2] \"the only thing you can do is give in\")"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "其他",
+   "traditional": "",
+   "pinyin": "qi2 ta1",
+   "display": "qí tā",
+   "meaning": "other",
+   "character_readings": [
+    "qi2",
+    "ta1"
+   ],
+   "frequency_rank": 201,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "qi2 ta1",
+     "display": "qí tā",
+     "traditional": "其他",
+     "definitions": [
+      "other",
+      "(sth or sb) else",
+      "the rest"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "男人",
+   "traditional": "",
+   "pinyin": "nan2 ren2",
+   "display": "nán rén",
+   "meaning": "a man",
+   "character_readings": [
+    "nan2",
+    "ren2"
+   ],
+   "frequency_rank": 237,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "nan2 ren2",
+     "display": "nán rén",
+     "traditional": "男人",
+     "definitions": [
+      "a man",
+      "a male",
+      "men",
+      "CL:個|个[ge4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "是不是",
+   "traditional": "",
+   "pinyin": "shi4 bu5 shi4",
+   "display": "shì bu shì",
+   "meaning": "is or is not",
+   "character_readings": [
+    "shi4",
+    "bu4",
+    "shi4"
+   ],
+   "frequency_rank": 240,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "shi4 bu5 shi4",
+     "display": "shì bu shì",
+     "traditional": "是不是",
+     "definitions": [
+      "is or is not (used to form yes-no questions)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "有人",
+   "traditional": "",
+   "pinyin": "you3 ren2",
+   "display": "yǒu rén",
+   "meaning": "someone",
+   "character_readings": [
+    "you3",
+    "ren2"
+   ],
+   "frequency_rank": 257,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "you3 ren2",
+     "display": "yǒu rén",
+     "traditional": "有人",
+     "definitions": [
+      "someone",
+      "people",
+      "anyone",
+      "there is someone there",
+      "occupied (as in restroom)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "存在",
+   "traditional": "",
+   "pinyin": "cun2 zai4",
+   "display": "cún zài",
+   "meaning": "to exist",
+   "character_readings": [
+    "cun2",
+    "zai4"
+   ],
+   "frequency_rank": 276,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "cun2 zai4",
+     "display": "cún zài",
+     "traditional": "存在",
+     "definitions": [
+      "to exist",
+      "to be",
+      "existence"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "社会",
+   "traditional": "社會",
+   "pinyin": "she4 hui4",
+   "display": "shè huì",
+   "meaning": "society",
+   "character_readings": [
+    "she4",
+    "hui4"
+   ],
+   "frequency_rank": 282,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "she4 hui4",
+     "display": "shè huì",
+     "traditional": "社會",
+     "definitions": [
+      "society"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "别人",
+   "traditional": "別人",
+   "pinyin": "bie2 ren5",
+   "display": "bié ren",
+   "meaning": "other people; others; other person",
+   "character_readings": [
+    "bie2",
+    "ren2"
+   ],
+   "frequency_rank": 285,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bie2 ren5",
+     "display": "bié ren",
+     "traditional": "別人",
+     "definitions": [
+      "other people; others; other person"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "好好",
+   "traditional": "",
+   "pinyin": "hao3 hao3",
+   "display": "hǎo hǎo",
+   "meaning": "in perfectly good condition; perfectly all right",
+   "character_readings": [
+    "hao3",
+    "hao3"
+   ],
+   "frequency_rank": 313,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "hao3 hao3",
+     "display": "hǎo hǎo",
+     "traditional": "好好",
+     "definitions": [
+      "in perfectly good condition; perfectly all right",
+      "well; thoroughly; carefully; properly"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "正在",
+   "traditional": "",
+   "pinyin": "zheng4 zai4",
+   "display": "zhèng zài",
+   "meaning": "to be in the process of; to be currently ...-ing",
+   "character_readings": [
+    "zheng4",
+    "zai4"
+   ],
+   "frequency_rank": 317,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zheng4 zai4",
+     "display": "zhèng zài",
+     "traditional": "正在",
+     "definitions": [
+      "to be in the process of (doing sth); to be currently ...-ing"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "最好",
+   "traditional": "",
+   "pinyin": "zui4 hao3",
+   "display": "zuì hǎo",
+   "meaning": "best",
+   "character_readings": [
+    "zui4",
+    "hao3"
+   ],
+   "frequency_rank": 323,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zui4 hao3",
+     "display": "zuì hǎo",
+     "traditional": "最好",
+     "definitions": [
+      "best",
+      "had better ...; it would be best to ..."
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "了解",
+   "traditional": "",
+   "pinyin": "liao3 jie3",
+   "display": "liǎo jiě",
+   "meaning": "to understand; to know about",
+   "character_readings": [
+    "liao3",
+    "jie3"
+   ],
+   "frequency_rank": 332,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "liao3 jie3",
+     "display": "liǎo jiě",
+     "traditional": "了解",
+     "definitions": [
+      "to understand; to know about",
+      "to learn about; to find out"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "liao3 jie3",
+     "display": "liǎo jiě",
+     "traditional": "瞭解",
+     "definitions": [
+      "variant of 了解[liao3 jie3]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "好像",
+   "traditional": "",
+   "pinyin": "hao3 xiang4",
+   "display": "hǎo xiàng",
+   "meaning": "as if",
+   "character_readings": [
+    "hao3",
+    "xiang4"
+   ],
+   "frequency_rank": 343,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "hao3 xiang4",
+     "display": "hǎo xiàng",
+     "traditional": "好像",
+     "definitions": [
+      "as if",
+      "to seem like"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "个人",
+   "traditional": "個人",
+   "pinyin": "ge4 ren2",
+   "display": "gè rén",
+   "meaning": "an individual; oneself; personal; one's own",
+   "character_readings": [
+    "ge4",
+    "ren2"
+   ],
+   "frequency_rank": 384,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ge4 ren2",
+     "display": "gè rén",
+     "traditional": "個人",
+     "definitions": [
+      "an individual; oneself; (attributive) personal; one's own"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "机会",
+   "traditional": "機會",
+   "pinyin": "ji1 hui4",
+   "display": "jī huì",
+   "meaning": "opportunity",
+   "character_readings": [
+    "ji1",
+    "hui4"
+   ],
+   "frequency_rank": 432,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ji1 hui4",
+     "display": "jī huì",
+     "traditional": "機會",
+     "definitions": [
+      "opportunity",
+      "chance",
+      "occasion",
+      "CL:個|个[ge4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "不好",
+   "traditional": "",
+   "pinyin": "bu4 hao3",
+   "display": "bù hǎo",
+   "meaning": "no good",
+   "character_readings": [
+    "bu4",
+    "hao3"
+   ],
+   "frequency_rank": 447,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bu4 hao3",
+     "display": "bù hǎo",
+     "traditional": "不好",
+     "definitions": [
+      "no good"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "除了",
+   "traditional": "",
+   "pinyin": "chu2 le5",
+   "display": "chú le",
+   "meaning": "apart from; besides; in addition to",
+   "character_readings": [
+    "chu2",
+    "le5"
+   ],
+   "frequency_rank": 451,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "chu2 le5",
+     "display": "chú le",
+     "traditional": "除了",
+     "definitions": [
+      "apart from; besides; in addition to (used to exclude, as in 除了他，誰也沒來|除了他，谁也没来[chu2 le5 ta1 , shei2 ye3 mei2 lai2] \"apart from him, nobody came\", or to include, as in 除了英語，他也會法語|除了英语，他也会法语[chu2 le5 Ying1 yu3 , ta1 ye3 hui4 Fa3 yu3] \"in addition to English, he also knows French\")",
+      "(used to introduce one of two habitual alternatives in the pattern 除了[chu2 le5] + A + 就是[jiu4 shi4] + B, \"either A or B\")"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "说话",
+   "traditional": "說話",
+   "pinyin": "shuo1 hua4",
+   "display": "shuō huà",
+   "meaning": "to speak",
+   "character_readings": [
+    "shuo1",
+    "hua4"
+   ],
+   "frequency_rank": 469,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "shuo1 hua4",
+     "display": "shuō huà",
+     "traditional": "說話",
+     "definitions": [
+      "to speak",
+      "to say",
+      "to talk",
+      "to gossip",
+      "to tell stories",
+      "talk",
+      "word"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "不了",
+   "traditional": "",
+   "pinyin": "bu4 le5",
+   "display": "bù le",
+   "meaning": "no thanks",
+   "character_readings": [
+    "bu4",
+    "le5"
+   ],
+   "frequency_rank": 508,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bu4 le5",
+     "display": "bù le",
+     "traditional": "不了",
+     "definitions": [
+      "no thanks (used to politely but informally decline)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "bu4 liao3",
+     "display": "bù liǎo",
+     "traditional": "不了",
+     "definitions": [
+      "(as a resultative verb suffix) unable to (do sth)",
+      "(pattern: {verb} + 個|个[ge5] + ~) without end; incessantly"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "就算",
+   "traditional": "",
+   "pinyin": "jiu4 suan4",
+   "display": "jiù suàn",
+   "meaning": "even if",
+   "character_readings": [
+    "jiu4",
+    "suan4"
+   ],
+   "frequency_rank": 517,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jiu4 suan4",
+     "display": "jiù suàn",
+     "traditional": "就算",
+     "definitions": [
+      "(coll.) even if"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "听说",
+   "traditional": "聽說",
+   "pinyin": "ting1 shuo1",
+   "display": "tīng shuō",
+   "meaning": "to hear",
+   "character_readings": [
+    "ting1",
+    "shuo1"
+   ],
+   "frequency_rank": 533,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ting1 shuo1",
+     "display": "tīng shuō",
+     "traditional": "聽說",
+     "definitions": [
+      "to hear (sth said)",
+      "one hears (that)",
+      "hearsay",
+      "listening and speaking"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "就要",
+   "traditional": "",
+   "pinyin": "jiu4 yao4",
+   "display": "jiù yào",
+   "meaning": "will",
+   "character_readings": [
+    "jiu4",
+    "yao4"
+   ],
+   "frequency_rank": 543,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jiu4 yao4",
+     "display": "jiù yào",
+     "traditional": "就要",
+     "definitions": [
+      "will",
+      "shall",
+      "to be going to"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "解决",
+   "traditional": "解決",
+   "pinyin": "jie3 jue2",
+   "display": "jiě jué",
+   "meaning": "to solve; to resolve; to settle",
+   "character_readings": [
+    "jie3",
+    "jue2"
+   ],
+   "frequency_rank": 563,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jie3 jue2",
+     "display": "jiě jué",
+     "traditional": "解決",
+     "definitions": [
+      "to solve; to resolve; to settle (a problem)",
+      "to eliminate; to wipe out (an enemy, bandits etc)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "理解",
+   "traditional": "",
+   "pinyin": "li3 jie3",
+   "display": "lǐ jiě",
+   "meaning": "to comprehend; to understand",
+   "character_readings": [
+    "li3",
+    "jie3"
+   ],
+   "frequency_rank": 629,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "li3 jie3",
+     "display": "lǐ jiě",
+     "traditional": "理解",
+     "definitions": [
+      "to comprehend; to understand"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "说明",
+   "traditional": "說明",
+   "pinyin": "shuo1 ming2",
+   "display": "shuō míng",
+   "meaning": "to explain",
+   "character_readings": [
+    "shuo1",
+    "ming2"
+   ],
+   "frequency_rank": 655,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "shuo1 ming2",
+     "display": "shuō míng",
+     "traditional": "說明",
+     "definitions": [
+      "to explain",
+      "to illustrate",
+      "to indicate",
+      "to show",
+      "to prove",
+      "explanation",
+      "directions",
+      "caption",
+      "CL:個|个[ge4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "别的",
+   "traditional": "別的",
+   "pinyin": "bie2 de5",
+   "display": "bié de",
+   "meaning": "else",
+   "character_readings": [
+    "bie2",
+    "de5"
+   ],
+   "frequency_rank": 666,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "bie2 de5",
+     "display": "bié de",
+     "traditional": "別的",
+     "definitions": [
+      "else",
+      "other"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "你好",
+   "traditional": "",
+   "pinyin": "ni3 hao3",
+   "display": "nǐ hǎo",
+   "meaning": "hello; hi",
+   "character_readings": [
+    "ni3",
+    "hao3"
+   ],
+   "frequency_rank": 720,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ni3 hao3",
+     "display": "nǐ hǎo",
+     "traditional": "你好",
+     "definitions": [
+      "hello; hi"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "也许",
+   "traditional": "也許",
+   "pinyin": "ye3 xu3",
+   "display": "yě xǔ",
+   "meaning": "perhaps; maybe",
+   "character_readings": [
+    "ye3",
+    "xu3"
+   ],
+   "frequency_rank": 820,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ye3 xu3",
+     "display": "yě xǔ",
+     "traditional": "也許",
+     "definitions": [
+      "perhaps; maybe"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "解释",
+   "traditional": "解釋",
+   "pinyin": "jie3 shi4",
+   "display": "jiě shì",
+   "meaning": "explanation",
+   "character_readings": [
+    "jie3",
+    "shi4"
+   ],
+   "frequency_rank": 862,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jie3 shi4",
+     "display": "jiě shì",
+     "traditional": "解釋",
+     "definitions": [
+      "explanation",
+      "to explain",
+      "to interpret",
+      "to resolve",
+      "CL:個|个[ge4]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "再也",
+   "traditional": "",
+   "pinyin": "zai4 ye3",
+   "display": "zài yě",
+   "meaning": "ever again; any longer",
+   "character_readings": [
+    "zai4",
+    "ye3"
+   ],
+   "frequency_rank": 1118,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zai4 ye3",
+     "display": "zài yě",
+     "traditional": "再也",
+     "definitions": [
+      "(not) ever again; (not) any longer"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "我国",
+   "traditional": "我國",
+   "pinyin": "wo3 guo2",
+   "display": "wǒ guó",
+   "meaning": "my country; our country",
+   "character_readings": [
+    "wo3",
+    "guo2"
+   ],
+   "frequency_rank": 1190,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "wo3 guo2",
+     "display": "wǒ guó",
+     "traditional": "我國",
+     "definitions": [
+      "my country; our country"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "自我",
+   "traditional": "",
+   "pinyin": "zi4 wo3",
+   "display": "zì wǒ",
+   "meaning": "the self; oneself; self-",
+   "character_readings": [
+    "zi4",
+    "wo3"
+   ],
+   "frequency_rank": 1415,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "zi4 wo3",
+     "display": "zì wǒ",
+     "traditional": "自我",
+     "definitions": [
+      "the self; oneself; self-",
+      "(psychology) ego"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "好人",
+   "traditional": "",
+   "pinyin": "hao3 ren2",
+   "display": "hǎo rén",
+   "meaning": "good person",
+   "character_readings": [
+    "hao3",
+    "ren2"
+   ],
+   "frequency_rank": 1632,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "hao3 ren2",
+     "display": "hǎo rén",
+     "traditional": "好人",
+     "definitions": [
+      "good person",
+      "healthy person",
+      "person who tries not to offend anyone, even at the expense of principle"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "他人",
+   "traditional": "",
+   "pinyin": "ta1 ren2",
+   "display": "tā rén",
+   "meaning": "another person; sb else; other people",
+   "character_readings": [
+    "ta1",
+    "ren2"
+   ],
+   "frequency_rank": 1855,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ta1 ren2",
+     "display": "tā rén",
+     "traditional": "他人",
+     "definitions": [
+      "another person; sb else; other people"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一会",
+   "traditional": "一會",
+   "pinyin": "yi1 hui4",
+   "display": "yí huì",
+   "meaning": "a moment",
+   "character_readings": [
+    "yi1",
+    "hui4"
+   ],
+   "frequency_rank": 1876,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 hui4",
+     "display": "yí huì",
+     "traditional": "一會",
+     "definitions": [
+      "a moment",
+      "a while",
+      "in a moment",
+      "also pr. [yi1 hui3]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "和平",
+   "traditional": "",
+   "pinyin": "he2 ping2",
+   "display": "hé píng",
+   "meaning": "peace",
+   "character_readings": [
+    "he2",
+    "ping2"
+   ],
+   "frequency_rank": 2086,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "he2 ping2",
+     "display": "hé píng",
+     "traditional": "和平",
+     "definitions": [
+      "peace",
+      "peaceful"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "全都",
+   "traditional": "",
+   "pinyin": "quan2 dou1",
+   "display": "quán dōu",
+   "meaning": "all",
+   "character_readings": [
+    "quan2",
+    "dou1"
+   ],
+   "frequency_rank": 2177,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "quan2 dou1",
+     "display": "quán dōu",
+     "traditional": "全都",
+     "definitions": [
+      "all",
+      "without exception"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "受不了",
+   "traditional": "",
+   "pinyin": "shou4 bu4 liao3",
+   "display": "shòu bù liǎo",
+   "meaning": "unbearable",
+   "character_readings": [
+    "shou4",
+    "bu4",
+    "liao3"
+   ],
+   "frequency_rank": 2382,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "shou4 bu4 liao3",
+     "display": "shòu bù liǎo",
+     "traditional": "受不了",
+     "definitions": [
+      "unbearable",
+      "unable to endure",
+      "can't stand"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "也就是说",
+   "traditional": "也就是說",
+   "pinyin": "ye3 jiu4 shi4 shuo1",
+   "display": "yě jiù shì shuō",
+   "meaning": "in other words",
+   "character_readings": [
+    "ye3",
+    "jiu4",
+    "shi4",
+    "shuo1"
+   ],
+   "frequency_rank": 2647,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ye3 jiu4 shi4 shuo1",
+     "display": "yě jiù shì shuō",
+     "traditional": "也就是說",
+     "definitions": [
+      "in other words",
+      "that is to say",
+      "so",
+      "thus"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "好不好",
+   "traditional": "",
+   "pinyin": "hao3 bu5 hao3",
+   "display": "hǎo bu hǎo",
+   "meaning": "all right?",
+   "character_readings": [
+    "hao3",
+    "bu4",
+    "hao3"
+   ],
+   "frequency_rank": 2689,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "hao3 bu5 hao3",
+     "display": "hǎo bu hǎo",
+     "traditional": "好不好",
+     "definitions": [
+      "(coll.) all right?",
+      "OK?"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "也好",
+   "traditional": "",
+   "pinyin": "ye3 hao3",
+   "display": "yě hǎo",
+   "meaning": "that's fine",
+   "character_readings": [
+    "ye3",
+    "hao3"
+   ],
+   "frequency_rank": 2743,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ye3 hao3",
+     "display": "yě hǎo",
+     "traditional": "也好",
+     "definitions": [
+      "that's fine",
+      "may as well",
+      "(reduplicated) regardless of whether ... or ..."
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "人人",
+   "traditional": "",
+   "pinyin": "ren2 ren2",
+   "display": "rén rén",
+   "meaning": "everyone",
+   "character_readings": [
+    "ren2",
+    "ren2"
+   ],
+   "frequency_rank": 3003,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "ren2 ren2",
+     "display": "rén rén",
+     "traditional": "人人",
+     "definitions": [
+      "everyone",
+      "every person"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一个个",
+   "traditional": "一個個",
+   "pinyin": "yi1 ge4 ge4",
+   "display": "yí gè gè",
+   "meaning": "a number of",
+   "character_readings": [
+    "yi1",
+    "ge4",
+    "ge4"
+   ],
+   "frequency_rank": 3395,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 ge4 ge4",
+     "display": "yí gè gè",
+     "traditional": "一個個",
+     "definitions": [
+      "a number of",
+      "each and every one",
+      "one by one; one after another"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "说好",
+   "traditional": "說好",
+   "pinyin": "shuo1 hao3",
+   "display": "shuō hǎo",
+   "meaning": "to come to an agreement",
+   "character_readings": [
+    "shuo1",
+    "hao3"
+   ],
+   "frequency_rank": 3687,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "shuo1 hao3",
+     "display": "shuō hǎo",
+     "traditional": "說好",
+     "definitions": [
+      "to come to an agreement",
+      "to complete negotiations"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "和谐",
+   "traditional": "和諧",
+   "pinyin": "he2 xie2",
+   "display": "hé xié",
+   "meaning": "harmonious",
+   "character_readings": [
+    "he2",
+    "xie2"
+   ],
+   "frequency_rank": 3706,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "he2 xie2",
+     "display": "hé xié",
+     "traditional": "和諧",
+     "definitions": [
+      "harmonious",
+      "harmony",
+      "(euphemism) to censor"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "解",
+   "traditional": "",
+   "pinyin": "jie3",
+   "display": "jiě",
+   "meaning": "to divide",
+   "character_readings": [
+    "jie3"
+   ],
+   "frequency_rank": 3970,
+   "depends_on_g2pw": false,
+   "audio": "via:了解",
+   "entries": [
+    {
+     "pinyin": "Xie4",
+     "display": "Xiè",
+     "traditional": "解",
+     "definitions": [
+      "surname Xie"
+     ],
+     "proper_name": true,
+     "is_surname": true
+    },
+    {
+     "pinyin": "jie3",
+     "display": "jiě",
+     "traditional": "解",
+     "definitions": [
+      "to divide",
+      "to break up",
+      "to split",
+      "to separate",
+      "to dissolve",
+      "to solve",
+      "to melt",
+      "to remove",
+      "to untie",
+      "to loosen",
+      "to open",
+      "to emancipate",
+      "to explain",
+      "to understand",
+      "to know",
+      "a solution",
+      "a dissection"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "jie4",
+     "display": "jiè",
+     "traditional": "解",
+     "definitions": [
+      "to transport under guard"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "xie4",
+     "display": "xiè",
+     "traditional": "解",
+     "definitions": [
+      "acrobatic display (esp. on horseback) (old)",
+      "variant of 懈[xie4] and 邂[xie4] (old)"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "就是说",
+   "traditional": "就是說",
+   "pinyin": "jiu4 shi4 shuo1",
+   "display": "jiù shì shuō",
+   "meaning": "in other words; that is",
+   "character_readings": [
+    "jiu4",
+    "shi4",
+    "shuo1"
+   ],
+   "frequency_rank": 4097,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "jiu4 shi4 shuo1",
+     "display": "jiù shì shuō",
+     "traditional": "就是說",
+     "definitions": [
+      "in other words; that is"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "一一",
+   "traditional": "",
+   "pinyin": "yi1 yi1",
+   "display": "yī yī",
+   "meaning": "one by one; one after another",
+   "character_readings": [
+    "yi1",
+    "yi1"
+   ],
+   "frequency_rank": 4387,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "yi1 yi1",
+     "display": "yī yī",
+     "traditional": "一一",
+     "definitions": [
+      "one by one; one after another"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "分解",
+   "traditional": "",
+   "pinyin": "fen1 jie3",
+   "display": "fēn jiě",
+   "meaning": "to resolve",
+   "character_readings": [
+    "fen1",
+    "jie3"
+   ],
+   "frequency_rank": 4939,
+   "depends_on_g2pw": false,
+   "audio": "word",
+   "entries": [
+    {
+     "pinyin": "fen1 jie3",
+     "display": "fēn jiě",
+     "traditional": "分解",
+     "definitions": [
+      "to resolve",
+      "to decompose",
+      "to break down"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  }
+ ],
+ "characters": [
+  {
+   "simplified": "的",
+   "traditional": [
+    "的"
+   ],
+   "readings": [
+    {
+     "pinyin": "de5",
+     "display": "de",
+     "meaning": "particle marking possession or description, as in 我的 \"my\" and 新的 \"the new one\"",
+     "lesson": 1
+    },
+    {
+     "pinyin": "di4",
+     "display": "dì",
+     "meaning": "bull's-eye; target",
+     "lesson": 522
+    },
+    {
+     "pinyin": "di2",
+     "display": "dí",
+     "meaning": "really and truly",
+     "lesson": 876
+    },
+    {
+     "pinyin": "di1",
+     "display": "dī",
+     "meaning": "a taxi; a cab",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "了",
+   "traditional": [
+    "了",
+    "瞭"
+   ],
+   "readings": [
+    {
+     "pinyin": "le5",
+     "display": "le",
+     "meaning": "completed action marker",
+     "lesson": 2
+    },
+    {
+     "pinyin": "liao3",
+     "display": "liǎo",
+     "meaning": "to finish",
+     "lesson": 247
+    },
+    {
+     "pinyin": "liao4",
+     "display": "liào",
+     "meaning": "unofficial variant of 瞭[liao4]",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "我",
+   "traditional": [
+    "我"
+   ],
+   "readings": [
+    {
+     "pinyin": "wo3",
+     "display": "wǒ",
+     "meaning": "I; me; my",
+     "lesson": 3
+    }
+   ]
+  },
+  {
+   "simplified": "是",
+   "traditional": [
+    "是",
+    "昰"
+   ],
+   "readings": [
+    {
+     "pinyin": "shi4",
+     "display": "shì",
+     "meaning": "to be",
+     "lesson": 4
+    }
+   ]
+  },
+  {
+   "simplified": "你",
+   "traditional": [
+    "你",
+    "妳"
+   ],
+   "readings": [
+    {
+     "pinyin": "ni3",
+     "display": "nǐ",
+     "meaning": "you",
+     "lesson": 5
+    }
+   ]
+  },
+  {
+   "simplified": "在",
+   "traditional": [
+    "在"
+   ],
+   "readings": [
+    {
+     "pinyin": "zai4",
+     "display": "zài",
+     "meaning": "at; in; (before a verb) in the middle of doing",
+     "lesson": 6
+    }
+   ]
+  },
+  {
+   "simplified": "不",
+   "traditional": [
+    "不"
+   ],
+   "readings": [
+    {
+     "pinyin": "bu4",
+     "display": "bù",
+     "meaning": "no; not so",
+     "lesson": 7
+    }
+   ]
+  },
+  {
+   "simplified": "和",
+   "traditional": [
+    "咊",
+    "和",
+    "龢"
+   ],
+   "readings": [
+    {
+     "pinyin": "he2",
+     "display": "hé",
+     "meaning": "and; together with; with",
+     "lesson": 8
+    },
+    {
+     "pinyin": "he4",
+     "display": "hè",
+     "meaning": "to compose a poem in reply using the same rhyme sequence",
+     "lesson": null
+    },
+    {
+     "pinyin": "hu2",
+     "display": "hú",
+     "meaning": "to complete a set in mahjong or playing cards",
+     "lesson": null
+    },
+    {
+     "pinyin": "huo2",
+     "display": "huó",
+     "meaning": "to combine a powdery substance with water",
+     "lesson": null
+    },
+    {
+     "pinyin": "huo4",
+     "display": "huò",
+     "meaning": "to mix together",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "就",
+   "traditional": [
+    "就"
+   ],
+   "readings": [
+    {
+     "pinyin": "jiu4",
+     "display": "jiù",
+     "meaning": "in that case; then",
+     "lesson": 9
+    }
+   ]
+  },
+  {
+   "simplified": "有",
+   "traditional": [
+    "有"
+   ],
+   "readings": [
+    {
+     "pinyin": "you3",
+     "display": "yǒu",
+     "meaning": "to have; there is",
+     "lesson": 10
+    }
+   ]
+  },
+  {
+   "simplified": "都",
+   "traditional": [
+    "都"
+   ],
+   "readings": [
+    {
+     "pinyin": "dou1",
+     "display": "dōu",
+     "meaning": "all; both; entirely",
+     "lesson": 11
+    },
+    {
+     "pinyin": "du1",
+     "display": "dū",
+     "meaning": "capital city",
+     "lesson": 737
+    }
+   ]
+  },
+  {
+   "simplified": "这",
+   "traditional": [
+    "這"
+   ],
+   "readings": [
+    {
+     "pinyin": "zhe4",
+     "display": "zhè",
+     "meaning": "this; these",
+     "lesson": 12
+    },
+    {
+     "pinyin": "zhei4",
+     "display": "zhèi",
+     "meaning": "this",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "他",
+   "traditional": [
+    "他"
+   ],
+   "readings": [
+    {
+     "pinyin": "ta1",
+     "display": "tā",
+     "meaning": "he; him; his",
+     "lesson": 13
+    }
+   ]
+  },
+  {
+   "simplified": "也",
+   "traditional": [
+    "也"
+   ],
+   "readings": [
+    {
+     "pinyin": "ye3",
+     "display": "yě",
+     "meaning": "also; too; as well; either",
+     "lesson": 14
+    }
+   ]
+  },
+  {
+   "simplified": "人",
+   "traditional": [
+    "人"
+   ],
+   "readings": [
+    {
+     "pinyin": "ren2",
+     "display": "rén",
+     "meaning": "person; people",
+     "lesson": 15
+    }
+   ]
+  },
+  {
+   "simplified": "说",
+   "traditional": [
+    "說",
+    "説"
+   ],
+   "readings": [
+    {
+     "pinyin": "shuo1",
+     "display": "shuō",
+     "meaning": "to speak; to talk; to say",
+     "lesson": 16
+    },
+    {
+     "pinyin": "shui4",
+     "display": "shuì",
+     "meaning": "to persuade",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "吧",
+   "traditional": [
+    "吧"
+   ],
+   "readings": [
+    {
+     "pinyin": "ba5",
+     "display": "ba",
+     "meaning": "modal particle indicating suggestion or surmise",
+     "lesson": 17
+    },
+    {
+     "pinyin": "ba1",
+     "display": "bā",
+     "meaning": "bar",
+     "lesson": 1357
+    },
+    {
+     "pinyin": "bia1",
+     "display": "biā",
+     "meaning": "smack!",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "一",
+   "traditional": [
+    "一"
+   ],
+   "readings": [
+    {
+     "pinyin": "yi1",
+     "display": "yī",
+     "meaning": "one",
+     "lesson": 18
+    }
+   ]
+  },
+  {
+   "simplified": "个",
+   "traditional": [
+    "個",
+    "箇"
+   ],
+   "readings": [
+    {
+     "pinyin": "ge4",
+     "display": "gè",
+     "meaning": "classifier used before a noun that has no specific classifier",
+     "lesson": 18
+    },
+    {
+     "pinyin": "ge3",
+     "display": "gě",
+     "meaning": "used in 自個兒|自个儿[zi4 ge3 r5]",
+     "lesson": null
+    }
+   ]
+  },
+  {
+   "simplified": "好",
+   "traditional": [
+    "好"
+   ],
+   "readings": [
+    {
+     "pinyin": "hao3",
+     "display": "hǎo",
+     "meaning": "good",
+     "lesson": 19
+    },
+    {
+     "pinyin": "hao4",
+     "display": "hào",
+     "meaning": "to be fond of; to have a tendency to; to be prone to",
+     "lesson": 1004
+    }
+   ]
+  },
+  {
+   "simplified": "会",
+   "traditional": [
+    "會"
+   ],
+   "readings": [
+    {
+     "pinyin": "hui4",
+     "display": "huì",
+     "meaning": "can; to have the skill; to know how to",
+     "lesson": 20
+    },
+    {
+     "pinyin": "kuai4",
+     "display": "kuài",
+     "meaning": "to reckon accounts",
+     "lesson": 1219
+    }
+   ]
+  },
+  {
+   "simplified": "解",
+   "traditional": [
+    "解"
+   ],
+   "readings": [
+    {
+     "pinyin": "jie3",
+     "display": "jiě",
+     "meaning": "to divide",
+     "lesson": 247
+    },
+    {
+     "pinyin": "xie4",
+     "display": "xiè",
+     "meaning": "acrobatic display",
+     "lesson": null
+    },
+    {
+     "pinyin": "jie4",
+     "display": "jiè",
+     "meaning": "to transport under guard",
+     "lesson": null
+    }
+   ]
+  }
+ ]
+}

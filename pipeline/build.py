@@ -191,7 +191,11 @@ def default_reading(word: WordRecord, character: CharacterRecord | None) -> str 
 
     还 (Huan2, hai2, huan2) with 还's teaching order hai2, huan2 -> "hai2": the
     first character reading the word has, spelled as the word spells it
-    (lower case preferred). Longer words: their first reading.
+    (lower case preferred). Longer words: their first reading, except that a
+    capitalized proper-name reading gives way to a common-word reading with the
+    same syllables (苹果: Ping2 guo3 "Apple (American tech company)" and
+    ping2 guo3 "apple" -> "ping2 guo3"). The proper-name reading stays in the
+    word's readings.
     """
     if not word["readings"]:
         return None
@@ -200,7 +204,10 @@ def default_reading(word: WordRecord, character: CharacterRecord | None) -> str 
             spellings = [each["pinyin"] for each in word["readings"] if each["pinyin"].lower() == reading["pinyin"]]
             if spellings:
                 return reading["pinyin"] if reading["pinyin"] in spellings else spellings[0]
-    return word["readings"][0]["pinyin"]
+    first = word["readings"][0]["pinyin"]
+    if first != first.lower() and any(reading["pinyin"] == first.lower() for reading in word["readings"]):
+        return first.lower()
+    return first
 
 
 def export_word(word: WordRecord, row: LearningRow | None, character: CharacterRecord | None) -> ExportWord:

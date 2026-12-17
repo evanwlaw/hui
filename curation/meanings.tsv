@@ -1,0 +1,12 @@
+# Short meanings shown on HUIYI's cards where CC-CEDICT's first sense would
+# mislead a learner. Read by pipeline/mvp.py; edit by hand. Each row applies
+# to the word and to the character reading with this spelling and pinyin.
+# The full CC-CEDICT definitions stay available; only the card's one-line
+# meaning changes.
+#   word     the simplified word or character
+#   pinyin   the reading this meaning is for, tone numbers, as in words.json
+#   meaning  the line shown on the card
+#   source   evidence for the meaning
+word	pinyin	meaning	source
+的	de5	particle marking possession or description, as in 我的 "my" and 新的 "the new one"	CC-CEDICT 的 [de5]: "of; ~'s (possessive particle)", "(used after an attribute when it modifies a noun)", "(used after a noun, verb or adjective to form a nominal expression, as in ... 新的[xin1 de5] 'new one')"
+在	zai4	at; in; (before a verb) in the middle of doing	CC-CEDICT 在 [zai4]: "(of sb or sth) to be (located) at", "(used before a verb to indicate an action in progress)"; its first sense "to exist; to be alive" is not the everyday use
