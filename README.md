@@ -61,17 +61,14 @@ Notes:
   the government's own copy is a scanned PDF. Only its 统读 ("one reading in
   every word") entries are applied automatically, and three that the 2016
   revision draft changes (荫, 粳, 剽) are sent to manual review instead.
-- **g2pW's training data has an unresolved license question.** The model was
-  trained on the CPP dataset (from the g2pM project), which has no stated
-  license. The model weights and code are Apache-2.0, but whether the
-  training data's terms affect the use of the model's predictions has not
-  been established, so commercial-use compliance should not be considered
-  settled. **It must be resolved before public release: documenting the
-  question does not establish permission.** g2pW's answers are only ever
-  marked "unverified" or used as one of two agreeing opinions, never as
-  checked data, and they are kept in their own file
-  (`data/raw/g2pw_readings.json`), apart from hand-checked corrections
-  (`curation/pronunciations.tsv`).
+- **g2pW's training data has an unresolved license question.** The weights
+  and code are Apache-2.0, but the g2pW paper says the weights were trained
+  on the authors' in-house MPB dataset, which has no published license (not
+  verified for the exact checkpoint used here). Whether that affects using
+  the model's predictions is unknown. **It must be resolved before public
+  release: documenting the question does not establish permission.** g2pW's
+  answers are only marked "unverified" or used as one of two agreeing
+  opinions, and are kept in their own file (`data/raw/g2pw_readings.json`).
 - g2pW runs only in its own environment (`requirements-g2pw.txt`, about
   2.3 GB with PyTorch): `python -m pipeline.predict_g2pw`. Nothing else in
   the pipeline imports it, and the API never does.

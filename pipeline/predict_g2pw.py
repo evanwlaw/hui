@@ -18,7 +18,7 @@ hand-checked corrections.
 
 The model (Apache-2.0) and its tokenizer (bert-base-chinese, Apache-2.0) are
 pinned to exact revisions and checked by SHA-256. The model's training data
-(CPP) has no stated license; see README.
+(MPB, the authors' in-house dataset) has no published license; see README.
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ def readings_file(predictions: dict[str, list[str | None]], created_at: str) -> 
             "revision": TOKENIZER_REVISION,
             "license": "Apache-2.0",
         },
-        "training_data_license": "unknown (CPP dataset has no stated license)",
+        "training_data_license": "unknown (in-house MPB dataset, no published license)",
         "phrase_count": len(predictions),
         "readings": predictions,
     }
