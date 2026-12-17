@@ -1,82 +1,81 @@
 # HUIYI
-Free, open-source Hanzi trainer for heritage Mandarin speakers:
-people who understand spoken Mandarin but can't read characters well.
+
+Free, open-source Hanzi trainer for heritage Mandarin speakers: people who understand spoken Mandarin but have difficulty reading characters. The goal is to connect familiar spoken language with written Chinese, not to teach Mandarin from scratch or follow an HSK exam sequence.
 
 ## Naming
-- Product name: HUIYI. Technical identifiers (repo, packages, user agents): `huiyi`.
-- Parent brand: Project Hui (projecthui.com). App URL: learn.projecthui.com.
 
-## Stack
-- pipeline/: Python scripts that build the data. Runs locally only, never deployed.
-- api/: FastAPI backend, deployed on Vercel as serverless functions (later)
-- web/: React + Vite + TypeScript frontend, deployed on Vercel (later)
-- Database: Neon Postgres (later)
+- Product: HUIYI. Technical identifiers (repository, packages, user agents): `huiyi`.
 
-## Project layout
-- data/raw/   Downloaded source files. Never commit. Never edit by hand.
-- data/build/ Generated JSON the app uses. Only scripts write here.
-- tests/      pytest tests
+## Architecture
 
-## Commands
-- Activate env: `source .venv/bin/activate`
-- Run tests: `pytest`
-- Install a package: `pip install X` then `pip freeze > requirements.txt`
+- `pipeline/`: local Python data preparation; never deployed as part of the app.
+- `api/`: planned FastAPI backend on Vercel serverless functions.
+- `web/`: planned React + Vite + TypeScript frontend on Vercel.
+- Database: planned Neon Postgres.
+- Keep language data, learning algorithms, learner progress and presentation separate. Do not couple the API to pipeline-only dependencies such as Pillow or Kokoro.
 
-## How we work
-- Explain the plan in plain English first. Wait for my OK before writing code.
-- Small steps: one function or one file at a time.
-- Core algorithms (phonetic families, lookalikes, scheduling): I write the first
-  version. You give hints, review, and point out bugs. Never write the first version.
-- Boilerplate (downloading, parsing file formats, config) you may write. Explain it after.
-- When I'm stuck, ask me a guiding question before giving the answer.
-- Whenever you write me a commit message, also update the case-study log at
-  ~/.claude/case-studies/huiyi.md: decisions and why, problems hit, lessons
-  learned, timeline. It's source material for a case study on my website.
+## Project layout and commands
 
-## How to explain things to me
-- Start from what the user of the app would experience: a short user story,
-  with mockups or examples where they help. Technical details come after.
-- I make every final decision. You recommend; you never decide for me or
-  treat something as decided until I say so.
-- For each choice, say whether it changes anything a user would notice. If it
-  doesn't, say so plainly so I know it's low-stakes, but still let me choose.
-- One choice at a time. Show your recommendation and the main alternative
-  side by side, each with what it means in practice, then ask one plain question.
-- No jargon (join, reference, schema, normalize) without a concrete example.
-- When I ask how others do it (Pleco, dictionaries), look it up and cite it;
-  don't answer from memory.
-- Keep it short. If you need a decision, the message is mostly that decision:
-  the problem in one or two sentences, one real example, the two options in
-  a sentence each, your recommendation, the question. Aim for under 15 lines.
-- Show the problem with one real example from the data (更好 came out
-  gēng hǎo, should be gèng hǎo), not with counts, tables or rule names.
-- Leave out numbers, tables and internal details unless they change my
-  decision. I can ask for more.
-- Don't mix a progress report with a question. If both, put the progress in
-  two or three bullets first, then the question.
+- `data/raw/`: downloaded source files. Never commit or edit by hand.
+- `curation/`: reviewed language-data corrections and exceptions.
+- `data/build/`: generated application data. Only scripts write here; generated JSON and build reports are git-ignored. License files remain tracked.
+- `tests/`: pytest tests.
+- `docs/data-design.md`: current data design, implementation status, limitations and licensing requirements.
+
+```bash
+source .venv/bin/activate
+pytest
+python -m pipeline.build
+```
+
+The last command generates learner-facing data. Use scratch output for agent validation when writes to `data/` are restricted. Give me the command to run locally when needed. After an approved dependency installation, update `requirements.txt` as appropriate.
+
+## Engineering and learning approach
+
+HUIYI is both a product and a hands-on learning experience in AI-native software engineering. You may design and implement core algorithms, including phonetic families, visual similarity, learner modeling and scheduling. I want to understand and own the engineering decisions, not necessarily write every line of code myself.
+
+- Before a new substantial phase, explain the learner-facing problem, proposed approach, meaningful alternatives and trade-offs, and concrete acceptance criteria. For significant algorithms, cover inputs, outputs, assumptions and relevant complexity. Wait for phase approval, not approval of every function.
+- Once a phase is approved, work autonomously within its scope. Make routine decisions, implement, test, inspect results, fix defects and repeat until the acceptance criteria are met. A `/goal` or other autonomous workflow follows the same boundaries.
+- Stop only when the goal is met, a material decision or permission requires my input, or a genuine blocker prevents further progress. Explain the blocker and the recommended next action. Do not endlessly retry, broaden the task or manufacture additional work.
+- I own product direction and material architectural decisions. Ask about consequential changes to learner experience, architecture, licensing, security, cost or scope. Do not ask me to choose between routine implementation details.
+- Explain important decisions with a concrete learner example first, then the technical mechanism. Teach me enough to explain, evaluate and maintain the implementation independently. When I ask to work through a problem myself, switch to hints and review rather than giving the solution immediately.
+- Prefer simple, reliable algorithms over unnecessary AI or additional infrastructure. Use models or embeddings when they solve a real problem and can be evaluated against a meaningful baseline.
+- When I ask how another product or dictionary works, verify the claim and cite the source rather than guessing.
 
 ## Code conventions
-- Python 3, standard library first. numpy/pillow only where needed.
-- Type hints on every function. Short docstring saying input and output.
-- Functions small and pure where possible: data in, data out, no hidden file reads.
-- Pinyin stored with tone numbers (qing3), converted to tone marks only for display.
-- Store both simplified and traditional forms for every character.
-- Use full words in names: `simplified`/`traditional`, `definitions`, not
-  abbreviations like `simp`/`trad`/`defs`.
 
-## Testing
-- Every function gets a test in tests/.
-- Use real characters with known answers: 们 门 请 清 青 他 她 它 行 长.
-- 行 and 长 have multiple pronunciations. Always test that case.
+- Python 3; standard library first. Use NumPy or Pillow only where justified.
+- Type hints and short, useful docstrings. Prefer small, pure functions with explicit inputs and outputs; keep I/O separate from core logic.
+- Store pinyin with tone numbers (`qing3`); convert to tone marks for display. Preserve lexical readings separately from contextual tone changes and playback choices.
+- Preserve simplified and traditional forms where available, including one-to-many mappings. Do not invent missing data.
+- Use descriptive full names such as `simplified`, `traditional` and `definitions`.
+- Reuse existing interfaces and data contracts. Do not introduce frameworks or dependencies without approval.
+
+# UIUX
+- No emojis in the application UI; use consistent SVG icons
+
+## Testing and completion
+
+- Test meaningful behavior, edge cases and regressions. Use real characters and known answers, including 们, 门, 请, 清, 青, 他, 她, 它 and polyphonic characters such as 行 and 长 wherever relevant.
+- For learning algorithms, define what a useful result looks like, compare against a simple baseline where appropriate, and inspect representative real-data outputs. Test ambiguous readings, missing metadata and simplified/traditional variants when relevant.
+- Verify the actual learner-facing behavior, not just intermediate records or passing tests. For data changes, check reproducibility and preserve source provenance and existing eligibility rules.
+- Before declaring a phase complete, review the diff, run the relevant tests and full suite when practical, validate against real data where applicable, and update affected documentation. Report what was verified, what remains uncertain and any action I must take.
+- Do not weaken tests, delete data or hide errors to make a build pass. Stop when acceptance criteria are met; do not reopen settled work without material new evidence.
 
 ## Data and licenses
-- Sources: CC-CEDICT (CC BY-SA), Make Me a Hanzi, Unihan, a spoken-frequency list,
-  Kokoro TTS for audio, Tatoeba for example sentences (planned; license to confirm).
-- Never add a new data source without telling me its license first.
-- Every source and its license must be listed in README.md.
 
-## Don'ts
-- Don't add frameworks or libraries without asking.
-- Don't change files outside the current task.
-- Don't delete data or tests to make something pass.
-- The API must not import pipeline-only libraries (Pillow, Kokoro).
+- Current language sources and licenses are documented in `README.md`, `docs/data-design.md` and `data/build/LICENSE`. Consult those rather than maintaining a duplicate source inventory here.
+- Before adding a source, model or dataset, explain its license, provenance, redistribution obligations and suitability for a potentially ad-supported public app. Obtain approval first. Kokoro TTS and Tatoeba are candidates for future features, not preapproved additions.
+- Preserve pronunciation provenance, regional alternatives, learning eligibility, spelling redirects and source-specific notices. Mainland Mandarin is the teaching default; legitimate Taiwan readings remain valid alternatives where supported.
+- Keep the unresolved g2pW training-data and combined-database licensing questions documented. Do not present uncertainty as a legal prohibition or as confirmed clearance. Resolve material release questions before distributing affected data; they do not prevent local development.
+
+## Documentation and case study
+
+- Follow the global `~/.claude/CLAUDE.md` documentation and communication guidelines. Keep project documentation focused on the current design, with planned behavior and limitations clearly distinguished. Avoid repeating the development history in design docs.
+- Whenever you prepare a commit message for me, also update `~/.claude/case-studies/huiyi.md` with significant decisions, reasons, problems, lessons, evidence and timeline. This is source material for my portfolio case study.
+
+## Operational boundaries
+
+- Follow existing permission settings. Never bypass blocked commands or protected paths, including writes to `data/`.
+- Do not commit, push, deploy or perform destructive operations without authorization; if blocked, give me the exact command to run.
+- Keep changes within the approved task. Do not reopen completed phases, unrelated investigations or documentation rewrites unless new evidence reveals a material issue.
