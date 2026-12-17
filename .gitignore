@@ -12,6 +12,11 @@ __pycache__/
 # Raw downloaded data (big, re-downloadable, separate licenses)
 data/raw/
 
+# Generated export (rebuilt by python -m pipeline.build); the license files
+# in data/build/ stay tracked
+data/build/*.json
+data/build/build_report.txt
+
 # Generated review lists (rebuilt by python -m pipeline.resolve_pronunciations)
 data/review/
 

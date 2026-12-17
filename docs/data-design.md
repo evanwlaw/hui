@@ -9,12 +9,12 @@ who knows *yínháng* (“bank”) can connect it to 银行 and learn how to rea
 | Word | Link a spelling to its meanings, pronunciations and permitted exercises. | 银行 uses 行 *háng* and can be practiced alone. |
 | Character | Group words by reading and select an example to teach each one. | 行 links to 银行 under *háng* and 不行 under *xíng*. |
 
-The local Python pipeline builds both records in memory, determines practice
-eligibility and writes pronunciation review files.
-[Export, search, lessons and audio](#planned-app-behavior) are planned.
+The local Python pipeline builds both records, determines practice
+eligibility, writes pronunciation review files and exports learner-facing
+JSON. [Search, lessons and audio](#planned-app-behavior) are planned.
 
 [Technical reference](#technical-reference) · [Record fields](#record-fields) ·
-[JSON examples](#json-examples) ·
+[Export files](#export-files) · [JSON examples](#json-examples) ·
 [Coverage calculations](#coverage-calculations) · [Pronunciation rules](#pronunciation-rules) ·
 [Review checks](#review-checks) · [Licenses](#licenses-and-risks)
 
@@ -71,7 +71,8 @@ visible word, so searching for 自已 can still lead to 自己.
 **Frequency applies to a spelling.** 的的 can span a word boundary, as in
 目的 / 的. Shiberu publishes rates without the original sentences, so we
 can't tell how often 的的 has its literary meaning. HUIYI keeps it for
-reference only and never assigns the spelling's rank to that meaning.
+reference only and never assigns the spelling's rank to that meaning: the
+export gives these entries no rank, rate or traditional frequency.
 
 ## Pronunciation
 
@@ -93,7 +94,10 @@ groups it under the full tone *gè* (`ge4`). Using the link for playback
 would lose that distinction.
 
 Agreement can still produce errors. See [pronunciation rules](#pronunciation-rules)
-and [review checks](#review-checks).
+and [review checks](#review-checks). An `inferred` reading still depends on
+g2pW: `consensus` means agreement with its prediction, and a
+`shenyin-1985` ruling chose between two candidates, one of them g2pW's.
+The export marks these, and `g2pw` readings, with `depends_on_g2pw`.
 
 ## Character reading order
 
@@ -116,23 +120,24 @@ and 道行 illustrates *héng*.
 
 ## Planned app behavior
 
-The export will preserve the full set of visible word links. The app
+The export preserves the full set of visible word links. The app
 will choose how many to show and how to present them.
 
 | Feature | Intended behavior |
 |---|---|
 | Word page | Show simplified and traditional forms, highlight each character's reading in this word and link to its other readings. Mark unverified guesses. |
 | Common words | Show up to 20 non-reference words from the top 5,000 by rank. If none qualify, show the first available non-reference word. |
-| More compounds | Group remaining words by reading. Put reference entries last within each group and label them using the curated `kind`. |
+| More compounds | Group remaining words by reading. Put reference entries last within each group and label them using `reference_kind`. |
 | Search | Preserve spelling redirects even when the source spelling is hidden. |
-| Display and audio | Use tone marks for display. Apply spoken tone changes for 一 and 不, as in 一段 (*yí duàn*) and 不对 (*bú duì*). Respect context when selecting among readings. |
+| Display and audio | Use tone marks for display. Apply spoken tone changes for 一 and 不, as in 一段 (*yí duàn*) and 不对 (*bú duì*). Use `default_reading` when a word is taught on its own; in a sentence, choose the reading the context needs (一场雨 *cháng*, 一场比赛 *chǎng*). |
 
 ## Technical reference
 
 ### Pipeline
 
 Build words first so characters can link to them without copying definitions.
-The review command runs steps 1–3. Step 4 runs separately.
+The review command runs steps 1–3. The build command runs steps 1–5 and
+writes nothing unless every export check passes.
 
 1. [Merge](../pipeline/merge.py) 80,000 simplified Shiberu entries by rank,
    then append 174 additional HSK words in HSK order. Expand alternative
@@ -147,9 +152,11 @@ The review command runs steps 1–3. Step 4 runs separately.
    CC-CEDICT, Make Me a Hanzi, HSK and Unihan's reading counts. Include
    each Han character in visible words plus every HSK character, currently
    5,147 in total.
-5. **Planned** — Export learner-facing JSON for the
-   [app](#planned-app-behavior), including spelling redirects and reference labels.
-   Check the [export structure and redistribution terms](#step-5-export-checks)
+5. [Export](../pipeline/build.py) learner-facing JSON for the
+   [app](#planned-app-behavior) with `python -m pipeline.build`, by default
+   into `data/build/` (`--output DIR` writes elsewhere). See
+   [export files](#export-files). Check the
+   [export structure and redistribution terms](#step-5-export-checks)
    before sharing the data.
 
 ### Record fields
@@ -185,6 +192,36 @@ The HSK transcription was only partly proofread.
 sets `is_surname`. Character records merge definitions by lowercase pinyin,
 so 门 `men2` includes “door” and the surname `Men2`. A reading found only
 through a visible word gets empty definitions.
+
+### Export files
+
+The build writes one JSON array or object per file, one record per line,
+in vocabulary or character-rank order. The same inputs and code give
+byte-identical files: `build_info.json` records SHA-256 hashes of the
+inputs, the curation files, the pipeline code and each output, never the
+build time or git state.
+
+| File | Contents |
+|---|---|
+| `words.json` | Every visible word: the word fields above plus the export fields below. Excluded words are absent. |
+| `characters.json` | Character records without the Make Me a Hanzi fields |
+| `hanzi_components.json` | `{simplified, decomposition, radical, etymology}` for each character Make Me a Hanzi covers |
+| `redirects.json` | `{spelling: standard_form}`, including hidden misspellings (自已 → 自己) |
+| `build_info.json` | Input hashes, the sources behind each exported field, pronunciation source counts and the license note |
+| `build_report.txt` | Counts, checks passed and known gaps |
+
+The license files in `data/build/` are copied alongside when building
+anywhere else.
+
+| Export word fields | Contract |
+|---|---|
+| `default_reading` | The reading taught when the word stands alone. A one-character word follows its character's [reading order](#reading-order-and-example-words) (还 `hai2`, though CC-CEDICT lists `Huan2` first); other words take their first reading. Context-specific readings and audio are chosen by the app. |
+| `pronunciation_exercise` | `none`, `in a sentence` or `standalone`, from [practice rules](#search-and-practice-rules) |
+| `reference_kind` | The curated kind of a reference word (`proper name`, `dictionary word`, `spelling variant`, `slang`), for its label; otherwise `null` |
+| `depends_on_g2pw` | True for `consensus`, `shenyin-1985` and `g2pw` readings (27,271 words in the current build) |
+
+A `dictionary word` (的的, 时会) exports `frequency_rank` and
+`per_million` as `null` and `traditional_frequency` as empty.
 
 ### JSON examples
 
@@ -316,9 +353,22 @@ current data, the order puts *dōu*, *ba*, *ne*, *gěi* and *gèng* first for
 都, 吧, 呢, 给 and 更, where the fallback alone put *dū*, *bā*, *ní*, *jǐ*
 and *gēng* first.
 
-A single-character *word* can still list a surname first (还 *Huán*)
-because the word record keeps CC-CEDICT's file order. Character reading
-order doesn't change it.
+A single-character *word* keeps CC-CEDICT's file order in its readings
+(还 lists the surname *Huán* first). The export's `default_reading`
+follows the character's order instead, so 还 is taught as *hái*. Longer
+words take their first reading. CC-CEDICT's file order can put a rare
+sense first: of the 50 multi-reading CC-CEDICT words in the top 5,000, 26
+list a full-tone reading before a neutral one. Each was reviewed for its
+everyday meaning, not for tone:
+
+- 13 are reordered in `curation/pronunciations.tsv`, everyday sense first,
+  with the other reading and its definitions kept: 东西 *dōngxi* "thing"
+  before *dōng xī* "east and west", and likewise 地方, 多少, 告诉, 故事,
+  人家, 妻子, 好处, 小子, 说法, 生意, 本事 and 孙子. Each row cites
+  CC-CEDICT and 汉典's 国语辞典 or Wiktionary.
+- 13 keep CC-CEDICT's order because their first reading already carries
+  the everyday sense: 不是 *bù shì* "is not", 出来, 起来 *qǐ lai* "to get
+  up", 过去, 女人, 过来, 精神, 土地, 老公, 说道, 地下, 分子 and 开通.
 
 **Words and examples.** The builder lists ranked words first, then
 unranked words by HSK level. Reference words come last, sorted the same
@@ -428,13 +478,16 @@ such as 清清楚楚 generally retain full tones.
 
 Run `python -m pipeline.resolve_pronunciations` to refresh the two reports
 in `data/review/`. Edit the curation files for corrections.
+`python -m pipeline.build` writes `build_report.txt` with the export
+checks and known gaps; any failed check stops the build.
 
 | Check | What to look for in the current data |
 |---|---|
 | `pronunciation_queue.tsv` | 15 unresolved non-excluded words, most frequent first. |
 | `inferred_sample.tsv` | Reproducible spot checks by source and frequency band. Overall accuracy remains unmeasured. |
 | `unmapped_readings()` | 小作坊's reviewed `fang5` has no match for 坊. Its alternative `fang1` still provides a link. |
-| `character_problems()` | Nine visible words, including 暖和 and 作坊, lack a matched reading for a character. |
+| `unmatched_words()` | Nine visible words, including 暖和 and 作坊, lack a matched reading for a character. Listed as known gaps; they don't stop the build. |
+| `character_problems()`, `export_problems()` | None in the current build. They stop it if an excluded word is exported, a contextual word is practiced alone, an unverified or reference word is graded, a misleading frequency is exported, a reference word reaches Common words, a default reading isn't a real reading, or a spoken tone change of 一 or 不 is stored. |
 | Character metadata | 琍 and 碁 have empty reading lists. Make Me a Hanzi lacks entries for 76 characters. |
 
 Review evidence varies. 结结实实 follows an analogy, while 规规矩矩 and
@@ -479,8 +532,12 @@ Neither source feeds the pipeline.
 
 #### Step 5 export checks
 
-The JSON examples show internal records. Before distributing an export,
-check how the data is combined and which terms apply to each part.
+The JSON examples show internal records. The build keeps Make Me a
+Hanzi's fields in their own file, lists the sources behind each exported
+field in `build_info.json` and copies the license files. These make the
+parts identifiable; they don't by themselves establish compliance. Before
+distributing an export, check how the data is combined and which terms
+apply to each part.
 
 - Trace each exported field to its sources. Keep Make Me a Hanzi's
   decomposition, radical and etymology independently identifiable and

@@ -343,9 +343,10 @@ def character_problems(characters: list[CharacterRecord], words: list[WordRecord
     """Character records and the word records in; one message per broken rule out.
 
     Checks: no excluded word is listed; every listed word exists; every listed
-    reading is one of the character's readings (a word with no reading for the
-    character, 小作坊 坊, is reported); no reference word comes before a
-    non-reference word; every first word is listed under its reading.
+    reading is one of the character's readings; no reference word comes before
+    a non-reference word; every first word is listed under its reading. Words
+    whose character matched no reading (暖和 huo5) are known gaps, reported by
+    unmatched_words instead.
     """
     by_word = {word["simplified"]: word for word in words}
     problems: list[str] = []
@@ -360,7 +361,7 @@ def character_problems(characters: list[CharacterRecord], words: list[WordRecord
                 continue
             if word["learning_use"] == "excluded":
                 problems.append(f"{character}: excluded word {entry['word']} is listed")
-            if entry["reading"] not in pinyins:
+            if entry["reading"] is not None and entry["reading"] not in pinyins:
                 problems.append(f"{character}: {entry['word']} has no reading for {character} ({entry['reading']})")
             if word["learning_use"] == "reference":
                 seen_reference = True
@@ -371,3 +372,15 @@ def character_problems(characters: list[CharacterRecord], words: list[WordRecord
             if reading["first_word"] and (reading["first_word"], reading["pinyin"]) not in listed:
                 problems.append(f"{character}: first word {reading['first_word']} not listed under {reading['pinyin']}")
     return problems
+
+
+def unmatched_words(characters: list[CharacterRecord]) -> list[str]:
+    """Character records in; one message per listed word whose character matched
+    no reading out (和: 暖和, from nuan3 huo5). Known gaps: warnings, not errors.
+    """
+    return [
+        f"{record['simplified']}: {entry['word']} has no reading for {record['simplified']}"
+        for record in characters
+        for entry in record["words"]
+        if entry["reading"] is None
+    ]

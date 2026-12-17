@@ -9,6 +9,7 @@ from pipeline.characters import (
     build_characters,
     character_frequencies,
     character_problems,
+    unmatched_words,
     character_words,
     dictionary_readings,
     first_words,
@@ -377,3 +378,33 @@ def test_build_characters_order_and_hsk_only_characters() -> None:
     )
     # 以 occurs only in the excluded 了以: it counts toward 了's frequency but gets no record
     assert "以" not in order
+
+
+# --- build checks -------------------------------------------------------
+
+
+def test_character_problems_none_on_a_correct_build() -> None:
+    assert character_problems(list(records().values()), settled_words()) == []
+
+
+def test_character_problems_finds_broken_rules() -> None:
+    words = settled_words()
+    行 = records()["行"]
+    broken = {
+        **行,
+        "readings": 行["readings"][:2],  # drop heng2, which 道行 uses
+        "words": [{"word": "了以", "reading": "liao3"}, {"word": "的的", "reading": "di2"}, *行["words"]],
+    }
+    problems = character_problems([broken], words)  # type: ignore[list-item]
+    assert "行: excluded word 了以 is listed" in problems
+    assert "行: 了以 has no reading for 行 (liao3)" in problems
+    assert "行: 道行 has no reading for 行 (heng2)" in problems
+    assert "行: 行 comes after a reference word" in problems
+
+
+def test_unmatched_words_are_warnings_not_problems() -> None:
+    """暖和 nuan3 huo5: 和 has no huo5 reading in CC-CEDICT, so it is listed with no reading."""
+    门 = records()["门"]
+    gap = {**门, "words": [*门["words"], {"word": "门口", "reading": None}]}
+    assert character_problems([gap], settled_words()) == []  # type: ignore[list-item]
+    assert unmatched_words([gap]) == ["门: 门口 has no reading for 门"]  # type: ignore[list-item]

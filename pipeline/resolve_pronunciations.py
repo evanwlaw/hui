@@ -527,23 +527,24 @@ def to_tsv(intro: str, rows: list, columns: list[str]) -> str:
     return buffer.getvalue()
 
 
-def main(
-    raw_dir: Path = RAW_DIR,
-    corrections_path: Path = CORRECTIONS_PATH,
-    review_dir: Path = REVIEW_DIR,
-    learning_path: Path = LEARNING_PATH,
-) -> int:
-    """Run steps 1-3 on the raw files, with learning uses applied; write the
-    review queue and sample. Exit code out."""
+def settle_words(
+    raw_dir: Path,
+    corrections_path: Path,
+    learning_path: Path,
+    cedict: list[CedictEntry],
+    unihan: dict[str, UnihanEntry],
+) -> tuple[list[WordRecord], list[ReviewRow]]:
+    """The raw folder, the two curation files and the parsed CC-CEDICT and Unihan in;
+    steps 1-3's settled word records (learning uses applied) and the review queue out.
+    Writes nothing.
+    """
 
     def read(name: str) -> str:
         return (raw_dir / name).read_text("utf-8")
 
-    cedict = parse_cedict(read("cedict_ts.u8"))
-    unihan = parse_unihan(read("unihan_readings.txt"))
     words, _ = match_readings(load_words(raw_dir), cedict, unihan)
     words = apply_learning_uses(words, parse_learning_uses(learning_path.read_text("utf-8")))
-    settled, queue = resolve_pronunciations(
+    return resolve_pronunciations(
         words,
         json.loads(read("g2pw_readings.json"))["readings"],
         parse_shenyin(read("shenyin_1985.txt")),
@@ -552,6 +553,19 @@ def main(
         dictionary_character_readings(cedict),
         unihan,
     )
+
+
+def main(
+    raw_dir: Path = RAW_DIR,
+    corrections_path: Path = CORRECTIONS_PATH,
+    review_dir: Path = REVIEW_DIR,
+    learning_path: Path = LEARNING_PATH,
+) -> int:
+    """Run steps 1-3 on the raw files, with learning uses applied; write the
+    review queue and sample. Exit code out."""
+    cedict = parse_cedict((raw_dir / "cedict_ts.u8").read_text("utf-8"))
+    unihan = parse_unihan((raw_dir / "unihan_readings.txt").read_text("utf-8"))
+    settled, queue = settle_words(raw_dir, corrections_path, learning_path, cedict, unihan)
     sample = consensus_sample(settled, SAMPLE_PER_BAND)
     save_atomic(to_tsv(QUEUE_INTRO, queue, list(ReviewRow.__annotations__)).encode("utf-8"), review_dir / QUEUE_NAME)
     save_atomic(to_tsv(SAMPLE_INTRO, sample, list(SampleRow.__annotations__)).encode("utf-8"), review_dir / SAMPLE_NAME)
