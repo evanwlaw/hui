@@ -1,55 +1,185 @@
 // Today's session: due reviews first, then words unlocked earlier but not
 // yet tried, then new lessons, each followed by the words it unlocks.
 
-import { cardKey, localDay, type LearnerState } from './learner'
-import { isMastered, type Grade } from './scheduler'
-import { wordReadingKeys, type AppData } from './types'
+import { canAsk } from './choices.ts'
+import { addWords, isExposed, NO_EXPOSURE, type Exposure } from './exposure.ts'
+import { cardKey, localDay, wordKey, type LearnerState } from './learner.ts'
+import { isMastered, type CardState, type Grade } from './scheduler.ts'
+import { readingKey, wordReadingKeys, type AppData, type Lesson } from './types.ts'
 
 export interface Settings {
   newLessonsPerDay: number
   newWordsPerDay: number // unlocked words tried for the first time
   backlogSoft: number // due reviews at which new lessons start to shrink
   backlogHard: number // due reviews at which new lessons stop
+  reviewsPerSession: number // due reviews one session shows at most; the rest wait for the next
 }
 
 /** Starting values to tune, not measured optima (docs/roadmap.md, "Evaluation targets"). */
-export const DEFAULT_SETTINGS: Settings = { newLessonsPerDay: 10, newWordsPerDay: 10, backlogSoft: 30, backlogHard: 100 }
+export const DEFAULT_SETTINGS: Settings = {
+  newLessonsPerDay: 10,
+  newWordsPerDay: 10,
+  backlogSoft: 30,
+  backlogHard: 100,
+  reviewsPerSession: 120,
+}
 
 /** How many words to show the learner at most for relearning, before moving it later. */
 const RELEARN_GAP = 3
 
 export type Item =
   | { type: 'lesson'; lesson: number }
-  | { type: 'read'; word: string; first: boolean }
+  | { type: 'read'; word: string; first: boolean; primed?: boolean } // primed: its pronunciation was shown earlier in the sitting
   | { type: 'meaning'; word: string }
+  | { type: 'choose'; character: string; pinyin: string }
 
 export interface Session {
   queue: Item[]
   wordsLeft: number // unlocked words this session may still add
+  held?: number // due reading checks held back: their pronunciation was shown in this sitting
 }
 
 /**
- * Due reviews and the settings in; how many new lessons today may have out.
- * The full allowance up to backlogSoft due reviews, none from backlogHard,
- * and proportionally fewer in between (10 lessons: 30 due -> 10, 65 -> 5, 100 -> 0).
+ * Due reviews, a daily allowance and the settings in; how much of the
+ * allowance today may use: all of it up to backlogSoft due reviews, none
+ * from backlogHard, and proportionally less in between (10 a day: 30 due
+ * -> 10, 65 -> 5, 100 -> 0).
  */
-export function newLessonLimit(dueReviews: number, settings: Settings = DEFAULT_SETTINGS): number {
-  if (dueReviews <= settings.backlogSoft) return settings.newLessonsPerDay
+export function allowance(dueReviews: number, perDay: number, settings: Settings = DEFAULT_SETTINGS): number {
+  if (dueReviews <= settings.backlogSoft) return perDay
   if (dueReviews >= settings.backlogHard) return 0
   const share = (settings.backlogHard - dueReviews) / (settings.backlogHard - settings.backlogSoft)
-  return Math.floor(settings.newLessonsPerDay * share)
+  return Math.floor(perDay * share)
+}
+
+/** Due reviews and the settings in; how many new lessons today may have. */
+export function newLessonLimit(dueReviews: number, settings: Settings = DEFAULT_SETTINGS): number {
+  return allowance(dueReviews, settings.newLessonsPerDay, settings)
+}
+
+/**
+ * A card key and its state in; whether it still comes up for review. Read
+ * cards always do. Choose and meaning cards retire once mastered: the
+ * character and the word's meaning keep being met on read cards, so
+ * reviewing them separately on the full ladder would mostly add load.
+ */
+export function isActive(key: string, card: CardState): boolean {
+  return key.startsWith('read|') || !isMastered(card)
+}
+
+/**
+ * A card key and the data in; whether the card belongs to the current
+ * curriculum. A card kept from an earlier curriculum may name a reading it
+ * no longer teaches (结果 jie1 guo3, now jie2 guo3): it stays in the log and
+ * the state but is never asked or counted.
+ */
+export function isCurrentCard(key: string, data: AppData): boolean {
+  const [kind, word, pinyin] = key.split('|')
+  if (kind === 'choose') return data.characters.get(word)?.readings.some((reading) => reading.pinyin === pinyin && reading.lesson !== null) ?? false
+  return data.words.get(word)?.pinyin === pinyin
+}
+
+/** The state, a lesson in; whether it is done: recorded as done, or every reading it teaches already introduced (as after a curriculum revision). */
+export function isLessonDone(state: LearnerState, lesson: Lesson): boolean {
+  return state.lessons.has(lesson.number) || lesson.new.every((reading) => state.introduced.has(readingKey(reading.character, reading.pinyin)))
 }
 
 /** The state, the data and a time in; due cards out, most overdue first. */
 export function dueItems(state: LearnerState, data: AppData, now: number): Item[] {
   const due: Array<[number, Item]> = []
+  const askable = canAsk(state)
   for (const [key, card] of state.cards) {
-    if (card.due > now) continue
-    const [kind, word] = key.split('|')
-    if (!data.words.has(word)) continue
+    if (card.due > now || !isActive(key, card) || !isCurrentCard(key, data)) continue
+    const [kind, word, pinyin] = key.split('|')
+    if (kind === 'choose') {
+      if (askable) due.push([card.due, { type: 'choose', character: word, pinyin }])
+      continue
+    }
     due.push([card.due, kind === 'meaning' ? { type: 'meaning', word } : { type: 'read', word, first: false }])
   }
   return due.sort((a, b) => a[0] - b[0]).map(([, item]) => item)
+}
+
+const ASSESSMENT_ORDER: Record<Item['type'], number> = { read: 0, meaning: 1, choose: 2, lesson: 3 }
+
+/** A reading item: single characters (0) before longer words (1), which show the characters' readings. */
+const readRank = (item: Item) => (item.type === 'read' && Array.from(item.word).length > 1 ? 1 : 0)
+
+/**
+ * Reviews in; the same reviews with every reading card first, then meaning
+ * cards, then choice cards, keeping the order within each kind except that
+ * single characters are read before longer words. Meaning and choice cards
+ * show a word's pinyin, and 一点 yìdiǎn shows how 点 is read, so a reading
+ * card after them in the same session would test short-term memory, not
+ * recall.
+ */
+export function inAssessmentOrder(items: Item[]): Item[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => ASSESSMENT_ORDER[a.item.type] - ASSESSMENT_ORDER[b.item.type] || readRank(a.item) - readRank(b.item) || a.index - b.index)
+    .map(({ item }) => item)
+}
+
+/**
+ * The state, the data and a session item in; whether it is a reading check
+ * of a word being relearned (missed, or a lesson's "Not yet"). Relearning
+ * repeats an answer just seen on purpose, so it is not held back.
+ */
+function isRelearning(state: LearnerState, data: AppData, item: Item): boolean {
+  if (item.type !== 'read') return false
+  const word = data.words.get(item.word)
+  return word !== undefined && (state.cards.get(cardKey('read', word.simplified, word.pinyin))?.step ?? 0) < 0
+}
+
+/**
+ * The state, reviews in assessment order, the data and the pronunciations
+ * already shown in this sitting in; the reviews to ask and the number held
+ * back. A reading check is held back when its pronunciation was shown in the
+ * sitting, or would be by an earlier reading card of the session. It stays due.
+ * Relearning is never held back.
+ */
+export function withoutRevealed(state: LearnerState, reviews: Item[], data: AppData, exposure: Exposure): { reviews: Item[]; held: number } {
+  const shown: Exposure = { words: new Set(exposure.words), readings: new Set(exposure.readings) }
+  const kept: Item[] = []
+  for (const item of reviews) {
+    if (item.type !== 'read' || item.first) {
+      kept.push(item)
+      continue
+    }
+    const word = data.words.get(item.word)
+    if (!word) continue
+    if (isExposed(word, shown) && !isRelearning(state, data, item)) continue
+    kept.push(item)
+    addWords(shown, [word])
+  }
+  return { reviews: kept, held: reviews.length - kept.length }
+}
+
+/**
+ * A session item, the data and the pronunciations shown in the sitting in;
+ * whether a first attempt is primed: its pronunciation was shown, by the
+ * same rule as for reading checks (exposure.ts, isExposed): the word itself
+ * (the lesson's examples, or any card earlier in the sitting), or for a
+ * single character its reading inside a shown word (们 after the lesson
+ * showed 我们 wǒmen). A right answer is then not evidence that the learner
+ * can read it unaided.
+ */
+export function isPrimed(item: Item, data: AppData, exposure: Exposure): boolean {
+  if (item.type !== 'read' || !item.first) return false
+  const word = data.words.get(item.word)
+  return item.primed === true || (word !== undefined && isExposed(word, exposure))
+}
+
+/**
+ * The state, the data and a session item in; whether the reading card should
+ * also ask "New word to me": the learner has not yet said whether they know
+ * the word. Lessons and first attempts ask it; so does the first check of a
+ * placed word, since placement says nothing about vocabulary.
+ */
+export function asksVocabulary(state: LearnerState, data: AppData, item: Item): boolean {
+  if (item.type !== 'read') return false
+  const word = data.words.get(item.word)
+  return word !== undefined && !state.vocabulary.has(wordKey(word.simplified, word.pinyin))
 }
 
 /**
@@ -67,27 +197,49 @@ export function unlockedWords(state: LearnerState, data: AppData): string[] {
   return words.sort((a, b) => (a.frequency_rank ?? Infinity) - (b.frequency_rank ?? Infinity)).map((word) => word.simplified)
 }
 
-/** The state, data, time and settings in; today's session out. */
-export function startSession(state: LearnerState, data: AppData, now: number, settings: Settings = DEFAULT_SETTINGS): Session {
-  const reviews = dueItems(state, data, now)
+/**
+ * The state, data, time, settings and the pronunciations shown in the
+ * current sitting (exposure.ts, recentExposure) in; today's session out. A
+ * backlog after days away is split: one session shows the most overdue
+ * reviewsPerSession cards, and starting again gives the next ones. Reading
+ * checks whose pronunciation the sitting has shown wait for a later one
+ * (withoutRevealed), so a session started right after another does not ask
+ * to read 看 just after a choice card showed kàn. Words being relearned are
+ * asked anyway: repeating an answer just seen is the point of relearning.
+ */
+export function startSession(
+  state: LearnerState,
+  data: AppData,
+  now: number,
+  settings: Settings = DEFAULT_SETTINGS,
+  exposure: Exposure = NO_EXPOSURE,
+): Session {
+  const due = dueItems(state, data, now)
+  const fresh = due.filter(
+    (item) => !(item.type === 'read' && isExposed(data.words.get(item.word)!, exposure) && !isRelearning(state, data, item)),
+  )
+  const ordered = withoutRevealed(state, inAssessmentOrder(fresh.slice(0, settings.reviewsPerSession)), data, exposure)
+  const reviews = ordered.reviews
   const today = localDay(now)
-  const lessonsLeft = Math.max(0, newLessonLimit(reviews.length, settings) - (state.lessonsByDay.get(today) ?? 0))
-  const wordsLeft = Math.max(0, settings.newWordsPerDay - (state.newWordsByDay.get(today) ?? 0))
+  const lessonsLeft = Math.max(0, newLessonLimit(due.length, settings) - (state.lessonsByDay.get(today) ?? 0))
+  const wordsLeft = Math.max(0, allowance(due.length, settings.newWordsPerDay, settings) - (state.newWordsByDay.get(today) ?? 0))
   const pending = unlockedWords(state, data).slice(0, wordsLeft)
-  const lessons = data.lessons.filter((lesson) => !state.lessons.has(lesson.number)).slice(0, lessonsLeft)
+  const lessons = data.lessons.filter((lesson) => !isLessonDone(state, lesson)).slice(0, lessonsLeft)
   return {
     queue: [
       ...reviews,
-      ...pending.map((word): Item => ({ type: 'read', word, first: true })),
+      ...pending.map((word): Item => ({ type: 'read', word, first: true, primed: isPrimed({ type: 'read', word, first: true }, data, exposure) })),
       ...lessons.map((lesson): Item => ({ type: 'lesson', lesson: lesson.number })),
     ],
     wordsLeft: wordsLeft - pending.length,
+    held: due.length - fresh.length + ordered.held,
   }
 }
 
-function sameItem(a: Item, b: Item): boolean {
+export function sameItem(a: Item, b: Item): boolean {
   if (a.type !== b.type) return false
   if (a.type === 'lesson' && b.type === 'lesson') return a.lesson === b.lesson
+  if (a.type === 'choose' && b.type === 'choose') return a.character === b.character && a.pinyin === b.pinyin
   return 'word' in a && 'word' in b && a.word === b.word
 }
 
@@ -98,9 +250,10 @@ function insertAt(queue: Item[], index: number, items: Item[]): Item[] {
 
 /**
  * The session, the state after the answer's events, the data, the item just
- * answered and its result in; the session with that item removed, the words
- * a lesson unlocked placed right after it, and anything still being learned
- * shown again a few cards later.
+ * answered, its result and the pronunciations shown in the sitting so far
+ * (that answer included) in; the session with that item removed, the words
+ * a lesson unlocked placed right after it (primed if the sitting showed
+ * them), and anything still being learned shown again a few cards later.
  */
 export function afterAnswer(
   session: Session,
@@ -108,6 +261,7 @@ export function afterAnswer(
   data: AppData,
   item: Item,
   result: Grade | 'lesson',
+  exposure: Exposure = NO_EXPOSURE,
 ): Session {
   let queue = session.queue.filter((queued, index) => index > 0 || !sameItem(queued, item))
   let wordsLeft = session.wordsLeft
@@ -118,7 +272,13 @@ export function afterAnswer(
       .filter((word) => !queued.has(word))
       .slice(0, wordsLeft)
     wordsLeft -= unlocked.length
-    queue = insertAt(queue, 0, unlocked.map((word): Item => ({ type: 'read', word, first: true })))
+    // Words listed under "You say 不 in" were just shown with their pinyin.
+    const shown = new Set(lesson?.say_it_in.flatMap((group) => group.words) ?? [])
+    queue = insertAt(
+      queue,
+      0,
+      unlocked.map((word): Item => ({ type: 'read', word, first: true, primed: shown.has(word) || isPrimed({ type: 'read', word, first: true }, data, exposure) })),
+    )
     const anchor = lesson && state.cards.get(cardKey('read', lesson.word, lesson.pinyin))
     if (lesson && anchor && anchor.step < 0) {
       queue = insertAt(queue, unlocked.length + RELEARN_GAP, [{ type: 'read', word: lesson.word, first: false }])
@@ -126,11 +286,12 @@ export function afterAnswer(
   } else if (result === 'missed') {
     queue = insertAt(queue, RELEARN_GAP, [item.type === 'read' ? { ...item, first: false } : item])
   }
-  return { queue, wordsLeft }
+  return { ...session, queue, wordsLeft }
 }
 
 export interface Progress {
   readingsIntroduced: number
+  readingsRecognized: number // choose cards mastered
   wordsIntroduced: number
   wordsMastered: number
   newVocabulary: number
@@ -141,14 +302,17 @@ export interface Progress {
 
 /** The state, data and time in; progress figures for the home screen out. */
 export function progress(state: LearnerState, data: AppData, now: number): Progress {
-  const readCards = [...state.cards].filter(([key]) => key.startsWith('read|'))
+  const cards = [...state.cards].filter(([key]) => isCurrentCard(key, data))
+  const readCards = cards.filter(([key]) => key.startsWith('read|'))
   return {
     readingsIntroduced: state.introduced.size,
+    readingsRecognized: cards.filter(([key, card]) => key.startsWith('choose|') && isMastered(card)).length,
     wordsIntroduced: readCards.length,
     wordsMastered: readCards.filter(([, card]) => isMastered(card)).length,
-    newVocabulary: [...state.vocabulary.values()].filter((answer) => answer === 'new').length,
+    // Words with their current reading only: 结果 marked new as jie1 guo3 and again as jie2 guo3 is one word.
+    newVocabulary: [...state.vocabulary].filter(([key, answer]) => answer === 'new' && isCurrentCard(`meaning|${key}`, data)).length,
     dueNow: dueItems(state, data, now).length,
-    lessonsDone: state.lessons.size,
+    lessonsDone: data.lessons.filter((lesson) => isLessonDone(state, lesson)).length,
     lessonsTotal: data.lessons.length,
   }
 }

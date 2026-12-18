@@ -660,3 +660,22 @@ def test_taiwan_readings_spell_u_umlaut() -> None:
     # CC-CEDICT writes ü as u: inside definitions; g2pW writes nüe4.
     line = "謔 谑 [xue4] /joy/to joke/to banter/to tease/to mock/Taiwan pr. [nu:e4]/\n"
     assert taiwan_readings(parse_cedict(line)) == {"谑": {("xue4", "nüe4")}}
+
+
+def test_correction_keeps_every_entry_of_a_reading() -> None:
+    """Real CC-CEDICT lines: 佛 has three fu2 entries (佛, 彿, 髴). Putting Fo2
+    "Buddha" first must keep all three, not just the last one read."""
+    cedict = parse_cedict(
+        "佛 佛 [Fo2] /Buddha; Buddhism (abbr. for 佛陀[Fo2 tuo2])/\n"
+        "佛 佛 [fu2] /used in 仿佛[fang3 fu2]/\n"
+        "彿 佛 [fu2] /used in 彷彿|仿佛[fang3 fu2]/\n"
+        "髴 佛 [fu2] /(female) head ornament/variant of 彿|佛[fu2]/\n"
+    )
+    word = build_words([{"word": "佛", "rank": 4400, "per_million": 20.0}], [], cedict, [])[0]
+    corrected = apply_correction(word, ["fo2", "fu2"], dictionary_character_readings(cedict), {}, taiwan_readings(cedict))
+    assert [(reading["pinyin"], reading["traditional"]) for reading in corrected["readings"]] == [
+        ("Fo2", "佛"),
+        ("fu2", "佛"),
+        ("fu2", "彿"),
+        ("fu2", "髴"),
+    ]

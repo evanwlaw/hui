@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { href, parseRoute, type Route } from './route.ts'
+
+describe('routes', () => {
+  it('read every page from the hash, and anything else as home', () => {
+    expect(parseRoute('')).toEqual({ page: 'home' })
+    expect(parseRoute('#/')).toEqual({ page: 'home' })
+    expect(parseRoute('#/nowhere')).toEqual({ page: 'home' })
+    expect(parseRoute('#/word/%E9%93%B6%E8%A1%8C')).toEqual({ page: 'word', word: '银行' })
+    expect(parseRoute('#/character/行')).toEqual({ page: 'character', character: '行' })
+    expect(parseRoute('#/search?q=yin%20hang')).toEqual({ page: 'search', query: 'yin hang' })
+    expect(parseRoute('#/about')).toEqual({ page: 'about' })
+    expect(parseRoute('#/placement')).toEqual({ page: 'placement' })
+  })
+
+  it('round-trip through href', () => {
+    const routes: Route[] = [
+      { page: 'home' },
+      { page: 'search', query: '银行 hang' },
+      { page: 'word', word: '银行' },
+      { page: 'character', character: '行' },
+      { page: 'about' },
+      { page: 'placement' },
+    ]
+    for (const route of routes) expect(parseRoute(href(route))).toEqual(route)
+  })
+})

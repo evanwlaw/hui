@@ -11,10 +11,9 @@ import pytest
 from pipeline.mvp import (
     MEANINGS_PATH,
     Settings,
-    audio_choice,
     build_mvp,
     clean_definition,
-    examples_by_pair,
+    character_meaning,
     g2pw_problems,
     ineligible_reason,
     main,
@@ -23,6 +22,8 @@ from pipeline.mvp import (
     reading_pairs,
     short_meaning,
     taught_entries,
+    usage_tags,
+    word_meaning,
 )
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "mvp_export.json").read_text("utf-8"))
@@ -31,10 +32,21 @@ CHARACTERS: list[dict] = FIXTURE["characters"]
 BY_WORD = {word["simplified"]: word for word in WORDS}
 BY_CHARACTER = {record["simplified"]: record for record in CHARACTERS}
 MEANINGS = parse_meanings(MEANINGS_PATH.read_text("utf-8"))
+# The curated rows for words in the fixture: the others name words it doesn't have.
+FIXTURE_MEANINGS_TEXT = "".join(
+    line
+    for line in MEANINGS_PATH.read_text("utf-8").splitlines(keepends=True)
+    if line.startswith(("#", "word\t")) or line.split("\t")[0] in BY_WORD
+)
+FIXTURE_MEANINGS = parse_meanings(FIXTURE_MEANINGS_TEXT)
+MERGED = {
+    word["simplified"]: word
+    for word in json.loads((Path(__file__).parent / "fixtures" / "merged_entries.json").read_text("utf-8"))["words"]
+}
 
 
 def built(words: list[dict] = WORDS, settings: Settings = Settings()) -> tuple:
-    return build_mvp(words, CHARACTERS, MEANINGS, settings)
+    return build_mvp(words, CHARACTERS, FIXTURE_MEANINGS, settings)
 
 
 def lessons_by_word(words: list[dict] = WORDS, settings: Settings = Settings()) -> dict[str, dict]:
@@ -45,17 +57,18 @@ def lessons_by_word(words: list[dict] = WORDS, settings: Settings = Settings()) 
 
 
 def test_parse_meanings_reads_the_curated_file() -> None:
-    assert MEANINGS[("的", "de5")].startswith("particle marking possession or description")
-    assert ("在", "zai4") in MEANINGS
+    assert MEANINGS[("的", "de5")]["meaning"].startswith("particle marking possession or description")
+    assert MEANINGS[("后", "hou4")] == {"meaning": "after; behind; later", "traditional": "後"}
+    assert MEANINGS[("在", "zai4")]["traditional"] == ""
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        "word\tpinyin\tmeaning\n的\tde5\tx\n",  # wrong header
-        "word\tpinyin\tmeaning\tsource\n的\tde5\tx\n",  # missing column
-        "word\tpinyin\tmeaning\tsource\n的\tde5\tx\t\n",  # no source
-        "word\tpinyin\tmeaning\tsource\n的\tde5\tx\ty\n的\tde5\tz\ty\n",  # twice
+        "word\tpinyin\tmeaning\tsource\n的\tde5\tx\ty\n",  # old header, no traditional column
+        "word\tpinyin\ttraditional\tmeaning\tsource\n的\tde5\tx\ty\n",  # missing column
+        "word\tpinyin\ttraditional\tmeaning\tsource\n的\tde5\t\tx\t\n",  # no source
+        "word\tpinyin\ttraditional\tmeaning\tsource\n的\tde5\t\tx\ty\n的\tde5\t\tz\ty\n",  # twice
     ],
 )
 def test_parse_meanings_rejects_malformed_rows(text: str) -> None:
@@ -79,8 +92,36 @@ def test_clean_definition(definition: str, cleaned: str) -> None:
 
 def test_short_meaning_skips_notes() -> None:
     assert short_meaning(["old variant of 和[he2]", "harmony"]) == "harmony"
-    assert short_meaning(["CL:個|个[ge4]"]) == "CL:個|个[ge4]"  # only notes: keep one rather than nothing
+    assert short_meaning(["CL:個|个[ge4]"]) == "CL:个"  # only notes: keep one rather than nothing, references simplified
     assert short_meaning([]) == ""
+
+
+def test_usage_tags() -> None:
+    assert usage_tags("(literary) to give") == {"literary"}
+    assert usage_tags("(Tw, coll.) x (y)") == {"tw", "coll.", "y"}
+
+
+@pytest.mark.parametrize(
+    ("definitions", "meaning"),
+    [
+        (["(literary) particle having functions similar to 啊", "also; too"], "also; too"),  # marginal sense skipped
+        (["(literary) to call out"], "to call out"),  # only marginal senses: kept
+        (["moon", "month", "monthly"], "moon; month"),  # 月: a very short first sense gets the next
+        (["to go", "to go to (a place)"], "to go"),  # 去: the next sense repeats the first
+        (["to come", "(used as a substitute for a more specific verb)"], "to come"),  # 来: only a note follows
+        (["to think (about)", "to think of; to devise"], "to think"),
+        (["to speak; to talk; to say", "to explain"], "to speak; to talk; to say"),  # long enough alone
+        (["can", "to be able to", "might possibly"], "can; to be able to"),  # 能
+    ],
+)
+def test_short_meaning_rule(definitions: list[str], meaning: str) -> None:
+    assert short_meaning(definitions) == meaning
+
+
+def test_short_meaning_on_real_entries() -> None:
+    assert word_meaning(MERGED["月"], {}) == "moon; month"
+    assert word_meaning(MERGED["去"], {}) == "to go"
+    assert word_meaning(MERGED["来"], {}) == "to come"
 
 
 # --- words --------------------------------------------------------------
@@ -90,6 +131,26 @@ def test_taught_entries_put_the_common_meaning_first() -> None:
     """和 he2: CC-CEDICT lists 咊 "old variant" and the surname before "and"."""
     first = taught_entries(BY_WORD["和"])[0]
     assert first["traditional"] == "和" and first["definitions"][0].startswith("(joining two nouns) and")
+
+
+def test_entries_whose_first_sense_is_a_note_or_onomatopoeia_come_last() -> None:
+    """家: 傢 "used in 傢伙" is listed before 家 "home"; 当: 噹 "(onom.) dong" before 當 "to be"."""
+    assert taught_entries(MERGED["家"])[0]["traditional"] == "家"
+    assert taught_entries(MERGED["当"])[0]["traditional"] == "當"
+
+
+def test_a_meaning_that_only_points_to_another_word_takes_that_words_meaning() -> None:
+    """广州 is only "see 廣州市|广州市[...]"; 诶 ei1 only "variant of 欸[ei1]"."""
+    assert word_meaning(MERGED["广州"], {}, MERGED) == "Guangzhou, sub-provincial city and capital of Guangdong Province 广东省"
+    assert word_meaning(MERGED["诶"], {}, MERGED) == "hey"
+    assert word_meaning(MERGED["广州"], {}).startswith("see ")  # without the other words, the note is shown
+
+
+def test_a_curated_traditional_form_chooses_the_entry() -> None:
+    """后 hou4: CC-CEDICT lists 后 "empress" before 後 "after"; only curation can tell them apart."""
+    assert taught_entries(MERGED["后"])[0]["traditional"] == "后"
+    assert taught_entries(MERGED["后"], "後")[0]["traditional"] == "後"
+    assert word_meaning(MERGED["后"], MEANINGS) == "after; behind; later"
 
 
 def test_reading_pairs_are_specific_to_the_word() -> None:
@@ -139,15 +200,6 @@ def test_say_it_in_lists_other_words_with_the_same_reading() -> None:
     assert lessons["进行"]["say_it_in"][1] == {"character": "行", "pinyin": "xing2", "words": []}  # 进行 itself is excluded
 
 
-def test_audio_never_speaks_a_polyphonic_character_alone() -> None:
-    examples = examples_by_pair([word for word in WORDS if ineligible_reason(word, Settings()) is None])
-    assert audio_choice(BY_WORD["的"], BY_CHARACTER, examples) == "via:真的"
-    assert audio_choice(BY_WORD["行"], BY_CHARACTER, examples) == "via:进行"
-    assert audio_choice(BY_WORD["是"], BY_CHARACTER, examples) == "word"  # one reading
-    assert audio_choice(BY_WORD["银行"], BY_CHARACTER, examples) == "word"
-    assert audio_choice(BY_WORD["了"], BY_CHARACTER, {}) == "none"  # no stand-in available
-
-
 # --- records ------------------------------------------------------------
 
 
@@ -178,7 +230,7 @@ def test_curated_meaning_applies_to_word_and_character_reading() -> None:
     _, words, characters, _, _ = built()
     的_word = next(word for word in words if word["simplified"] == "的")
     的_reading = next(reading for record in characters if record["simplified"] == "的" for reading in record["readings"] if reading["pinyin"] == "de5")
-    assert 的_word["meaning"] == 的_reading["meaning"] == MEANINGS[("的", "de5")]
+    assert 的_word["meaning"] == 的_reading["meaning"] == MEANINGS[("的", "de5")]["meaning"]
     assert 的_reading["lesson"] == 1
 
 
@@ -220,19 +272,88 @@ def test_main_writes_reproducible_files(tmp_path: Path) -> None:
     source.mkdir()
     (source / "words.json").write_text(json.dumps(WORDS, ensure_ascii=False), "utf-8")
     (source / "characters.json").write_text(json.dumps(CHARACTERS, ensure_ascii=False), "utf-8")
+    (source / "meanings.tsv").write_text(FIXTURE_MEANINGS_TEXT, "utf-8")
+    components = [{"simplified": "们", "decomposition": "⿰亻门", "radical": "亻", "etymology": {"type": "pictophonetic", "phonetic": "门", "semantic": "亻", "hint": "people"}}]
+    (source / "hanzi_components.json").write_text(json.dumps(components, ensure_ascii=False), "utf-8")
+    (source / "redirects.json").write_text(json.dumps({"甚么": "什么", "銀行": "银行"}, ensure_ascii=False), "utf-8")
     for run in ("first", "second"):
-        assert main(["--input", str(source), "--output", str(tmp_path / run)]) == 0
+        assert main(["--input", str(source), "--output", str(tmp_path / run), "--meanings", str(source / "meanings.tsv")]) == 0
     for name in ("lessons.json", "lesson_words.json", "lesson_characters.json", "mvp_info.json", "LICENSE"):
         assert (tmp_path / "first" / name).read_bytes() == (tmp_path / "second" / name).read_bytes()
     info = json.loads((tmp_path / "first" / "mvp_info.json").read_text("utf-8"))
     assert info["settings"] == {"top": 5000, "exclude_g2pw": True}
     assert info["counts"]["lesson_words_depending_on_g2pw"] == 0
+    assert "hanzi_components.json" in info["inputs"]
+    redirects = json.loads((tmp_path / "first" / "redirects.json").read_text("utf-8"))
+    assert redirects == {"銀行": "银行"}  # 什么 is not a lesson word in the fixture
 
 
 def test_curated_meaning_must_match_a_real_reading() -> None:
     from pipeline.mvp import meaning_problems
 
-    assert meaning_problems({("在", "zai4"): "at"}, BY_WORD, BY_CHARACTER) == []
-    assert meaning_problems({("在", "zai3"): "at"}, BY_WORD, BY_CHARACTER) == [
+    at = {"meaning": "at", "traditional": ""}
+    assert meaning_problems({("在", "zai4"): at}, BY_WORD, BY_CHARACTER) == []
+    assert meaning_problems({("在", "zai3"): at}, BY_WORD, BY_CHARACTER) == [
         "meanings.tsv: 在 zai3 matches no reading of a word or character"
     ]
+    assert meaning_problems({("后", "hou4"): {"meaning": "after", "traditional": "後"}}, MERGED, {}) == []
+    assert meaning_problems({("后", "hou4"): {"meaning": "after", "traditional": "厚"}}, MERGED, {}) == [
+        "meanings.tsv: 后 hou4 has no CC-CEDICT entry written 厚"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("character", "pinyin", "name", "common", "expected"),
+    [
+        ("以", "yi3", "abbr. for Israel", "to use", "to use"),
+        ("保", "bao3", "Bulgaria", "to defend", "to defend"),
+        ("清", "qing1", "Qing dynasty", "clear", "clear"),
+        ("商", "shang1", "Shang Dynasty", "commerce", "commerce"),
+    ],
+)
+def test_character_gloss_uses_individual_entries_for_the_requested_reading(
+    character: str, pinyin: str, name: str, common: str, expected: str
+) -> None:
+    def entry(py: str, meaning: str) -> dict:
+        return {"pinyin": py, "traditional": character, "is_surname": False, "definitions": [meaning]}
+
+    reading = {"pinyin": pinyin, "definitions": [name, common]}
+    word = {"simplified": character, "default_reading": None,
+            "readings": [entry(pinyin.capitalize(), name), entry(pinyin, common)]}
+    assert character_meaning(character, reading, {}, {character: word}) == expected
+    assert word["default_reading"] is None
+    word["readings"].pop()
+    assert character_meaning(character, reading, {}, {character: word}) == name
+
+
+def test_reviewed_glosses_and_dictionary_notes() -> None:
+    assert short_meaning(["ton (loanword)", "Taiwan pr. [dun4]"]) == "ton"
+    assert short_meaning(["used for 師傅|师傅 (in Taiwan)", "master"]) == "master"
+    assert "Jiangsu" in MEANINGS[("苏", "su1")]["meaning"]
+    assert "Ji River" in MEANINGS[("济", "ji3")]["meaning"]
+    assert "should" in MEANINGS[("应", "ying1")]["meaning"]
+    assert "none left" in MEANINGS[("没了", "mei2 le5")]["meaning"]
+    assert "Do you have" in MEANINGS[("有没有", "you3 mei2 you3")]["meaning"]
+    assert character_meaning("钥", {"pinyin": "yao4", "definitions": []}, MEANINGS, {}).startswith("key")
+
+
+@pytest.mark.parametrize("bad", ["", "  ", "師傅|师傅", "Taiwan pr. [Ying4]", "see 玻璃", "variant of 欸"])
+def test_invalid_glosses_stop_export(bad: str) -> None:
+    lessons, words, characters, _, _ = built()
+    words[0]["meaning"] = bad
+    reading = next(r for c in characters for r in c["readings"] if r["lesson"])
+    reading["meaning"] = bad
+    problems = mvp_problems(lessons, words, characters, BY_WORD, Settings())
+    assert sum("unresolved short meaning" in problem for problem in problems) == 2
+
+
+def test_text_only_export_keeps_entries_and_reading_specific_context() -> None:
+    lessons, words, characters, counts, problems = built()
+    assert not problems
+    assert not any(key.startswith("audio") for record in [*words, counts] for key in record)
+    records = {w["simplified"]: w for w in words}
+    assert records["了"]["context"] == "吃了"
+    assert records["了"]["entries"]
+    taught = next(r for c in characters if c["simplified"] == "的" for r in c["readings"] if r["lesson"])
+    taught["meaning"] = "wrong sense"
+    assert any("meanings disagree" in p for p in mvp_problems(lessons, words, characters, BY_WORD, Settings()))

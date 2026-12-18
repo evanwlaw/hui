@@ -1,0 +1,103 @@
+// Which pronunciations the learner has just been shown.
+//
+// A reading card tests recall: can the learner say the word without help?
+// If another card showed its pronunciation a few minutes earlier, a right
+// answer may only be short-term memory. Every card shows some words with
+// their pinyin once answered:
+//
+//   lesson    its word and the "You say 不 in" examples (不是 bú shì ...);
+//             a lesson placed by placement showed nothing (no pinyin)
+//   read      the word
+//   meaning   the word, likewise
+//   choose    the word the character was asked in and the
+//             character's reading itself (看 kàn in 好看)
+//
+// A word counts as shown when that word was shown, or, for a single
+// character, when any shown word used that reading of it: 一点 yìdiǎn shows
+// how 点 is read. The session holds back reading checks shown within
+// EXPOSURE_WINDOW_MS, and a first attempt at a word shown within it is
+// recorded as primed (session.ts).
+
+import type { LearnerEvent } from './learner.ts'
+import { wordKey } from './learner.ts'
+import { readingKey, wordReadingKeys, type AppData, type LessonWord } from './types.ts'
+
+/** How long a pronunciation shown counts as fresh in memory: a sitting (as pilot.ts groups activity). */
+export const EXPOSURE_WINDOW_MS = 30 * 60_000
+
+/** Pronunciations shown: words ("好好|hao3 hao3") and character readings ("好|hao3"). */
+export interface Exposure {
+  words: Set<string>
+  readings: Set<string>
+}
+
+export const NO_EXPOSURE: Exposure = { words: new Set(), readings: new Set() }
+
+/** An exposure and words in; the exposure with those words and their character readings added (in place). */
+export function addWords(exposure: Exposure, words: LessonWord[]): Exposure {
+  for (const word of words) {
+    exposure.words.add(wordKey(word.simplified, word.pinyin))
+    for (const key of wordReadingKeys(word)) exposure.readings.add(key)
+  }
+  return exposure
+}
+
+/** A word by its simplified form and reading in; the data's record of it if it is still taught with that reading. */
+function current(data: AppData, simplified: string, pinyin: string): LessonWord | undefined {
+  const word = data.words.get(simplified)
+  return word?.pinyin === pinyin ? word : undefined
+}
+
+/**
+ * A logged event (matched to the current curriculum) and the data in; the
+ * pronunciations its card showed. Vocabulary answers show nothing new.
+ */
+export function shownBy(event: LearnerEvent, data: AppData): Exposure {
+  const exposure: Exposure = { words: new Set(), readings: new Set() }
+  if (event.kind === 'lesson') {
+    if (event.recognition === 'placed') return exposure
+    const lesson = data.lessons.find((each) => each.number === event.lesson)
+    const words = [
+      current(data, event.word, event.pinyin),
+      ...(lesson?.say_it_in.flatMap((group) => group.words.map((word) => data.words.get(word))) ?? []),
+    ].filter((word) => word !== undefined)
+    addWords(exposure, words)
+    for (const reading of event.readings) exposure.readings.add(reading)
+  } else if (event.kind === 'review') {
+    if (event.card === 'choose') {
+      exposure.readings.add(readingKey(event.word, event.pinyin))
+      const context = event.context === undefined ? undefined : data.words.get(event.context)
+      if (context) addWords(exposure, [context])
+    } else {
+      const word = current(data, event.word, event.pinyin)
+      if (word) addWords(exposure, [word])
+    }
+  }
+  return exposure
+}
+
+/**
+ * The log (matched to the current curriculum), the data and a time in; the
+ * pronunciations shown in the window before that time. The log is read from
+ * its end and only as far back as the window: it is appended to as answers
+ * are given, so it is in time order.
+ */
+export function recentExposure(events: readonly LearnerEvent[], data: AppData, now: number, window = EXPOSURE_WINDOW_MS): Exposure {
+  const exposure: Exposure = { words: new Set(), readings: new Set() }
+  for (let index = events.length - 1; index >= 0; index--) {
+    const event = events[index]
+    const time = Date.parse(event.at)
+    if (now - time >= window) break
+    if (time > now) continue
+    const shown = shownBy(event, data)
+    for (const key of shown.words) exposure.words.add(key)
+    for (const key of shown.readings) exposure.readings.add(key)
+  }
+  return exposure
+}
+
+/** A word and an exposure in; whether its pronunciation was shown: the word itself, or a single character's reading inside another word. */
+export function isExposed(word: LessonWord, exposure: Exposure): boolean {
+  if (exposure.words.has(wordKey(word.simplified, word.pinyin))) return true
+  return Array.from(word.simplified).length === 1 && wordReadingKeys(word).some((key) => exposure.readings.has(key))
+}

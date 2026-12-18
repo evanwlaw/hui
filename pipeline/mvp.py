@@ -1,13 +1,15 @@
 """The browser app's data: lessons and the records they use, from the export.
 
-Reads the export written by `python -m pipeline.build` (words.json and
-characters.json) and curation/meanings.tsv, and writes to one folder
+Reads the export written by `python -m pipeline.build` (words.json,
+characters.json and hanzi_components.json) and curation/meanings.tsv, and writes to one folder
 (data/build/mvp by default):
 
   lessons.json            one record per lesson, in teaching order
   lesson_words.json       every word a lesson uses: anchor, unlocked word or
                           "you say it in" example
   lesson_characters.json  every taught character, with all its readings
+  redirects.json          spellings that lead to a lesson word, for search
+                          (自已 → 自己)
   mvp_info.json           settings, counts, the dependency check, input and
                           output hashes
 
@@ -33,15 +35,18 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from pipeline.build import CHANGED_TONES, OUTPUT_DIR, code_hash, sha256, to_json, write_outputs
+from pipeline.families import SoundHint, sound_hints
+from pipeline.lookalikes import LOOKALIKES_PATH, decompositions, parse_lookalikes, radicals_of, similar
 from pipeline.pinyin import display_pinyin, number_to_tone_marks
 from pipeline.resolve_pronunciations import REPOSITORY
+from pipeline.senses import is_note, reference
 
 MEANINGS_PATH = REPOSITORY / "curation" / "meanings.tsv"
 MVP_DIR = OUTPUT_DIR / "mvp"
-MEANINGS_HEADER = ["word", "pinyin", "meaning", "source"]
+MEANINGS_HEADER = ["word", "pinyin", "traditional", "meaning", "source"]
 SAY_IT_IN_COUNT = 3
 SAY_IT_IN_LENGTHS = (2, 3)
 
@@ -96,8 +101,9 @@ class LessonWord(TypedDict):
     character_readings: list[str]
     frequency_rank: int | None
     depends_on_g2pw: bool
-    audio: str
     entries: list[Entry]
+    context: NotRequired[str]
+    alternatives: NotRequired[list[str]]
 
 
 class CharacterReadingRecord(TypedDict):
@@ -105,19 +111,26 @@ class CharacterReadingRecord(TypedDict):
     display: str
     meaning: str
     lesson: int | None
+    sound: NotRequired[SoundHint]  # the sound-component clue, if any (pipeline/families.py)
 
 
 class LessonCharacter(TypedDict):
     simplified: str
     traditional: list[str]
     readings: list[CharacterReadingRecord]
+    similar: list[str]  # taught characters that look alike, most alike first (pipeline/lookalikes.py)
 
 
 # --- meanings -----------------------------------------------------------
 
 
-def parse_meanings(text: str) -> dict[Pair, str]:
-    """curation/meanings.tsv text in; {(word, pinyin): meaning} out.
+class CuratedMeaning(TypedDict):
+    meaning: str
+    traditional: str  # the CC-CEDICT entry to teach ("" for the default choice)
+
+
+def parse_meanings(text: str) -> dict[Pair, CuratedMeaning]:
+    """curation/meanings.tsv text in; {(word, pinyin): curated meaning} out.
 
     Lines starting with # are comments. Raises ValueError on a wrong header,
     a wrong column count, an empty meaning or source, or a row listed twice.
@@ -126,24 +139,21 @@ def parse_meanings(text: str) -> dict[Pair, str]:
     rows = list(csv.reader(io.StringIO("\n".join(lines)), delimiter="\t", quoting=csv.QUOTE_NONE))
     if not rows or rows[0] != MEANINGS_HEADER:
         raise ValueError(f"meanings.tsv: header must be {MEANINGS_HEADER}")
-    meanings: dict[Pair, str] = {}
+    meanings: dict[Pair, CuratedMeaning] = {}
     for number, row in enumerate(rows[1:], start=2):
         if len(row) != len(MEANINGS_HEADER):
             raise ValueError(f"meanings.tsv row {number}: expected {len(MEANINGS_HEADER)} columns, got {len(row)}")
-        word, pinyin, meaning, source = (cell.strip() for cell in row)
+        word, pinyin, traditional, meaning, source = (cell.strip() for cell in row)
         if not meaning or not source:
             raise ValueError(f"meanings.tsv row {number}: meaning and source are required")
         if (word, pinyin) in meanings:
             raise ValueError(f"meanings.tsv row {number}: {word} {pinyin} listed twice")
-        meanings[(word, pinyin)] = meaning
+        meanings[(word, pinyin)] = {"meaning": meaning, "traditional": traditional}
     return meanings
 
 
-def is_note(definition: str) -> bool:
-    """A CC-CEDICT definition in; True if it is a note about the entry rather than
-    a meaning ("old variant of 和[he2]", "CL:個|个[ge4]", "surname He")."""
-    lower = definition.lower()
-    return "variant of" in lower or lower.startswith(("see ", "cl:", "surname ", "also pr", "also written"))
+# CC-CEDICT's inline cross-reference: 廣東省|广东省[Guang3 dong1 Sheng3] -> 广东省
+INLINE_REFERENCE = re.compile(r"(?:[^\s|\[\]():]+\|)?([^\s|\[\]():]+)\[[A-Za-z0-9: ]+\]")
 
 
 def clean_definition(definition: str) -> str:
@@ -151,6 +161,7 @@ def clean_definition(definition: str) -> str:
     (informal, as opposed to courteous 您[nin2])" -> "you"). If fewer than three
     letters would remain, the definition is kept, without its outer parentheses
     ("(completed action marker)" -> "completed action marker")."""
+    definition = INLINE_REFERENCE.sub(r"\1", definition)
     cleaned = definition
     while True:
         shorter = re.sub(r"\s*\([^()]*\)", "", cleaned)
@@ -164,29 +175,84 @@ def clean_definition(definition: str) -> str:
     return stripped[1:-1] if stripped.startswith("(") and stripped.endswith(")") else stripped
 
 
+# Usage tags that mark a sense as outside everyday modern Mandarin; such a
+# sense is shown only when the reading has no other.
+MARGINAL_TAGS = {"literary", "classical", "archaic", "old", "obsolete", "dialect", "tw", "taiwan", "cantonese", "onom."}
+# Entries whose first sense is a note or carries one of these tags are taught
+# only when no other entry has the same reading (当: 當 "to be", not 噹 "(onom.) dong").
+MINOR_ENTRY_TAGS = {"onom.", "classical"}
+# A first sense this short ("can", "moon") gets the next sense too, within MEANING_LIMIT characters.
+SHORT_SENSE = 10
+MEANING_LIMIT = 30
+
+
+def usage_tags(definition: str) -> set[str]:
+    """A CC-CEDICT definition in; the lower-case labels in its parentheses out
+    ("(literary) to give" -> {"literary"}; "(Tw, coll.) x" -> {"tw", "coll."})."""
+    return {
+        label.strip().lower()
+        for note in re.findall(r"\(([^()]*)\)", definition)
+        for label in re.split(r"[,;]", note)
+    }
+
+
+def is_marginal(definition: str) -> bool:
+    """A definition in; True if it is tagged literary, archaic, dialect or similar."""
+    return bool(usage_tags(definition) & MARGINAL_TAGS)
+
+
+def is_parenthetical(definition: str) -> bool:
+    """A definition in; True if it is only a note in parentheses ("(used before a verb ...)")."""
+    return len(re.sub(r"[^A-Za-z]", "", re.sub(r"\([^()]*\)", "", definition))) < 3
+
+
 def short_meaning(definitions: list[str]) -> str:
-    """A reading's definitions in; the one-line meaning for a card out: the first
-    definition that isn't a note, cleaned ("" if there are no definitions)."""
-    meanings = [definition for definition in definitions if not is_note(definition)]
-    return clean_definition((meanings or definitions)[0]) if definitions else ""
+    """A reading's definitions in; the one-line meaning for a card out ("" if
+    there are no definitions).
+
+    The first sense that is neither a note ("CL:個|个[ge4]") nor marginal
+    ("(literary) ..."), cleaned. If it is very short, the next sense is added
+    when it says something new and the line stays short: 月 "moon; month",
+    能 "can; to be able to", but 去 "to go", not "to go; to go to"."""
+    if not definitions:
+        return ""
+    senses = [d for d in definitions if not is_note(d) and not d.startswith(("Taiwan pr.", "used for "))] or definitions[:1]
+    preferred = [definition for definition in senses if not is_marginal(definition)] or senses
+    meaning = clean_definition(preferred[0])
+    if len(meaning) <= SHORT_SENSE and len(preferred) > 1 and not is_parenthetical(preferred[1]):
+        second = clean_definition(preferred[1])
+        if not second.lower().startswith(meaning.lower()) and len(meaning) + 2 + len(second) <= MEANING_LIMIT:
+            meaning = f"{meaning}; {second}"
+    return meaning
 
 
 # --- words --------------------------------------------------------------
 
 
-def taught_entries(word: dict[str, Any]) -> list[dict[str, Any]]:
-    """An exported word in; its CC-CEDICT readings with the default reading's
-    syllables out, best first: common words before proper names, then
-    non-surnames, then entries with a real meaning, else in file order.
+def is_minor_entry(entry: dict[str, Any]) -> bool:
+    """A CC-CEDICT reading in; True if its first sense is a note or an
+    onomatopoeia or classical sense (家: 傢 "used in 傢伙"; 当: 噹 "(onom.) dong")."""
+    definitions = entry["definitions"]
+    return not definitions or is_note(definitions[0]) or bool(usage_tags(definitions[0]) & MINOR_ENTRY_TAGS)
+
+
+def taught_entries(word: dict[str, Any], prefer: str = "") -> list[dict[str, Any]]:
+    """An exported word and optionally a curated traditional form in; its
+    CC-CEDICT readings with the default reading's syllables out, best first:
+    the curated entry (后: 後 "after"), then common words before proper
+    names, then non-surnames, then entries with a real meaning, then entries
+    whose first sense is a real meaning, else in file order.
     和 he2: "and; together with" before the surname and before 咊 "old variant"."""
     default = (word["default_reading"] or "").lower()
     same = [reading for reading in word["readings"] if reading["pinyin"].lower() == default]
 
-    def order(reading: dict[str, Any]) -> tuple[bool, bool, bool]:
+    def order(reading: dict[str, Any]) -> tuple[bool, bool, bool, bool, bool]:
         return (
+            not (prefer and reading["traditional"] == prefer and reading["pinyin"] == default),
             reading["pinyin"] != reading["pinyin"].lower(),
             reading["is_surname"],
             all(is_note(definition) for definition in reading["definitions"]),
+            is_minor_entry(reading),
         )
 
     return sorted(same, key=order)
@@ -223,13 +289,32 @@ def ineligible_reason(word: dict[str, Any], settings: Settings) -> str | None:
     return None
 
 
-def word_meaning(word: dict[str, Any], meanings: dict[Pair, str]) -> str:
-    """An exported word and the curated meanings in; the card's one-line meaning out."""
+def curated(word: dict[str, Any], meanings: dict[Pair, CuratedMeaning]) -> CuratedMeaning | None:
+    """An exported word and the curated meanings in; the row for its default reading, if any."""
+    return meanings.get((word["simplified"], (word["default_reading"] or "").lower()))
+
+
+def word_meaning(
+    word: dict[str, Any], meanings: dict[Pair, CuratedMeaning], exported: dict[str, dict[str, Any]] | None = None
+) -> str:
+    """An exported word, the curated meanings and optionally every exported word
+    in; the card's one-line meaning out. An entry that is only a pointer to
+    another word ("see 广州市[Guang3 zhou1 Shi4]", "variant of 欸[ei1]") takes
+    that word's meaning: 广州 "Guangzhou, sub-provincial city ...", 诶 "hey"."""
+    row = curated(word, meanings)
+    if row:
+        return row["meaning"]
     entries = taught_entries(word)
-    curated = meanings.get((word["simplified"], (word["default_reading"] or "").lower()))
-    if curated:
-        return curated
-    return short_meaning(entries[0]["definitions"]) if entries else ""
+    if not entries:
+        return ""
+    definitions = entries[0]["definitions"]
+    if exported is not None and definitions and all(is_note(definition) for definition in definitions):
+        target = reference(definitions[0])
+        if target and target[0] != word["simplified"] and target[0] in exported:
+            linked = [entry for entry in exported[target[0]]["readings"] if entry["pinyin"] == target[1]]
+            if linked and not all(is_note(definition) for definition in linked[0]["definitions"]):
+                return short_meaning(linked[0]["definitions"])
+    return short_meaning(definitions)
 
 
 # --- lessons ------------------------------------------------------------
@@ -273,6 +358,17 @@ def examples_by_pair(words: list[dict[str, Any]]) -> dict[Pair, list[str]]:
     return examples
 
 
+# Favor familiar contexts when the highest-ranked compounds obscure the taught use.
+# Every suggestion must still qualify for this exact character reading.
+PREFERRED_EXAMPLES = {
+    ("了", "le5"): ("太好了", "算了", "不了"),
+    ("一", "yi1"): ("一下", "一起", "一样"),
+    ("会", "hui4"): ("不会", "学会", "机会"),
+    ("给", "gei3"): ("交给", "送给", "带给"),
+    ("对", "dui4"): ("不对", "对了", "对于"),
+}
+
+
 def add_examples(lessons: list[Lesson], examples: dict[Pair, list[str]]) -> list[Lesson]:
     """Lessons and the examples in; the lessons with up to three "you say it in"
     words per new reading, never the lesson's own word (在 -> 现在, 存在, 正在)."""
@@ -281,48 +377,65 @@ def add_examples(lessons: list[Lesson], examples: dict[Pair, list[str]]) -> list
         say_it_in: list[SayItIn] = []
         for new in lesson["new"]:
             words = [word for word in examples.get((new["character"], new["pinyin"]), []) if word != lesson["word"]]
+            preferred = PREFERRED_EXAMPLES.get((new["character"], new["pinyin"]), ())
+            words = [word for word in preferred if word in words] + [word for word in words if word not in preferred]
             say_it_in.append({"character": new["character"], "pinyin": new["pinyin"], "words": words[:SAY_IT_IN_COUNT]})
         result.append({**lesson, "say_it_in": say_it_in})
     return result
 
 
-def audio_choice(word: dict[str, Any], characters: dict[str, dict[str, Any]], examples: dict[Pair, list[str]]) -> str:
-    """A word, the character records and the examples in; what the app plays out:
-    "word" (the word itself), "via:真的" (a familiar word with the same reading,
-    for a character that has several readings: browser speech could pick the
-    wrong one) or "none". Longer words are spoken as words."""
-    simplified = word["simplified"]
-    if len(simplified) > 1:
-        return "word"
-    record = characters.get(simplified)
-    if record is not None and len(record["readings"]) <= 1:
-        return "word"
-    pairs = reading_pairs(word)
-    via = [example for example in examples.get(pairs[0], []) if example != simplified] if pairs else []
-    return f"via:{via[0]}" if via else "none"
+# Brief unpronounced cues for everyday contrasts. These are not additional
+# study words. Use the spelling AND reading so a new default cannot inherit
+# another sense's prompt. Keep same-sense variants separate from other senses.
+READING_CONTEXTS = {
+    ("的", "de5"): "我的", ("了", "le5"): "吃了", ("和", "he2"): "我和你",
+    ("都", "dou1"): "我们都去", ("说", "shuo1"): "说话", ("吧", "ba5"): "走吧",
+    ("好", "hao3"): "你好", ("会", "hui4"): "我会游泳", ("中", "zhong1"): "中心",
+    ("为", "wei4"): "为了你", ("给", "gei3"): "给我", ("要", "yao4"): "我要去",
+    ("与", "yu3"): "我与你", ("还", "hai2"): "还有", ("没", "mei2"): "没有",
+    ("不了", "bu4 le5"): "不了，谢谢", ("不是", "bu4 shi4"): "不是我",
+    ("个", "ge4"): "个数", ("着", "zhe5"): "看着我", ("得", "de5"): "跑得快",
+    ("过", "guo4"): "过年", ("看", "kan4"): "看书", ("地", "de5"): "慢慢地走",
+    ("只", "zhi3"): "只有", ("当", "dang1"): "当时", ("干", "gan4"): "干活",
+    ("行", "xing2"): "行不行", ("长", "zhang3"): "长大", ("分", "fen1"): "分开",
+    ("重", "zhong4"): "很重", ("乐", "le4"): "快乐", ("种", "zhong3"): "种类",
+    ("数", "shu4"): "数学", ("教", "jiao4"): "教育", ("发", "fa1"): "发现",
+    ("系", "xi4"): "系统", ("处", "chu4"): "到处", ("传", "chuan2"): "传说",
+    ("东西", "dong1 xi5"): "买东西", ("看好", "kan1 hao3"): "看好孩子",
+    ("结果", "jie2 guo3"): "考试结果", ("教会", "jiao1 hui4"): "教会我",
+}
+
+# CC-CEDICT: 这/那 before classifiers, 谁, 一会(儿), 血 and 垃圾.
+# These spellings are for self-grading and placement only, never new reading keys.
+ACCEPTED_VARIANTS = {
+    ("这", "zhe4"): ["zhèi"], ("这个", "zhe4 ge5"): ["zhèi ge"],
+    ("那", "na4"): ["nèi"], ("那个", "na4 ge5"): ["nèi ge"],
+    ("谁", "shei2"): ["shuí"], ("一会", "yi1 hui4"): ["yì huǐ"],
+    ("一会儿", "yi1 hui4 r5"): ["yì huǐ r"], ("血", "xue4"): ["xiě", "xuě"],
+    ("垃圾", "la1 ji1"): ["lè sè"],
+}
 
 
 def lesson_word(
     word: dict[str, Any],
-    meanings: dict[Pair, str],
-    characters: dict[str, dict[str, Any]],
-    examples: dict[Pair, list[str]],
+    meanings: dict[Pair, CuratedMeaning],
+    exported: dict[str, dict[str, Any]] | None = None,
 ) -> LessonWord:
     """An exported word and what it needs in; the app's record for it out. Every
     CC-CEDICT reading is kept in entries, proper names included (苹果's "Apple
     (American tech company)"), for browsing; the card shows the taught reading."""
-    entry = taught_entries(word)[0]
+    row = curated(word, meanings)
+    entry = taught_entries(word, row["traditional"] if row else "")[0]
     simplified, pinyin = word["simplified"], word["default_reading"]
-    return {
+    record: LessonWord = {
         "simplified": simplified,
         "traditional": entry["traditional"] if entry["traditional"] != simplified else "",
         "pinyin": pinyin,
         "display": display_pinyin(simplified, pinyin, entry["character_readings"]),
-        "meaning": word_meaning(word, meanings),
+        "meaning": word_meaning(word, meanings, exported),
         "character_readings": [reading.lower() for reading in entry["character_readings"]],
         "frequency_rank": word["frequency_rank"],
         "depends_on_g2pw": word["depends_on_g2pw"],
-        "audio": audio_choice(word, characters, examples),
         "entries": [
             {
                 "pinyin": reading["pinyin"],
@@ -335,19 +448,45 @@ def lesson_word(
             for reading in word["readings"]
         ],
     }
+    pair = (simplified, pinyin)
+    if pair in READING_CONTEXTS:
+        record["context"] = READING_CONTEXTS[pair]
+    if pair in ACCEPTED_VARIANTS:
+        record["alternatives"] = ACCEPTED_VARIANTS[pair]
+    return record
 
 
-def lesson_character(record: dict[str, Any], lessons_by_pair: dict[Pair, int], meanings: dict[Pair, str]) -> LessonCharacter:
+def character_meaning(
+    character: str, reading: dict[str, Any], meanings: dict[Pair, CuratedMeaning], exported: dict[str, dict[str, Any]]
+) -> str:
+    """Prefer an individual dictionary entry. Aggregated definitions lose name and spelling boundaries."""
+    pinyin = reading["pinyin"]
+    override = meanings.get((character, pinyin))
+    if override:
+        return override["meaning"]
+    if character in exported:
+        word = {**exported[character], "default_reading": pinyin}
+        if taught_entries(word):
+            return word_meaning(word, meanings, exported)
+    # A reading attested only inside a compound may have no independent entry.
+    return short_meaning(reading["definitions"])
+
+
+def lesson_character(
+    record: dict[str, Any], lessons_by_pair: dict[Pair, int], meanings: dict[Pair, CuratedMeaning],
+    exported: dict[str, dict[str, Any]],
+) -> LessonCharacter:
     """A character record, the lesson teaching each reading and the curated
     meanings in; the app's record for the character out."""
     return {
         "simplified": record["simplified"],
         "traditional": record["traditional"],
+        "similar": [],
         "readings": [
             {
                 "pinyin": reading["pinyin"],
                 "display": number_to_tone_marks(reading["pinyin"]),
-                "meaning": meanings.get((record["simplified"], reading["pinyin"])) or short_meaning(reading["definitions"]),
+                "meaning": character_meaning(record["simplified"], reading, meanings, exported),
                 "lesson": lessons_by_pair.get((record["simplified"], reading["pinyin"])),
             }
             for reading in record["readings"]
@@ -356,8 +495,7 @@ def lesson_character(record: dict[str, Any], lessons_by_pair: dict[Pair, int], m
 
 
 def lesson_words_used(lessons: list[Lesson]) -> list[str]:
-    """Lessons in; every word they use (anchors, unlocks, examples, audio
-    stand-ins come later), without repeats, in lesson order."""
+    """Lessons in; every word they use (anchors, unlocks, examples), without repeats, in lesson order."""
     used: list[str] = []
     for lesson in lessons:
         used.append(lesson["word"])
@@ -390,8 +528,7 @@ def mvp_problems(
 
     Every word used is eligible and present, with no g2pW dependence when
     excluded; each reading is taught exactly once, by a lesson whose word uses
-    it; each unlocked word becomes readable exactly at its lesson; audio
-    stand-ins exist; no proper-name reading is taught where a common word
+    it; each unlocked word becomes readable exactly at its lesson; no proper-name reading is taught where a common word
     has the same syllables; stored pinyin keeps dictionary tones; every taught
     reading is on its character's record.
     """
@@ -419,9 +556,25 @@ def mvp_problems(
             pairs = set(reading_pairs(exported[name])) if name in exported else set()
             if not pairs <= taught or pairs <= before:
                 problems.append(f"lesson {lesson['number']}: {name} isn't unlocked exactly here")
+
+    def check_gloss(label: str, meaning: str) -> None:
+        if not meaning or not meaning.strip() or re.search(r"[|\[\]]|^(?:see |(?:old )?variant of |CL:)|Taiwan pr\.", meaning, re.I):
+            problems.append(f"{label}: empty or unresolved short meaning {meaning!r}")
+
+    for record in characters:
+        character = record["simplified"]
+        for reading in record["readings"]:
+            pinyin = reading["pinyin"]
+            if (character, pinyin) not in taught:
+                continue
+            check_gloss(f"{character} {pinyin}", reading.get("meaning", ""))
+            standalone = by_word.get(character)
+            if standalone and standalone["pinyin"].lower() == pinyin and reading.get("meaning") != standalone.get("meaning"):
+                problems.append(f"{character} {pinyin}: character and standalone meanings disagree")
     for word in words:
-        if word["audio"].startswith("via:") and word["audio"][4:] not in by_word:
-            problems.append(f"{word['simplified']}: audio stand-in {word['audio'][4:]} missing")
+        check_gloss(word["simplified"], word.get("meaning", ""))
+        if "context" in word and (word["simplified"] not in word["context"] or re.search(r"[a-zA-Z0-9]", word["context"])):
+            problems.append(f"{word['simplified']}: invalid written reading cue")
         if any(entry["pinyin"] == word["pinyin"].lower() and word["pinyin"] != word["pinyin"].lower() for entry in word["entries"]):
             problems.append(f"{word['simplified']}: teaches the proper name {word['pinyin']} over a common word")
         for character, syllable in zip(word["simplified"], word["pinyin"].split()):
@@ -434,30 +587,83 @@ def mvp_problems(
 
 
 def meaning_problems(
-    meanings: dict[Pair, str], exported: dict[str, dict[str, Any]], characters: dict[str, dict[str, Any]]
+    meanings: dict[Pair, CuratedMeaning], exported: dict[str, dict[str, Any]], characters: dict[str, dict[str, Any]]
 ) -> list[str]:
     """The curated meanings, exported words and character records in; one message
-    per row whose spelling and pinyin match no word reading or character reading."""
+    per row whose spelling and pinyin match no word reading or character reading,
+    or whose traditional form matches no CC-CEDICT entry with that reading."""
     problems = []
-    for word, pinyin in meanings:
-        word_readings = {reading["pinyin"].lower() for reading in exported.get(word, {}).get("readings", [])}
+    for (word, pinyin), row in meanings.items():
+        readings = exported.get(word, {}).get("readings", [])
+        word_readings = {reading["pinyin"].lower() for reading in readings}
         character_readings = {reading["pinyin"] for reading in characters.get(word, {}).get("readings", [])}
         if pinyin not in word_readings | character_readings:
             problems.append(f"meanings.tsv: {word} {pinyin} matches no reading of a word or character")
+        elif row["traditional"] and not any(
+            reading["pinyin"].lower() == pinyin and reading["traditional"] == row["traditional"] for reading in readings
+        ):
+            problems.append(f"meanings.tsv: {word} {pinyin} has no CC-CEDICT entry written {row['traditional']}")
     return problems
 
 
 # --- run ----------------------------------------------------------------
 
 
+def add_sound_hints(
+    lesson_characters: list[LessonCharacter],
+    components: dict[str, dict[str, Any]],
+    characters: dict[str, dict[str, Any]],
+) -> list[LessonCharacter]:
+    """The app's character records, hanzi_components.json and characters.json
+    (keyed by simplified form) in; the records with each linked reading's
+    sound clue added."""
+    hints = sound_hints(lesson_characters, components, characters)  # type: ignore[arg-type]
+    for record in lesson_characters:
+        for reading in record["readings"]:
+            hint = hints.get((record["simplified"], reading["pinyin"]))
+            if hint is not None:
+                reading["sound"] = hint
+    return lesson_characters
+
+
+def add_lookalikes(
+    lesson_characters: list[LessonCharacter],
+    components: dict[str, dict[str, Any]],
+    curated: list[tuple[str, str]],
+) -> list[LessonCharacter]:
+    """The app's character records (in teaching order), hanzi_components.json
+    keyed by simplified form and the curated lookalike pairs in; the records
+    with their lookalikes among the other taught characters added."""
+    ranked = similar(
+        [record["simplified"] for record in lesson_characters],
+        decompositions(components),
+        curated,
+        radicals=radicals_of(components),
+    )
+    for record in lesson_characters:
+        record["similar"] = ranked.get(record["simplified"], [])
+    return lesson_characters
+
+
+def lesson_redirects(redirects: dict[str, str], words: list[LessonWord]) -> dict[str, str]:
+    """The export's redirects ({spelling: standard form}) and the app's words
+    in; the redirects to a word the app has, sorted by spelling."""
+    names = {word["simplified"] for word in words}
+    return {spelling: target for spelling, target in sorted(redirects.items()) if target in names and spelling not in names}
+
+
 def build_mvp(
     exported_words: list[dict[str, Any]],
     exported_characters: list[dict[str, Any]],
-    meanings: dict[Pair, str],
+    meanings: dict[Pair, CuratedMeaning],
     settings: Settings,
+    components: dict[str, dict[str, Any]] | None = None,
+    lookalikes: list[tuple[str, str]] | None = None,
 ) -> tuple[list[Lesson], list[LessonWord], list[LessonCharacter], dict[str, Any], list[str]]:
-    """The export, the curated meanings and the settings in; (lessons, words,
-    characters, counts, problems) out. Pure: reads and writes nothing."""
+    """The export, the curated meanings, the settings, the character
+    components (hanzi_components.json keyed by simplified form; none means
+    no sound clues or lookalikes), the curated lookalike pairs in; (lessons, words, characters, counts,
+    problems) out. Pure: reads and writes nothing."""
     exported = {word["simplified"]: word for word in exported_words}
     characters = {record["simplified"]: record for record in exported_characters}
     ranked = sorted(
@@ -468,17 +674,12 @@ def build_mvp(
     eligible = [word for word in ranked if reasons[word["simplified"]] is None]
     examples = examples_by_pair(eligible)
     lessons = add_examples(build_lessons(eligible), examples)
-    used = lesson_words_used(lessons)
-    stand_ins = [
-        record["audio"][4:]
-        for record in (lesson_word(exported[name], meanings, characters, examples) for name in used)
-        if record["audio"].startswith("via:")
-    ]
-    names = sorted(set(used) | set(stand_ins), key=lambda name: exported[name]["frequency_rank"])
-    words = [lesson_word(exported[name], meanings, characters, examples) for name in names]
+    words = [lesson_word(word, meanings, exported) for word in eligible]
     lessons_by_pair = {(new["character"], new["pinyin"]): lesson["number"] for lesson in lessons for new in lesson["new"]}
     taught_characters = list(dict.fromkeys(character for character, _ in lessons_by_pair))
-    lesson_characters = [lesson_character(characters[name], lessons_by_pair, meanings) for name in taught_characters if name in characters]
+    lesson_characters = [lesson_character(characters[name], lessons_by_pair, meanings, exported) for name in taught_characters if name in characters]
+    lesson_characters = add_sound_hints(lesson_characters, components or {}, characters)
+    lesson_characters = add_lookalikes(lesson_characters, components or {}, lookalikes or [])
     problems = mvp_problems(lessons, words, lesson_characters, exported, settings)
     problems += meaning_problems(meanings, exported, characters)
     in_top = [word for word in ranked if word["frequency_rank"] <= settings.top]
@@ -489,6 +690,8 @@ def build_mvp(
         "eligible_words": len(eligible),
         "unlocked_words": sum(len(lesson["unlocks"]) for lesson in lessons),
         "lesson_characters": len(lesson_characters),
+        "readings_with_sound_clue": sum("sound" in reading for record in lesson_characters for reading in record["readings"]),
+        "characters_with_lookalikes": sum(bool(record["similar"]) for record in lesson_characters),
         "top_words": len(in_top),
         "left_out_by_reason": dict(
             sorted(
@@ -500,9 +703,6 @@ def build_mvp(
         ),
         "top_words_depending_on_g2pw": sum(word["depends_on_g2pw"] for word in in_top),
         "lesson_words_depending_on_g2pw": sum(word["depends_on_g2pw"] for word in words),
-        "audio": {
-            kind: sum(1 for word in words if word["audio"].split(":")[0] == kind) for kind in ("word", "via", "none")
-        },
     }
     return lessons, words, lesson_characters, counts, problems
 
@@ -513,7 +713,7 @@ def mvp_info(settings: Settings, inputs: dict[str, bytes], counts: dict[str, Any
     return {
         "settings": asdict(settings),
         "inputs": {name: sha256(data) for name, data in sorted(inputs.items())},
-        "code_sha256": code_hash([Path(__file__), Path(__file__).with_name("pinyin.py")]),
+        "code_sha256": code_hash([Path(__file__), Path(__file__).with_name("pinyin.py"), Path(__file__).with_name("families.py"), Path(__file__).with_name("lookalikes.py"), Path(__file__).with_name("senses.py")]),
         "outputs": {name: sha256(data) for name, data in outputs.items()},
         "counts": counts,
         "dependency_check": (
@@ -531,18 +731,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=MVP_DIR, help="folder to write (default data/build/mvp)")
     parser.add_argument("--include-g2pw", action="store_true", help="allow words whose pronunciation depends on g2pW")
     parser.add_argument("--top", type=int, default=Settings.top, help="use words ranked 1..TOP (default 5000)")
+    parser.add_argument("--meanings", type=Path, default=MEANINGS_PATH, help="curated meanings (default curation/meanings.tsv)")
     arguments = parser.parse_args(argv)
     settings = Settings(top=arguments.top, exclude_g2pw=not arguments.include_g2pw)
     inputs = {
         "words.json": (arguments.input / "words.json").read_bytes(),
         "characters.json": (arguments.input / "characters.json").read_bytes(),
-        "meanings.tsv": MEANINGS_PATH.read_bytes(),
+        "hanzi_components.json": (arguments.input / "hanzi_components.json").read_bytes(),
+        "redirects.json": (arguments.input / "redirects.json").read_bytes(),
+        "meanings.tsv": arguments.meanings.read_bytes(),
+        "lookalikes.tsv": LOOKALIKES_PATH.read_bytes(),
     }
     lessons, words, characters, counts, problems = build_mvp(
         json.loads(inputs["words.json"]),
         json.loads(inputs["characters.json"]),
         parse_meanings(inputs["meanings.tsv"].decode("utf-8")),
         settings,
+        {record["simplified"]: record for record in json.loads(inputs["hanzi_components.json"])},
+        parse_lookalikes(inputs["lookalikes.tsv"].decode("utf-8")),
     )
     if problems:
         for problem in problems:
@@ -553,6 +759,7 @@ def main(argv: list[str] | None = None) -> int:
         "lessons.json": to_json(lessons),
         "lesson_words.json": to_json(words),
         "lesson_characters.json": to_json(characters),
+        "redirects.json": to_json(lesson_redirects(json.loads(inputs["redirects.json"]), words)),  # type: ignore[arg-type]
     }
     outputs["mvp_info.json"] = (json.dumps(mvp_info(settings, inputs, counts, outputs), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     write_outputs(outputs, arguments.output)

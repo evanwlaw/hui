@@ -1,5 +1,8 @@
-// Phase 1 scheduler: a fixed ladder of intervals (docs/learning-design.md).
-// Phase 3 compares it with a scheduler that adapts each card's intervals.
+// When each card comes back (docs/learning-design.md, "Scheduler").
+//
+// The app uses a fixed ladder of intervals. A per-card "ease" scheduler, in
+// the style of SM-2, is kept alongside it for comparison: the simulation in
+// simulate.ts runs both on the same simulated learners (roadmap Phase 3).
 
 export type Grade = 'missed' | 'close' | 'got'
 
@@ -24,6 +27,18 @@ export interface CardState {
   due: number // epoch milliseconds
   reviews: number
   lapses: number
+  ease?: number // ease scheduler only: interval multiplier
+  interval?: number // ease scheduler only: days until due
+}
+
+/** How cards start and move on; the app uses LADDER. */
+export interface Scheduler {
+  name: string
+  /** A card being learned, due at once (shown again later in the session). */
+  learning(now: number): CardState
+  /** A card that starts on a step of the ladder (a quick check, a new meaning card). */
+  atStep(step: number, now: number): CardState
+  next(card: CardState, grade: Grade, now: number): CardState
 }
 
 /** A time in; a card being learned, due at once (shown again later in the session). */
@@ -48,6 +63,55 @@ export function schedule(card: CardState, grade: Grade, now: number): CardState 
   }
   const step = grade === 'got' ? Math.min(card.step + 1, LADDER_DAYS.length - 1) : Math.max(card.step, 0)
   return { step, due: now + LADDER_DAYS[step] * DAY_MS, reviews, lapses: card.lapses }
+}
+
+export const LADDER: Scheduler = { name: 'ladder', learning: learningCard, atStep: cardAtStep, next: schedule }
+
+/** A number of days in; the highest ladder step whose interval it reaches (-1 below one day). */
+export function stepForInterval(days: number): number {
+  let step = -1
+  LADDER_DAYS.forEach((each, index) => {
+    if (days >= each) step = index
+  })
+  return step
+}
+
+const START_EASE = 2.5
+const MIN_EASE = 1.3
+const MAX_INTERVAL = 365
+
+/**
+ * SM-2-style ease scheduler, for comparison only. Each card has its own
+ * multiplier: Got it multiplies the interval by it (1 day, then 3, then
+ * x ease); Close lowers it by 0.15 and grows the interval only 1.2 times;
+ * Missed lowers it by 0.2 and sends the card back to learning. A card that
+ * is often missed gets shorter intervals than the ladder gives; an easy one
+ * gets longer. `step` mirrors the interval on the ladder so "mastered"
+ * means the same thing (next review at least 16 days away).
+ */
+export const EASE: Scheduler = {
+  name: 'ease',
+  learning: (now) => ({ ...learningCard(now), ease: START_EASE, interval: 0 }),
+  atStep: (step, now) => ({ ...cardAtStep(step, now), ease: START_EASE, interval: LADDER_DAYS[step] }),
+  next(card, grade, now) {
+    const reviews = card.reviews + 1
+    const ease = card.ease ?? START_EASE
+    const interval = card.interval ?? (card.step >= 0 ? LADDER_DAYS[card.step] : 0)
+    if (grade === 'missed') {
+      const lapses = card.lapses + (card.step >= 0 ? 1 : 0)
+      return { step: -1, due: now, reviews, lapses, ease: Math.max(MIN_EASE, ease - 0.2), interval: 0 }
+    }
+    let nextEase = ease
+    let days: number
+    if (grade === 'close') {
+      nextEase = Math.max(MIN_EASE, ease - 0.15)
+      days = Math.max(1, interval * 1.2)
+    } else if (interval < 1) days = 1
+    else if (interval < 3) days = 3
+    else days = interval * ease
+    days = Math.min(MAX_INTERVAL, days)
+    return { step: stepForInterval(days), due: now + days * DAY_MS, reviews, lapses: card.lapses, ease: nextEase, interval: days }
+  },
 }
 
 /** A card in; whether it counts as mastered (see MASTERED_STEP). */

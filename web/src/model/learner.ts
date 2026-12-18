@@ -2,20 +2,25 @@
 //
 // Three kinds of knowledge are kept apart (docs/learning-design.md):
 //   pronunciation recall  per word and reading: "read" cards
-//   vocabulary            per word and reading: the learner's answer to
-//                         "Do you know this word when you hear it?", and
-//                         "meaning" cards for words new to them
-//   character readings    introduced by lessons; first attempts at unlocked
-//                         words are kept as evidence about them
+//   vocabulary            per word and reading: whether the learner marked
+//                         the word "new to me", and "meaning" cards for
+//                         words new to them
+//   character readings    introduced by lessons; "choose" cards (pick the
+//                         character that completes a word), graded by the
+//                         app; first attempts at unlocked words are kept as
+//                         evidence about them
 // A word made of introduced characters is still unlearned until it has its
 // own card.
 
-import { cardAtStep, learningCard, QUICK_CHECK_STEP, schedule, type CardState, type Grade } from './scheduler'
+import { DAY_MS, LADDER, QUICK_CHECK_STEP, type CardState, type Grade, type Scheduler } from './scheduler.ts'
 
-/** How the learner did on "Can you read it?", asked before the answer is shown. */
-export type Recognition = 'read_correct' | 'read_wrong' | 'not_yet'
+/**
+ * How the learner did on "Can you read it?", asked before the answer is
+ * shown; or "placed": placement found they can already read the word.
+ */
+export type Recognition = 'read_correct' | 'read_wrong' | 'not_yet' | 'placed'
 export type Vocabulary = 'known' | 'new'
-export type CardKind = 'read' | 'meaning'
+export type CardKind = 'read' | 'meaning' | 'choose'
 
 export type LearnerEvent =
   | {
@@ -26,9 +31,21 @@ export type LearnerEvent =
       pinyin: string
       readings: string[] // the character readings it introduces: ["一|yi1", "个|ge4"]
       recognition: Recognition
+      check_in_days?: number // placed lessons: when the quick check is due, so they don't all fall on one day
     }
   | { at: string; kind: 'vocab'; word: string; pinyin: string; answer: Vocabulary }
-  | { at: string; kind: 'review'; card: CardKind; word: string; pinyin: string; answer: Grade; first: boolean }
+  | {
+      at: string
+      kind: 'review'
+      card: CardKind // for "choose", word is the character and pinyin its reading
+      word: string
+      pinyin: string
+      answer: Grade
+      first: boolean // the learner's first attempt at an unlocked word
+      primed?: boolean // first attempts: a card in the previous 30 minutes showed the word
+      chose?: string // choose cards: the character picked
+      context?: string // choose cards: the word the character was asked in (its pinyin was shown)
+    }
 
 /** An event before it is time-stamped (each variant without "at"). */
 export type UnstampedEvent = LearnerEvent extends infer Event ? (Event extends unknown ? Omit<Event, 'at'> : never) : never
@@ -38,6 +55,7 @@ export interface FirstAttempt {
   pinyin: string
   answer: Grade
   at: string
+  primed: boolean // the word's pinyin had just been shown: not independent evidence
 }
 
 export interface LearnerState {
@@ -55,7 +73,7 @@ export function wordKey(word: string, pinyin: string): string {
   return `${word}|${pinyin}`
 }
 
-/** A card kind, word and reading in; the card's key ("read|不是|bu4 shi4"). */
+/** A card kind, word (or character) and reading in; the card's key ("read|不是|bu4 shi4", "choose|行|hang2"). */
 export function cardKey(kind: CardKind, word: string, pinyin: string): string {
   return `${kind}|${word}|${pinyin}`
 }
@@ -86,42 +104,60 @@ function increment(counts: Map<string, number>, key: string): void {
 /**
  * A state and one event in; the state updated in place.
  *
- * Lesson: its readings become introduced and the anchor word gets a read
- * card. Read correctly before seeing the answer: the card starts with a
- * quick check in 3 days. Otherwise it is being learned and comes back later
- * in the session. Vocabulary "new": a meaning card due the next day.
- * Review: the card is scheduled; a first attempt at an unlocked word creates
- * its card and is kept as evidence.
+ * Lesson: its readings become introduced, each with a choose card due the
+ * next day, and the anchor word gets a read card. Read correctly before
+ * seeing the answer: the read card starts with a quick check in 3 days.
+ * Otherwise it is being learned and comes back later in the session.
+ * Vocabulary "new": a meaning card due the next day. Review: the card is
+ * scheduled; a first attempt at an unlocked word creates its card and is
+ * kept as evidence, and if it was right the card starts with a quick check
+ * in 3 days, as for a lesson read correctly. A placed lesson is like one
+ * read correctly, but its quick checks fall `check_in_days` later and it
+ * does not count towards the day's new lessons. The scheduler is the app's
+ * ladder unless another is given (the simulation compares them).
  */
-export function applyEvent(state: LearnerState, event: LearnerEvent): LearnerState {
+export function applyEvent(state: LearnerState, event: LearnerEvent, scheduler: Scheduler = LADDER): LearnerState {
   const time = Date.parse(event.at)
   if (event.kind === 'lesson') {
+    const placed = event.recognition === 'placed'
+    const quickCheck = (): CardState => {
+      const card = scheduler.atStep(QUICK_CHECK_STEP, time)
+      return placed && event.check_in_days !== undefined ? { ...card, due: time + event.check_in_days * DAY_MS } : card
+    }
     state.lessons.set(event.lesson, event.recognition)
     for (const reading of event.readings) {
       if (!state.introduced.has(reading)) state.introduced.set(reading, event.lesson)
+      const [character, pinyin] = reading.split('|')
+      const choose = cardKey('choose', character, pinyin)
+      if (!state.cards.has(choose)) state.cards.set(choose, placed ? quickCheck() : scheduler.atStep(0, time))
     }
     const key = cardKey('read', event.word, event.pinyin)
     if (!state.cards.has(key)) {
-      state.cards.set(key, event.recognition === 'read_correct' ? cardAtStep(QUICK_CHECK_STEP, time) : learningCard(time))
+      state.cards.set(key, event.recognition === 'read_correct' || placed ? quickCheck() : scheduler.learning(time))
     }
-    increment(state.lessonsByDay, localDay(time))
+    if (!placed) increment(state.lessonsByDay, localDay(time))
   } else if (event.kind === 'vocab') {
     state.vocabulary.set(wordKey(event.word, event.pinyin), event.answer)
     const key = cardKey('meaning', event.word, event.pinyin)
-    if (event.answer === 'new' && !state.cards.has(key)) state.cards.set(key, cardAtStep(0, time))
+    if (event.answer === 'new' && !state.cards.has(key)) state.cards.set(key, scheduler.atStep(0, time))
   } else {
     const key = cardKey(event.card, event.word, event.pinyin)
-    const card = state.cards.get(key) ?? learningCard(time)
+    const card = state.cards.get(key)
     if (event.first) {
-      state.firstAttempts.push({ word: event.word, pinyin: event.pinyin, answer: event.answer, at: event.at })
+      state.firstAttempts.push({ word: event.word, pinyin: event.pinyin, answer: event.answer, at: event.at, primed: event.primed === true })
       increment(state.newWordsByDay, localDay(time))
     }
-    state.cards.set(key, schedule(card, event.answer, time))
+    if (event.first && !card && event.answer === 'got' && !event.primed) {
+      // Read right before ever seeing the answer: like a lesson read correctly.
+      state.cards.set(key, scheduler.atStep(QUICK_CHECK_STEP, time))
+    } else {
+      state.cards.set(key, scheduler.next(card ?? scheduler.learning(time), event.answer, time))
+    }
   }
   return state
 }
 
 /** The review log in; the learner's state out. */
-export function replay(events: LearnerEvent[]): LearnerState {
-  return events.reduce(applyEvent, emptyState())
+export function replay(events: LearnerEvent[], scheduler: Scheduler = LADDER): LearnerState {
+  return events.reduce((state, event) => applyEvent(state, event, scheduler), emptyState())
 }

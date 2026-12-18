@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { applyEvent, cardKey, emptyState, replay, type LearnerEvent, type Recognition } from './learner'
-import { cardAtStep, DAY_MS } from './scheduler'
-import { afterAnswer, newLessonLimit, progress, startSession, unlockedWords, type Item } from './session'
-import { DATA, lessonEvent, readEvent, START } from './testing'
+import { applyEvent, cardKey, emptyState, replay, type LearnerEvent, type Recognition } from './learner.ts'
+import { cardAtStep, DAY_MS, MASTERED_STEP } from './scheduler.ts'
+import { transferEvidence } from './evidence.ts'
+import { afterAnswer, allowance, DEFAULT_SETTINGS, dueItems, newLessonLimit, progress, startSession, unlockedWords, type Item } from './session.ts'
+import { DATA, lessonEvent, readEvent, START } from './testing.ts'
 
 const firstLessons = (count: number, recognition: Recognition = 'not_yet'): LearnerEvent[] =>
   DATA.lessons.filter((lesson) => lesson.number <= count).map((lesson) => lessonEvent(lesson.number, recognition))
@@ -10,6 +11,11 @@ const firstLessons = (count: number, recognition: Recognition = 'not_yet'): Lear
 describe('newLessonLimit', () => {
   it('shrinks new lessons as the review backlog grows', () => {
     expect([0, 30, 65, 99, 100, 150].map((due) => newLessonLimit(due))).toEqual([10, 10, 5, 0, 0, 0])
+  })
+
+  it('throttles first tries at unlocked words by the same backlog rule', () => {
+    expect([0, 30, 65, 100].map((due) => allowance(due, 10))).toEqual([10, 10, 5, 0])
+    expect(allowance(65, 4)).toBe(2)
   })
 })
 
@@ -54,9 +60,30 @@ describe('startSession', () => {
     for (const word of extra.slice(0, 55)) state.cards.set(cardKey('read', word.simplified, word.pinyin), cardAtStep(0, START))
     const session = startSession(state, DATA, tomorrow)
     const reviews = session.queue.filter((item) => item.type === 'read' && !item.first)
-    expect(reviews).toHaveLength(65)
+    expect(reviews.length + session.held!).toBe(65)
+    expect(reviews.map((item) => (item as { word: string }).word)).toContain('真的')
     expect(session.queue[0].type).toBe('read')
-    expect(session.queue.filter((item) => item.type === 'lesson')).toHaveLength(newLessonLimit(65))
+    // The ten lessons' choice cards are due too, and count towards the backlog.
+    const due = dueItems(state, DATA, tomorrow)
+    expect(due.filter((item) => item.type === 'choose').length).toBeGreaterThan(0)
+    expect(session.queue.filter((item) => item.type === 'lesson')).toHaveLength(newLessonLimit(due.length))
+    expect(newLessonLimit(due.length)).toBeLessThan(newLessonLimit(65))
+  })
+
+  it('splits a large backlog: the most overdue cards first, the rest in the next session', () => {
+    const state = replay(firstLessons(10))
+    const words = [...DATA.words.values()].filter((word) => !state.cards.has(cardKey('read', word.simplified, word.pinyin)))
+    words.slice(0, 40).forEach((word, index) =>
+      state.cards.set(cardKey('read', word.simplified, word.pinyin), cardAtStep(0, START - index * DAY_MS)),
+    )
+    const now = START + DAY_MS
+    const due = dueItems(state, DATA, now)
+    const settings = { ...DEFAULT_SETTINGS, reviewsPerSession: 20 }
+    const session = startSession(state, DATA, now, settings)
+    expect(session.queue.slice(0, 20)).toEqual(due.slice(0, 20))
+    expect(session.queue.filter((item) => !('first' in item && item.first) && item.type !== 'lesson')).toHaveLength(20)
+    // The whole backlog, not just the part shown, holds back new material.
+    expect(session.queue.filter((item) => item.type === 'lesson')).toHaveLength(newLessonLimit(due.length))
   })
 })
 
@@ -69,9 +96,9 @@ describe('afterAnswer', () => {
     applyEvent(state, lessonEvent(7, 'not_yet'))
     session = afterAnswer(session, state, DATA, item, 'lesson')
     expect(session.queue.slice(0, 3)).toEqual([
-      { type: 'read', word: '不是', first: true },
-      { type: 'read', word: '是不是', first: true },
-      { type: 'read', word: '不了', first: true },
+      { type: 'read', word: '不是', first: true, primed: true }, // shown under "You say 不 in"
+      { type: 'read', word: '是不是', first: true, primed: false },
+      { type: 'read', word: '不了', first: true, primed: false },
     ])
     expect(session.queue[6]).toEqual({ type: 'read', word: '不', first: false })
     expect(session.wordsLeft).toBe(7)
@@ -98,5 +125,29 @@ describe('progress', () => {
     state.cards.set(cardKey('read', '我', 'wo3'), cardAtStep(3, START))
     const figures = progress(state, DATA, START)
     expect(figures).toMatchObject({ readingsIntroduced: 7, wordsIntroduced: 8, wordsMastered: 1, lessonsDone: 7 })
+  })
+})
+
+describe('retiring cards', () => {
+  it('keeps read cards active for good but retires mastered choose and meaning cards', () => {
+    const state = replay([lessonEvent(1), lessonEvent(2)])
+    const mastered = cardAtStep(MASTERED_STEP, START - 100 * DAY_MS)
+    state.cards.set(cardKey('choose', '的', 'de5'), mastered)
+    state.cards.set(cardKey('meaning', '我', 'wo3'), mastered)
+    state.cards.set(cardKey('read', '我', 'wo3'), mastered)
+    const due = dueItems(state, DATA, START)
+    expect(due).toContainEqual({ type: 'read', word: '我', first: false })
+    expect(due.filter((item) => item.type === 'choose' || item.type === 'meaning')).toEqual([])
+    expect(progress(state, DATA, START).readingsRecognized).toBe(1)
+  })
+})
+
+describe('transfer evidence', () => {
+  it('credits each character reading of a word read right the first time', () => {
+    const state = replay([...firstLessons(7), readEvent('不是', 'got', START, true), readEvent('是不是', 'missed', START, true)])
+    const evidence = transferEvidence(state, DATA)
+    expect(evidence.get('不|bu4')).toEqual({ tries: 2, right: 1 }) // 是不是's 不 is spoken bu5 but is the character reading bu4
+    expect(evidence.get('是|shi4')).toEqual({ tries: 2, right: 1 })
+    expect(evidence.has('的|de5')).toBe(false)
   })
 })

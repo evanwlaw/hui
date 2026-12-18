@@ -39,8 +39,29 @@ export interface LessonWord {
   character_readings: string[]
   frequency_rank: number | null
   depends_on_g2pw: boolean
-  audio: string // "word", "via:真的" or "none"
   entries: Entry[]
+  context?: string // unpronounced example disambiguating the target sense
+  alternatives?: string[] // same-sense pronunciations, display only
+}
+
+/** How close a reading is to its sound component's (pipeline/families.py). */
+export type SoundMatch = 'same' | 'tone' | 'rhyme'
+
+export interface SoundSibling {
+  character: string
+  pinyin: string
+  display: string
+  match: SoundMatch
+  lesson: number
+}
+
+/** A sound-component clue: 请 qǐng has 青 qīng; so do 情 qíng and 清 qīng. */
+export interface SoundClue {
+  component: string
+  component_pinyin: string
+  component_display: string
+  match: SoundMatch
+  siblings: SoundSibling[]
 }
 
 export interface CharacterReading {
@@ -48,12 +69,14 @@ export interface CharacterReading {
   display: string
   meaning: string
   lesson: number | null
+  sound?: SoundClue
 }
 
 export interface LessonCharacter {
   simplified: string
   traditional: string[]
   readings: CharacterReading[]
+  similar: string[] // taught characters that look alike, most alike first: wrong answers on choice cards
 }
 
 export interface AppData {

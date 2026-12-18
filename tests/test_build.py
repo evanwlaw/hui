@@ -130,6 +130,22 @@ def test_default_reading_one_character_word_follows_its_character() -> None:
     assert default_reading(word, 还) == "hai2"
 
 
+def test_default_reading_one_character_word_skips_a_bound_reading() -> None:
+    """Real records: 似's teaching order puts shi4 (似的) first, but shi4 is only
+    "used in 似的", so the word 似 alone is si4 "to seem". A variant spelling
+    still has a meaning: 甚 shen2 "variant of 什" is not skipped. A hand-checked
+    order wins over the character's: 佛 corrected to Fo2 "Buddha" first."""
+    fixture = json.loads((Path(__file__).parent / "fixtures" / "merged_entries.json").read_text("utf-8"))
+    words = {word["simplified"]: word for word in fixture["words"]}
+    characters = {record["simplified"]: record for record in fixture["characters"]}
+    assert [reading["pinyin"] for reading in characters["似"]["readings"]][0] == "shi4"
+    assert default_reading(words["似"], characters["似"]) == "si4"
+    assert default_reading(words["甚"], characters["甚"]) == "shen2"
+    assert default_reading(words["佛"], characters["佛"]) == "fu2"  # 髴 "(female) head ornament" is a meaning
+    checked = {**words["佛"], "pronunciation_status": "verified"}
+    assert default_reading(checked, characters["佛"]) == "Fo2"
+
+
 def test_default_reading_multiple_readings_of_行() -> None:
     assert exported()["行"]["default_reading"] == "xing2"
 

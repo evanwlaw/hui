@@ -1,0 +1,926 @@
+{
+ "note": "Real records from words.json and characters.json (python -m pipeline.build): simplified forms that merge several CC-CEDICT entries with the same reading, characters whose first reading is bound, and words whose only sense points to another word. CC-CEDICT text is CC BY-SA 4.0; see data/build/LICENSE.",
+ "words": [
+  {
+   "simplified": "后",
+   "traditional": [
+    "后",
+    "後"
+   ],
+   "readings": [
+    {
+     "pinyin": "Hou4",
+     "traditional": "后",
+     "definitions": [
+      "surname Hou"
+     ],
+     "is_surname": true,
+     "character_readings": [
+      "hou4"
+     ]
+    },
+    {
+     "pinyin": "hou4",
+     "traditional": "后",
+     "definitions": [
+      "empress",
+      "queen",
+      "(archaic) monarch",
+      "ruler"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "hou4"
+     ]
+    },
+    {
+     "pinyin": "hou4",
+     "traditional": "後",
+     "definitions": [
+      "back",
+      "behind",
+      "rear",
+      "afterwards",
+      "after",
+      "later",
+      "post-"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "hou4"
+     ]
+    }
+   ],
+   "default_reading": "hou4",
+   "frequency_rank": 67,
+   "per_million": 1585.572,
+   "traditional_frequency": [
+    {
+     "traditional": "后",
+     "rank": 1897,
+     "per_million": 57.678
+    },
+    {
+     "traditional": "後",
+     "rank": 53,
+     "per_million": 1887.412
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "家",
+   "traditional": [
+    "傢",
+    "家"
+   ],
+   "readings": [
+    {
+     "pinyin": "jia1",
+     "traditional": "傢",
+     "definitions": [
+      "used in 傢伙|家伙[jia1 huo5] and 傢俱|家俱[jia1 ju4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "jia1"
+     ]
+    },
+    {
+     "pinyin": "jia1",
+     "traditional": "家",
+     "definitions": [
+      "home",
+      "family",
+      "(polite) my (sister, uncle etc)",
+      "classifier for families or businesses",
+      "refers to the philosophical schools of pre-Han China",
+      "noun suffix for a specialist in some activity, such as a musician or revolutionary, corresponding to English -ist, -er, -ary or -ian",
+      "CL:個|个[ge4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "jia1"
+     ]
+    }
+   ],
+   "default_reading": "jia1",
+   "frequency_rank": 286,
+   "per_million": 347.599,
+   "traditional_frequency": [
+    {
+     "traditional": "傢",
+     "rank": 22999,
+     "per_million": 2.425
+    },
+    {
+     "traditional": "家",
+     "rank": 304,
+     "per_million": 348.36
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "当",
+   "traditional": [
+    "噹",
+    "當"
+   ],
+   "readings": [
+    {
+     "pinyin": "dang1",
+     "traditional": "噹",
+     "definitions": [
+      "(onom.) dong",
+      "ding dong (bell)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "dang1"
+     ]
+    },
+    {
+     "pinyin": "dang1",
+     "traditional": "當",
+     "definitions": [
+      "to be",
+      "to act as",
+      "manage",
+      "withstand",
+      "when",
+      "during",
+      "ought",
+      "should",
+      "match equally",
+      "equal",
+      "same",
+      "obstruct",
+      "just at (a time or place)",
+      "on the spot",
+      "right",
+      "just at"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "dang1"
+     ]
+    },
+    {
+     "pinyin": "dang4",
+     "traditional": "當",
+     "definitions": [
+      "at or in the very same...",
+      "suitable",
+      "adequate",
+      "fitting",
+      "proper",
+      "to replace",
+      "to regard as",
+      "to think",
+      "to pawn",
+      "(coll.) to fail (a student)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "dang4"
+     ]
+    }
+   ],
+   "default_reading": "dang1",
+   "frequency_rank": 134,
+   "per_million": 788.483,
+   "traditional_frequency": [
+    {
+     "traditional": "噹",
+     "rank": 17145,
+     "per_million": 3.658
+    },
+    {
+     "traditional": "當",
+     "rank": 131,
+     "per_million": 758.541
+    }
+   ],
+   "hsk_level": 2,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "月",
+   "traditional": [
+    "月"
+   ],
+   "readings": [
+    {
+     "pinyin": "yue4",
+     "traditional": "月",
+     "definitions": [
+      "moon",
+      "month",
+      "monthly",
+      "CL:個|个[ge4],輪|轮[lun2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "yue4"
+     ]
+    }
+   ],
+   "default_reading": "yue4",
+   "frequency_rank": 48,
+   "per_million": 2191.692,
+   "traditional_frequency": [
+    {
+     "traditional": "月",
+     "rank": 68,
+     "per_million": 1575.143
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "去",
+   "traditional": [
+    "去"
+   ],
+   "readings": [
+    {
+     "pinyin": "qu4",
+     "traditional": "去",
+     "definitions": [
+      "to go",
+      "to go to (a place)",
+      "(of a time etc) last",
+      "just passed",
+      "to send",
+      "to remove",
+      "to get rid of",
+      "to reduce",
+      "to be apart from in space or time",
+      "to die (euphemism)",
+      "to play (a part)",
+      "(when used either before or after a verb) to go in order to do sth",
+      "(after a verb of motion indicates movement away from the speaker)",
+      "(used after certain verbs to indicate detachment or separation)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "qu4"
+     ]
+    }
+   ],
+   "default_reading": "qu4",
+   "frequency_rank": 38,
+   "per_million": 2601.206,
+   "traditional_frequency": [
+    {
+     "traditional": "去",
+     "rank": 22,
+     "per_million": 3741.628
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "来",
+   "traditional": [
+    "來"
+   ],
+   "readings": [
+    {
+     "pinyin": "lai2",
+     "traditional": "來",
+     "definitions": [
+      "to come",
+      "(used as a substitute for a more specific verb)",
+      "hither (directional complement for motion toward the speaker, as in 回來|回来[hui2 lai5])",
+      "ever since (as in 自古以來|自古以来[zi4 gu3 yi3 lai2])",
+      "for the past (amount of time)",
+      "(prefix) the coming ...; the next ... (as in 來世|来世[lai2 shi4])",
+      "(between two verbs) in order to",
+      "(after a round number) approximately",
+      "(used after 得[de2] to indicate possibility, as in 談得來|谈得来[tan2 de5 lai2], or after 不[bu4] to indicate impossibility, as in 吃不來|吃不来[chi1 bu5 lai2])"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "lai2"
+     ]
+    }
+   ],
+   "default_reading": "lai2",
+   "frequency_rank": 52,
+   "per_million": 2079.246,
+   "traditional_frequency": [
+    {
+     "traditional": "來",
+     "rank": 46,
+     "per_million": 2034.342
+    }
+   ],
+   "hsk_level": 1,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "似",
+   "traditional": [
+    "似",
+    "佀"
+   ],
+   "readings": [
+    {
+     "pinyin": "shi4",
+     "traditional": "似",
+     "definitions": [
+      "used in 似的[shi4 de5]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "shi4"
+     ]
+    },
+    {
+     "pinyin": "si4",
+     "traditional": "似",
+     "definitions": [
+      "to seem",
+      "to appear",
+      "to resemble",
+      "similar",
+      "-like",
+      "pseudo-",
+      "(more) than"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "si4"
+     ]
+    },
+    {
+     "pinyin": "si4",
+     "traditional": "佀",
+     "definitions": [
+      "old variant of 似[si4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "si4"
+     ]
+    }
+   ],
+   "default_reading": "shi4",
+   "frequency_rank": 4090,
+   "per_million": 23.921,
+   "traditional_frequency": [
+    {
+     "traditional": "似",
+     "rank": 4313,
+     "per_million": 21.995
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "甚",
+   "traditional": [
+    "甚"
+   ],
+   "readings": [
+    {
+     "pinyin": "shen2",
+     "traditional": "甚",
+     "definitions": [
+      "variant of 什[shen2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "shen2"
+     ]
+    },
+    {
+     "pinyin": "shen4",
+     "traditional": "甚",
+     "definitions": [
+      "excessive; undue",
+      "to exceed; to be more than",
+      "very; extremely",
+      "(dialect) what; whatever (Taiwan pr. [shen2])"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "shen4"
+     ]
+    }
+   ],
+   "default_reading": "shen2",
+   "frequency_rank": 4597,
+   "per_million": 20.482,
+   "traditional_frequency": [
+    {
+     "traditional": "甚",
+     "rank": 3004,
+     "per_million": 34.205
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "佛",
+   "traditional": [
+    "佛",
+    "彿",
+    "髴"
+   ],
+   "readings": [
+    {
+     "pinyin": "Fo2",
+     "traditional": "佛",
+     "definitions": [
+      "Buddha; Buddhism (abbr. for 佛陀[Fo2 tuo2])"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "fo2"
+     ]
+    },
+    {
+     "pinyin": "fu2",
+     "traditional": "佛",
+     "definitions": [
+      "used in 仿佛[fang3 fu2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "fu2"
+     ]
+    },
+    {
+     "pinyin": "fu2",
+     "traditional": "彿",
+     "definitions": [
+      "used in 彷彿|仿佛[fang3 fu2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "fu2"
+     ]
+    },
+    {
+     "pinyin": "fu2",
+     "traditional": "髴",
+     "definitions": [
+      "(female) head ornament",
+      "variant of 彿|佛[fu2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "fu2"
+     ]
+    }
+   ],
+   "default_reading": "fu2",
+   "frequency_rank": 4400,
+   "per_million": 21.634,
+   "traditional_frequency": [
+    {
+     "traditional": "佛",
+     "rank": 2584,
+     "per_million": 40.593
+    }
+   ],
+   "hsk_level": 6,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "诶",
+   "traditional": [
+    "誒"
+   ],
+   "readings": [
+    {
+     "pinyin": "ei1",
+     "traditional": "誒",
+     "definitions": [
+      "variant of 欸[ei1]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei1"
+     ]
+    },
+    {
+     "pinyin": "ei2",
+     "traditional": "誒",
+     "definitions": [
+      "variant of 欸[ei2]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei2"
+     ]
+    },
+    {
+     "pinyin": "ei3",
+     "traditional": "誒",
+     "definitions": [
+      "variant of 欸[ei3]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei3"
+     ]
+    },
+    {
+     "pinyin": "ei4",
+     "traditional": "誒",
+     "definitions": [
+      "variant of 欸[ei4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei4"
+     ]
+    },
+    {
+     "pinyin": "xi1",
+     "traditional": "誒",
+     "definitions": [
+      "sigh (to express regret)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "xi1"
+     ]
+    }
+   ],
+   "default_reading": "ei1",
+   "frequency_rank": 3795,
+   "per_million": 26.432,
+   "traditional_frequency": [
+    {
+     "traditional": "誒",
+     "rank": 12897,
+     "per_million": 5.365
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "欸",
+   "traditional": [
+    "欸"
+   ],
+   "readings": [
+    {
+     "pinyin": "ai1",
+     "traditional": "欸",
+     "definitions": [
+      "(indicating response)",
+      "(sadly sighing)",
+      "also pr. [ei4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ai1"
+     ]
+    },
+    {
+     "pinyin": "ai3",
+     "traditional": "欸",
+     "definitions": [
+      "(Tw) (literary) to rebuke loudly",
+      "(Tw) (literary) to sigh",
+      "used in 欸乃[ai3 nai3]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ai3"
+     ]
+    },
+    {
+     "pinyin": "ei1",
+     "traditional": "欸",
+     "definitions": [
+      "hey (used to draw attention)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei1"
+     ]
+    },
+    {
+     "pinyin": "ei2",
+     "traditional": "欸",
+     "definitions": [
+      "eh; huh (used to express surprise)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei2"
+     ]
+    },
+    {
+     "pinyin": "ei3",
+     "traditional": "欸",
+     "definitions": [
+      "hmm (used to express disapproval)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei3"
+     ]
+    },
+    {
+     "pinyin": "ei4",
+     "traditional": "欸",
+     "definitions": [
+      "yes (used to express agreement)"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "ei4"
+     ]
+    }
+   ],
+   "default_reading": "ai1",
+   "frequency_rank": 14550,
+   "per_million": 4.675,
+   "traditional_frequency": [
+    {
+     "traditional": "欸",
+     "rank": 2331,
+     "per_million": 45.607
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "广州",
+   "traditional": [
+    "廣州"
+   ],
+   "readings": [
+    {
+     "pinyin": "Guang3 zhou1",
+     "traditional": "廣州",
+     "definitions": [
+      "see 廣州市|广州市[Guang3 zhou1 Shi4]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "guang3",
+      "zhou1"
+     ]
+    }
+   ],
+   "default_reading": "Guang3 zhou1",
+   "frequency_rank": 914,
+   "per_million": 122.19,
+   "traditional_frequency": [
+    {
+     "traditional": "廣州",
+     "rank": 3349,
+     "per_million": 30.171
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  },
+  {
+   "simplified": "广州市",
+   "traditional": [
+    "廣州市"
+   ],
+   "readings": [
+    {
+     "pinyin": "Guang3 zhou1 Shi4",
+     "traditional": "廣州市",
+     "definitions": [
+      "Guangzhou, sub-provincial city and capital of Guangdong Province 廣東省|广东省[Guang3 dong1 Sheng3]"
+     ],
+     "is_surname": false,
+     "character_readings": [
+      "guang3",
+      "zhou1",
+      "shi4"
+     ]
+    }
+   ],
+   "default_reading": "Guang3 zhou1 Shi4",
+   "frequency_rank": 4147,
+   "per_million": 23.464,
+   "traditional_frequency": [
+    {
+     "traditional": "廣州市",
+     "rank": 12907,
+     "per_million": 5.358
+    }
+   ],
+   "hsk_level": null,
+   "in_dictionary": true,
+   "pronunciation_status": "dictionary",
+   "pronunciation_source": "cc-cedict",
+   "depends_on_g2pw": false,
+   "learning_use": "standalone",
+   "reference_kind": null,
+   "standard_form": null,
+   "pronunciation_exercise": "standalone"
+  }
+ ],
+ "characters": [
+  {
+   "simplified": "似",
+   "traditional": [
+    "似",
+    "佀"
+   ],
+   "frequency_rank": 670,
+   "estimated_per_million": 432.429,
+   "hsk_level": 3,
+   "handwriting": "advanced",
+   "readings": [
+    {
+     "pinyin": "shi4",
+     "is_surname": false,
+     "definitions": [
+      "used in 似的[shi4 de5]"
+     ],
+     "first_word": "似的"
+    },
+    {
+     "pinyin": "si4",
+     "is_surname": false,
+     "definitions": [
+      "to seem",
+      "to appear",
+      "to resemble",
+      "similar",
+      "-like",
+      "pseudo-",
+      "(more) than",
+      "old variant of 似[si4]"
+     ],
+     "first_word": "似乎"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "甚",
+   "traditional": [
+    "甚"
+   ],
+   "frequency_rank": 723,
+   "estimated_per_million": 385.7,
+   "hsk_level": 4,
+   "handwriting": null,
+   "readings": [
+    {
+     "pinyin": "shen2",
+     "is_surname": false,
+     "definitions": [
+      "variant of 什[shen2]"
+     ],
+     "first_word": null
+    },
+    {
+     "pinyin": "shen4",
+     "is_surname": false,
+     "definitions": [
+      "excessive; undue",
+      "to exceed; to be more than",
+      "very; extremely",
+      "(dialect) what; whatever (Taiwan pr. [shen2])"
+     ],
+     "first_word": "甚至"
+    }
+   ],
+   "words": []
+  },
+  {
+   "simplified": "佛",
+   "traditional": [
+    "佛",
+    "彿",
+    "髴"
+   ],
+   "frequency_rank": 1057,
+   "estimated_per_million": 190.781,
+   "hsk_level": 6,
+   "handwriting": "advanced",
+   "readings": [
+    {
+     "pinyin": "fu2",
+     "is_surname": false,
+     "definitions": [
+      "used in 仿佛[fang3 fu2]",
+      "used in 彷彿|仿佛[fang3 fu2]",
+      "(female) head ornament",
+      "variant of 彿|佛[fu2]"
+     ],
+     "first_word": "仿佛"
+    },
+    {
+     "pinyin": "fo2",
+     "is_surname": false,
+     "definitions": [
+      "Buddha; Buddhism (abbr. for 佛陀[Fo2 tuo2])"
+     ],
+     "first_word": "佛教"
+    }
+   ],
+   "words": []
+  }
+ ]
+}

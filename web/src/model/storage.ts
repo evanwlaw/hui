@@ -1,34 +1,50 @@
 // The review log in the browser's local storage. The log is the only source
 // of truth: the learner's state is rebuilt from it (learner.ts, replay).
 
-import type { LearnerEvent } from './learner'
+import type { LearnerEvent } from './learner.ts'
 
 export const STORAGE_KEY = 'huiyi.events.v1'
 
-/** Anything in; true if it has the shape of a logged event. */
+const SYLLABLE = '[a-zA-ZüÜ]+[1-5]'
+/** A word's reading: syllables with tone numbers ("bu4 shi4"; names keep capitals: "Zhong1 guo2"). */
+const WORD_PINYIN = new RegExp(`^${SYLLABLE}( ${SYLLABLE})*$`)
+/** A character reading key: "行|hang2", "女|nü3". */
+const READING_KEY = /^[^|\s]+\|[a-zü]+[1-5]$/
+
+const isWord = (value: unknown) => typeof value === 'string' && value.length > 0 && !value.includes('|')
+const isWordPinyin = (value: unknown) => typeof value === 'string' && WORD_PINYIN.test(value)
+
+/**
+ * Anything in; true if it is a logged event that replay can apply: the right
+ * shape, and words, readings and lesson numbers that could exist. A damaged
+ * value is caught here, before replay, where it would otherwise crash.
+ */
 export function isEvent(value: unknown): value is LearnerEvent {
   if (typeof value !== 'object' || value === null) return false
   const event = value as Record<string, unknown>
   if (typeof event.at !== 'string' || Number.isNaN(Date.parse(event.at))) return false
+  if (!isWord(event.word) || !isWordPinyin(event.pinyin)) return false
   if (event.kind === 'lesson') {
     return (
-      typeof event.lesson === 'number' &&
-      typeof event.word === 'string' &&
-      typeof event.pinyin === 'string' &&
+      Number.isInteger(event.lesson) &&
+      (event.lesson as number) >= 1 &&
       Array.isArray(event.readings) &&
-      ['read_correct', 'read_wrong', 'not_yet'].includes(event.recognition as string)
+      event.readings.every((reading) => typeof reading === 'string' && READING_KEY.test(reading)) &&
+      ['read_correct', 'read_wrong', 'not_yet', 'placed'].includes(event.recognition as string) &&
+      (event.check_in_days === undefined || typeof event.check_in_days === 'number')
     )
   }
   if (event.kind === 'vocab') {
-    return typeof event.word === 'string' && typeof event.pinyin === 'string' && ['known', 'new'].includes(event.answer as string)
+    return ['known', 'new'].includes(event.answer as string)
   }
   if (event.kind === 'review') {
     return (
-      ['read', 'meaning'].includes(event.card as string) &&
-      typeof event.word === 'string' &&
-      typeof event.pinyin === 'string' &&
+      ['read', 'meaning', 'choose'].includes(event.card as string) &&
       ['missed', 'close', 'got'].includes(event.answer as string) &&
-      typeof event.first === 'boolean'
+      typeof event.first === 'boolean' &&
+      (event.primed === undefined || typeof event.primed === 'boolean') &&
+      (event.chose === undefined || typeof event.chose === 'string') &&
+      (event.context === undefined || isWord(event.context))
     )
   }
   return false
@@ -48,4 +64,21 @@ export function loadEvents(storage: Storage = localStorage): LearnerEvent[] {
 
 export function saveEvents(events: LearnerEvent[], storage: Storage = localStorage): void {
   storage.setItem(STORAGE_KEY, JSON.stringify(events))
+}
+
+/**
+ * New events and the storage in; the stored log with the events appended,
+ * as saved. The log is read again first, so two tabs open at once each add
+ * their answers instead of overwriting the other's (the log only grows).
+ * Raises an Error if the log cannot be read or saved (storage full or
+ * blocked), so the app can say so rather than lose answers silently.
+ */
+export function appendEvents(events: LearnerEvent[], storage: Storage = localStorage): LearnerEvent[] {
+  const combined = [...loadEvents(storage), ...events]
+  try {
+    saveEvents(combined, storage)
+  } catch (error) {
+    throw new Error(`Your last answer could not be saved (${(error as Error).name || 'storage error'}).`)
+  }
+  return combined
 }
