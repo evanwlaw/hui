@@ -1,52 +1,36 @@
-// The three Phase 1 cards (docs/learning-design.md, "Cards").
+// The cards (docs/learning-design.md, "Cards").
+//
+// Every card commits the learner before it reveals anything: they read the
+// word aloud (or say they can't), then see the answer and grade themselves.
+// The vocabulary answer is a toggle on the answer side, so it costs no extra
+// press unless the word is new to them.
 
-import { useState } from 'react'
-import { Answer, Choices, Hanzi } from './components'
-import type { Recognition, UnstampedEvent, Vocabulary } from './model/learner'
-import type { Grade } from './model/scheduler'
-import { readingKey, type AppData, type Lesson, type LessonWord } from './model/types'
+import { useEffect, useState } from 'react'
+import { Answer, Choices, Hanzi, Kbd, NewWordToggle, ReadingContext } from './components.tsx'
+import { PRIMARY, position, useShortcut } from './keys.ts'
+import { maskedMeaning, type ChoiceQuestion } from './model/choices.ts'
+import type { UnstampedEvent } from './model/learner.ts'
+import type { Grade } from './model/scheduler.ts'
+import { readingKey, type AppData, type Lesson, type LessonWord } from './model/types.ts'
 
-type Emit = (events: UnstampedEvent[], result: Grade | 'lesson') => void
+export type Emit = (events: UnstampedEvent[], result: Grade | 'lesson') => void
 
-const VOCABULARY_QUESTION = 'Do you know this word when you hear it?'
-
-function VocabularyQuestion({ onAnswer }: { onAnswer: (answer: Vocabulary) => void }) {
-  return (
-    <div className="question">
-      <p>{VOCABULARY_QUESTION}</p>
-      <Choices
-        choices={[
-          { label: 'I know this word', onClick: () => onAnswer('known'), tone: 'good' },
-          { label: 'New to me', onClick: () => onAnswer('new') },
-        ]}
-      />
-    </div>
-  )
+function vocabEvent(word: LessonWord, isNew: boolean): UnstampedEvent {
+  return { kind: 'vocab', word: word.simplified, pinyin: word.pinyin, answer: isNew ? 'new' : 'known' }
 }
 
 /**
- * Lesson card. Recognition is assessed before the answer is shown: "Can you
- * read it?" If yes, the learner says it, then checks and reports whether
- * they were right. Then, separately, whether they know the word by ear.
+ * Lesson card. Recognition is assessed before the answer is shown: the
+ * learner reads the word aloud and shows the answer, then says whether they
+ * were right; or they say "Not yet" and just see it.
  */
-export function LessonCard({
-  lesson,
-  data,
-  voice,
-  onDone,
-}: {
-  lesson: Lesson
-  data: AppData
-  voice: SpeechSynthesisVoice | null
-  onDone: Emit
-}) {
-  const [step, setStep] = useState<'ask' | 'try' | 'verify' | 'vocabulary'>('ask')
-  const [recognition, setRecognition] = useState<Recognition>('not_yet')
+export function LessonCard({ lesson, data, onDone }: { lesson: Lesson; data: AppData; onDone: Emit }) {
+  const [step, setStep] = useState<'ask' | 'attempted' | 'not_yet'>('ask')
+  const [isNew, setIsNew] = useState(false)
   const word = data.words.get(lesson.word)!
   const newCharacters = lesson.new.map((reading) => reading.character)
-  const revealed = step === 'verify' || step === 'vocabulary'
 
-  const finish = (answer: Vocabulary) =>
+  const finish = (recognition: 'read_correct' | 'read_wrong' | 'not_yet') =>
     onDone(
       [
         {
@@ -57,7 +41,7 @@ export function LessonCard({
           readings: lesson.new.map((reading) => readingKey(reading.character, reading.pinyin)),
           recognition,
         },
-        { kind: 'vocab', word: word.simplified, pinyin: word.pinyin, answer },
+        vocabEvent(word, isNew),
       ],
       'lesson',
     )
@@ -66,61 +50,42 @@ export function LessonCard({
     <article className="card lesson-card" data-testid="lesson-card">
       <header className="card-label">New character · lesson {lesson.number}</header>
       <Hanzi word={word.simplified} highlight={word.simplified.length > 1 ? newCharacters : []} />
-      {step === 'ask' && (
+      {step === 'ask' ? (
         <div className="question">
-          <p>Can you read it?</p>
+          <ReadingContext word={word} />
+          <p>Can you read it? Say it aloud, then check.</p>
           <Choices
             choices={[
-              { label: 'Yes, test me', onClick: () => setStep('try'), tone: 'good' },
-              {
-                label: 'Not yet',
-                onClick: () => {
-                  setRecognition('not_yet')
-                  setStep('vocabulary')
-                },
-              },
+              { label: 'Not yet', onClick: () => setStep('not_yet'), shortcut: position(0) },
+              { label: 'Show answer', onClick: () => setStep('attempted'), tone: 'primary', shortcut: PRIMARY },
             ]}
           />
         </div>
-      )}
-      {step === 'try' && (
-        <div className="question">
-          <p>Say it aloud, then check.</p>
-          <Choices choices={[{ label: 'Check', onClick: () => setStep('verify') }]} />
-        </div>
-      )}
-      {revealed && (
+      ) : (
         <>
-          <Answer word={word} voice={voice} />
+          <Answer word={word} />
           {word.simplified.length > 1 && <NewReadings lesson={lesson} data={data} />}
+          {word.simplified === '一个' && (
+            <p className="note">Here 一 changes tone before 个, which is pronounced lightly.</p>
+          )}
+          <SoundClues lesson={lesson} data={data} />
           <SayItIn lesson={lesson} data={data} />
+          <NewWordToggle checked={isNew} onChange={setIsNew} />
+          {step === 'attempted' ? (
+            <div className="question">
+              <p>Did you read it right?</p>
+              <Choices
+                choices={[
+                  { label: 'No', onClick: () => finish('read_wrong'), tone: 'bad', shortcut: position(0) },
+                  { label: 'Yes', onClick: () => finish('read_correct'), tone: 'good', shortcut: position(1) },
+                ]}
+              />
+            </div>
+          ) : (
+            <Choices choices={[{ label: 'Continue', onClick: () => finish('not_yet'), tone: 'primary', shortcut: PRIMARY }]} />
+          )}
         </>
       )}
-      {step === 'verify' && (
-        <div className="question">
-          <p>Were you right?</p>
-          <Choices
-            choices={[
-              {
-                label: 'Yes',
-                onClick: () => {
-                  setRecognition('read_correct')
-                  setStep('vocabulary')
-                },
-                tone: 'good',
-              },
-              {
-                label: 'No',
-                onClick: () => {
-                  setRecognition('read_wrong')
-                  setStep('vocabulary')
-                },
-              },
-            ]}
-          />
-        </div>
-      )}
-      {step === 'vocabulary' && <VocabularyQuestion onAnswer={finish} />}
     </article>
   )
 }
@@ -138,6 +103,45 @@ function NewReadings({ lesson, data }: { lesson: Lesson; data: AppData }) {
         )
       })}
     </ul>
+  )
+}
+
+const SOUND_MATCH = { same: 'same sound', tone: 'same syllable, other tone', rhyme: 'rhymes' } as const
+
+/**
+ * The sound-component clue for each new reading that has one: 请 has 青
+ * qīng (same syllable, other tone), and so do 情 and 清 if they were taught
+ * in earlier lessons.
+ */
+function SoundClues({ lesson, data }: { lesson: Lesson; data: AppData }) {
+  const clues = lesson.new.flatMap((reading) => {
+    const sound = data.characters.get(reading.character)?.readings.find((each) => each.pinyin === reading.pinyin)?.sound
+    return sound ? [{ character: reading.character, sound }] : []
+  })
+  if (clues.length === 0) return null
+  return (
+    <div className="sound-clues">
+      {clues.map(({ character, sound }) => {
+        const earlier = sound.siblings.filter((sibling) => sibling.lesson < lesson.number).slice(0, 3)
+        return (
+          <p key={character} data-testid="sound-clue">
+            Sound clue: <Hanzi word={character} size="small" /> has <Hanzi word={sound.component} size="small" />{' '}
+            <span className="pinyin">{sound.component_display}</span> ({SOUND_MATCH[sound.match]})
+            {earlier.length > 0 && (
+              <>
+                , like{' '}
+                {earlier.map((sibling, index) => (
+                  <span key={sibling.character}>
+                    {index > 0 && ' · '}
+                    <Hanzi word={sibling.character} size="small" /> <span className="pinyin">{sibling.display}</span>
+                  </span>
+                ))}
+              </>
+            )}
+          </p>
+        )
+      })}
+    </div>
   )
 }
 
@@ -162,77 +166,79 @@ function SayItIn({ lesson, data }: { lesson: Lesson; data: AppData }) {
   )
 }
 
+const GRADES: Array<{ grade: Grade; label: string; hint?: string; tone?: 'good' | 'bad' }> = [
+  { grade: 'missed', label: 'Missed', tone: 'bad' },
+  { grade: 'close', label: 'Close', hint: 'right sound, unsure tone' },
+  { grade: 'got', label: 'Got it', tone: 'good' },
+]
+
 /**
  * Reading card: pronunciation recall for one word and its specific reading.
- * The learner reads aloud, then reveals and grades. The first time they meet
- * an unlocked word, they are also asked whether they know it by ear.
+ * The learner reads aloud, then shows the answer and grades. The first time
+ * they meet an unlocked word not asked about before, the answer side also
+ * offers "New word to me".
  */
 export function ReadCard({
   word,
   first,
+  primed = false,
   askVocabulary,
-  voice,
   onDone,
 }: {
   word: LessonWord
   first: boolean
+  primed?: boolean // a first attempt at a word shown in the previous 30 minutes
   askVocabulary: boolean
-  voice: SpeechSynthesisVoice | null
   onDone: Emit
 }) {
-  const [step, setStep] = useState<'front' | 'grade' | 'vocabulary'>('front')
-  const [grade, setGrade] = useState<Grade>('got')
-  const review = (answer: Grade): UnstampedEvent => ({
-    kind: 'review',
-    card: 'read',
-    word: word.simplified,
-    pinyin: word.pinyin,
-    answer,
-    first,
-  })
+  const [shown, setShown] = useState(false)
+  const [isNew, setIsNew] = useState(false)
   const graded = (answer: Grade) => {
-    if (askVocabulary) {
-      setGrade(answer)
-      setStep('vocabulary')
-    } else {
-      onDone([review(answer)], answer)
+    const review: UnstampedEvent = {
+      kind: 'review',
+      card: 'read',
+      word: word.simplified,
+      pinyin: word.pinyin,
+      answer,
+      first,
+      ...(first && primed ? { primed: true } : {}),
     }
+    onDone(askVocabulary ? [review, vocabEvent(word, isNew)] : [review], answer)
   }
   return (
     <article className="card read-card" data-testid="read-card">
       <header className="card-label">{first ? 'New word · you have learned every character in it' : 'Read'}</header>
       <Hanzi word={word.simplified} />
-      {step === 'front' ? (
+      {!shown ? (
         <div className="question">
+          <ReadingContext word={word} />
           <p>Read it aloud, then check.</p>
-          <Choices choices={[{ label: 'Show answer', onClick: () => setStep('grade') }]} />
+          <Choices choices={[{ label: 'Show answer', onClick: () => setShown(true), tone: 'primary', shortcut: PRIMARY }]} />
         </div>
       ) : (
-        <Answer word={word} voice={voice} />
-      )}
-      {step === 'grade' && (
-        <div className="question">
-          <p>How did you do?</p>
-          <Choices
-            choices={[
-              { label: 'Missed', onClick: () => graded('missed'), tone: 'bad' },
-              { label: 'Close', hint: 'right sound, unsure tone', onClick: () => graded('close') },
-              { label: 'Got it', onClick: () => graded('got'), tone: 'good' },
-            ]}
-          />
-        </div>
-      )}
-      {step === 'vocabulary' && (
-        <VocabularyQuestion
-          onAnswer={(answer) => onDone([review(grade), { kind: 'vocab', word: word.simplified, pinyin: word.pinyin, answer }], grade)}
-        />
+        <>
+          <Answer word={word} />
+          {askVocabulary && <NewWordToggle checked={isNew} onChange={setIsNew} />}
+          <div className="question">
+            <p>How did you do?</p>
+            <Choices
+              choices={GRADES.map((each, index) => ({
+                label: each.label,
+                hint: each.hint,
+                tone: each.tone,
+                onClick: () => graded(each.grade),
+                shortcut: position(index),
+              }))}
+            />
+          </div>
+        </>
       )}
     </article>
   )
 }
 
 /** Meaning card, for words the learner said were new to them: vocabulary only. */
-export function MeaningCard({ word, voice, onDone }: { word: LessonWord; voice: SpeechSynthesisVoice | null; onDone: Emit }) {
+export function MeaningCard({ word, onDone }: { word: LessonWord; onDone: Emit }) {
   const [shown, setShown] = useState(false)
   const review = (answer: Grade) =>
     onDone([{ kind: 'review', card: 'meaning', word: word.simplified, pinyin: word.pinyin, answer, first: false }], answer)
@@ -244,19 +250,124 @@ export function MeaningCard({ word, voice, onDone }: { word: LessonWord; voice: 
         <div className="question">
           <p className="pinyin">{word.display}</p>
           <p>What does it mean?</p>
-          <Choices choices={[{ label: 'Show meaning', onClick: () => setShown(true) }]} />
+          <Choices choices={[{ label: 'Show meaning', onClick: () => setShown(true), tone: 'primary', shortcut: PRIMARY }]} />
         </div>
       ) : (
         <>
-          <Answer word={word} voice={voice} />
+          <Answer word={word} />
           <Choices
             choices={[
-              { label: 'Missed', onClick: () => review('missed'), tone: 'bad' },
-              { label: 'Got it', onClick: () => review('got'), tone: 'good' },
+              { label: 'Missed', onClick: () => review('missed'), tone: 'bad', shortcut: position(0) },
+              { label: 'Got it', onClick: () => review('got'), tone: 'good', shortcut: position(1) },
             ]}
           />
         </>
       )}
     </article>
+  )
+}
+
+/** How long a right answer on a choice card stays on screen before the next card. */
+export const CHOICE_ADVANCE_MS = 700
+
+/**
+ * Choice card: character recognition for one reading, graded by the app. A
+ * word with one character blank, its pinyin and meaning; the learner picks
+ * the character. Right: it fills the blank and the next card follows on its
+ * own. Wrong: the right one is shown with the word, then Continue.
+ */
+export function ChoiceCard({ question, onDone }: { question: ChoiceQuestion; onDone: Emit }) {
+  const [picked, setPicked] = useState<string | null>(null)
+  const right = picked === question.character
+  const finish = (choice: string) => {
+    const answer: Grade = choice === question.character ? 'got' : 'missed'
+    onDone(
+      [
+        {
+          kind: 'review',
+          card: 'choose',
+          word: question.character,
+          pinyin: question.pinyin,
+          answer,
+          first: false,
+          chose: choice,
+          context: question.context.simplified,
+        },
+      ],
+      answer,
+    )
+  }
+  useEffect(() => {
+    if (!right || picked === null) return
+    const timer = window.setTimeout(() => finish(picked), CHOICE_ADVANCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [picked]) // finish depends only on the question, which is fixed for the card
+  const characters = Array.from(question.context.simplified)
+  return (
+    <article className="card choice-card" data-testid="choice-card" data-picked={picked ?? undefined}>
+      <header className="card-label">Which character?</header>
+      <span className="hanzi hanzi-large" lang="zh-CN">
+        {characters.map((character, index) =>
+          character !== question.character ? ( // every occurrence is blank: 好好 must not show 好
+            <span key={index}>{character}</span>
+          ) : picked === null ? (
+            <span key={index} className="blank" aria-label="blank" />
+          ) : (
+            <span key={index} className={right ? 'filled-right' : 'new-character'}>
+              {question.character}
+            </span>
+          ),
+        )}
+      </span>
+      <div className="pronunciation">
+        <span className="pinyin">{question.context.display}</span>
+      </div>
+      <p className="meaning">
+        {picked === null ? maskedMeaning(question.context.meaning, question.character) : question.context.meaning}
+      </p>
+      <div className="choices characters">
+        {question.options.map((option, index) => (
+          <OptionButton
+            key={option}
+            option={option}
+            index={index}
+            state={picked === null ? 'open' : option === question.character ? 'correct' : option === picked ? 'wrong' : 'other'}
+            onPick={() => picked === null && setPicked(option)}
+          />
+        ))}
+      </div>
+      {picked !== null && !right && (
+        <Choices choices={[{ label: 'Continue', onClick: () => finish(picked), tone: 'primary', shortcut: PRIMARY }]} />
+      )}
+    </article>
+  )
+}
+
+function OptionButton({
+  option,
+  index,
+  state,
+  onPick,
+}: {
+  option: string
+  index: number
+  state: 'open' | 'correct' | 'wrong' | 'other'
+  onPick: () => void
+}) {
+  const shortcut = position(index)
+  useShortcut(shortcut, onPick, state === 'open')
+  return (
+    <button
+      type="button"
+      className={`choice ${state === 'correct' ? 'correct' : state === 'wrong' ? 'wrong' : ''}`}
+      onClick={onPick}
+      aria-disabled={state !== 'open'}
+      aria-label={`${option}${state === 'correct' ? ', right answer' : state === 'wrong' ? ', your answer' : ''}`}
+    >
+      <span className="choice-label" lang="zh-CN">
+        {option}
+      </span>
+      {state === 'open' && <Kbd shortcut={shortcut} />}
+    </button>
   )
 }

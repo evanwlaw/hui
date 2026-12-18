@@ -267,14 +267,17 @@ def with_pinyin(
 ) -> list[WordReading]:
     """A word and the pinyin readings it should have in, its reading records out.
 
-    A reading the word already has keeps its definitions (CC-CEDICT words);
+    A reading the word already has keeps its definitions (CC-CEDICT words),
+    every entry of it (佛 fu2: 佛 and 彿 "used in 仿佛", 髴 "head ornament");
     one that only differs in tone takes them from the reading with the same
     sounds (研究 yan2 jiu4 gets yan2 jiu1's "research"); a new one gets empty
     definitions. Each character's reading is matched again; a Taiwan reading
     is filed under the mainland reading it belongs to (长堤 chang2 ti2 ->
     堤 di1), so the word appears on the character's page.
     """
-    existing = {reading["pinyin"].lower(): reading for reading in word["readings"]}
+    existing: dict[str, list[WordReading]] = {}
+    for reading in word["readings"]:
+        existing.setdefault(reading["pinyin"].lower(), []).append(reading)
     same_sound: dict[str, WordReading] = {}
     for reading in word["readings"]:
         same_sound.setdefault(toneless(reading["pinyin"]), reading)
@@ -287,13 +290,16 @@ def with_pinyin(
             or found
             for (found, method), character, syllable in zip(matches, word["simplified"], pinyin.split())
         ]
-        base: WordReading = existing.get(pinyin.lower()) or same_sound.get(
-            toneless(pinyin),
-            {"pinyin": pinyin, "traditional": "", "definitions": [], "is_surname": False, "character_readings": []},
-        )
-        # An exact match keeps CC-CEDICT's spelling (surname Men2); otherwise the correction's.
-        spelling = base["pinyin"] if base["pinyin"].lower() == pinyin.lower() else pinyin
-        readings.append({**base, "pinyin": spelling, "character_readings": character_reading_list})
+        bases: list[WordReading] = existing.get(pinyin.lower()) or [
+            same_sound.get(
+                toneless(pinyin),
+                {"pinyin": pinyin, "traditional": "", "definitions": [], "is_surname": False, "character_readings": []},
+            )
+        ]
+        for base in bases:
+            # An exact match keeps CC-CEDICT's spelling (surname Men2); otherwise the correction's.
+            spelling = base["pinyin"] if base["pinyin"].lower() == pinyin.lower() else pinyin
+            readings.append({**base, "pinyin": spelling, "character_readings": character_reading_list})
     return readings
 
 

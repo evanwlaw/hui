@@ -2,26 +2,38 @@
 
 A heritage speaker already says *wǒmen* and *bù shì*. HUIYI shows them how
 those words are written and checks whether they can read them. It
-introduces one new character reading at a time, through a word the learner
-already knows by ear. Reading is then tested on words they have not
+introduces one or more character readings through a word the learner may
+already know by ear. Reading is then tested on words they have not
 practised yet.
 
 This document describes lessons, cards, sessions, what the app records and
-the data it uses. The [roadmap](roadmap.md) gives the build order, and the
-[data design](data-design.md) describes the underlying word and character
-records. Phase 1 (the browser prototype in `web/`) implements everything
-here except choice cards and placement, which are marked with their phase.
+the data it uses. The [roadmap](roadmap.md) gives the build order and the
+status of each phase, and the [data design](data-design.md) describes the
+underlying word and character records. The browser app in `web/` implements
+everything described here.
 
 ## A session
 
-1. **Reviews due now**, most overdue first.
+1. **Reviews due now**: the most overdue (up to the session limit), then
+   in assessment order: every reading card first, single characters before
+   longer words, then meaning cards, then choice cards. Meaning and choice
+   cards show a word's pinyin, and 一点 *yìdiǎn* shows how 点 is read, so a
+   reading card after them would test short-term memory rather than
+   recall. A placed word's quick check is therefore read before its choice
+   card shows *de* under 的. A reading check is also **held back** to a
+   later sitting when its pronunciation was shown in the last 30 minutes,
+   or would be by an earlier card of the same session (see [Independent
+   reading checks](#independent-reading-checks)). Words being relearned
+   are never held back.
 2. **Words unlocked earlier but not yet tried**, if a previous session
    stopped at its daily limit.
 3. **New lessons.** Each lesson introduces one or more character readings
    through an anchor word, for example 们 through 我们.
 4. **Unlocked words.** Right after a lesson, the learner tries each word
    they can now read for the first time. After learning 不, they meet 不是,
-   是不是 and 不了.
+   是不是 and 不了. 不是 was just shown with its pinyin under "You say 不
+   in", so its attempt is recorded as *primed*, as is any word shown
+   earlier in the sitting (see [What the app records](#what-the-app-records)).
 5. **Relearning.** A word the learner missed, or an anchor they could not
    read, comes back three cards later.
 6. **Summary.** The number of lessons done and words read correctly. It
@@ -30,9 +42,29 @@ here except choice cards and placement, which are marked with their phase.
 | Setting | Default | Rule |
 |---|---|---|
 | New lessons a day | 10 | Full allowance up to 30 due reviews, proportionally fewer above that, none from 100 (65 due → 5 lessons) |
-| Unlocked words tried a day | 10 | Words beyond the limit wait for the next session |
+| Unlocked words tried a day | 10 | Same backlog rule as lessons. Words beyond the limit wait for a later session. |
+| Reviews in one session | 120 | After days away, the most overdue 120 come first; starting again gives the next ones. The home screen says how many are waiting. |
 
-These defaults are starting values to tune, not measured optima.
+These defaults are starting values, checked with the simulation under
+[Scheduler](#scheduler), not measured optima.
+
+### Buttons and keyboard
+
+Every frequent action has one key, and a card needs at most two presses.
+Key hints are shown next to buttons on devices with a keyboard and hidden
+on touch screens.
+
+| Key | Action |
+|---|---|
+| Space or Enter | The main action: Start, Show answer, Show meaning, Continue |
+| 1, 2, 3, 4 | Answer buttons, left to right (Missed, Close, Got it; a choice card's options) |
+| N | Tick or untick "New word to me" |
+| / | Search (from the home screen) |
+| Q W E R, A S D F, Z X C V | Placement: tap the words on a screen, row by row as they are laid out |
+| Esc | Back to the home screen |
+
+Icons are SVG, never emoji, and every icon
+button has a text label for screen readers.
 
 ## Lessons
 
@@ -48,10 +80,30 @@ Readings are specific:
 - 了解 needs 了 *liǎo*, which nothing has taught by then, so 了解 is lesson
   247 and teaches 了 *liǎo* and 解 *jiě*.
 - 一个 teaches two readings at once: 一 *yī* and 个 *gè*.
+- Other polyphonic characters get separate lessons in the same way: 行
+  *xíng* in lesson 88 (进行) and *háng* in lesson 489 (银行); 长 *zhǎng* in
+  lesson 252 and *cháng* in lesson 567 (长期).
 
-A lesson order that maximises how much text becomes readable was compared
-with this rule. It was only 1–3 percentage points better at every
-checkpoint, so the simpler rule is used.
+**How the order compares.** `python -m pipeline.evaluate_order` measures,
+after k character readings are taught, the share of word tokens in the
+frequency corpus whose every character reading has been taught. The
+baseline teaches readings in character-frequency order, weighted by the
+tokens that use each one. This is the usual character-frequency order, a
+reference point rather than an optimum: a word only counts once all its
+readings are taught, which is why HUIYI's word-by-word order is ahead at
+the first checkpoints.
+
+| Readings taught (k) | 10 | 30 | 100 | 300 | 1,000 |
+|---|---|---|---|---|---|
+| HUIYI order | 23.4% | 34.4% | 52.9% | 71.5% | 94.6% |
+| Character-frequency order | 22.0% | 33.5% | 52.6% | 73.0% | 95.1% |
+
+The denominator is the tokens of the 4,792 lesson words. Over every ranked
+word, both orders reach 95.5% once all 1,870 readings are taught. HUIYI is
+within 1.5 percentage points of the baseline at every checkpoint while
+anchoring each reading in a word the learner already says, so the simpler
+rule stays. The measure counts tokens of readable words; it does not show
+that a learner can read them, and it ignores sentence context.
 
 **Eligible words** must meet all of these conditions:
 - Be among the top 5,000 by frequency.
@@ -60,39 +112,50 @@ checkpoint, so the simpler rule is used.
 - Have a matched reading for every character.
 - Not depend on g2pW, while the default setting is on.
 
-Current data gives **4,792 words, 1,645 lessons and 1,870 character
-readings**. Of the top 5,000 words, 204 are left out because CC-CEDICT
-doesn't list them and 3 because they need a sentence.
+Current data gives **4,792 words, 1,646 lessons and 1,870 character
+readings**; 3,146 words are unlocked rather than taught as lessons. Of the
+top 5,000 words, 204 are left out because CC-CEDICT doesn't list them and 3
+because they need a sentence.
 
 ## Cards
 
 ### Lesson card: introduces a character reading
 
-The card first asks "Can you read it?" before showing anything else:
+The prompt asks the learner to read the anchor. For selected ambiguous words,
+a short written construction identifies the intended use, such as 还有 for
+还 or 不了，谢谢 for 不了. There is no pinyin until the answer. Reading cards
+and placement checks use the same cues. Meaning and character-choice
+questions omit them. The cues have no cards or progress of their own.
 
-| Learner's path | Recorded as | Next review of the anchor word |
-|---|---|---|
-| **Yes, test me** → says it aloud → **Check** → answer shown → **Were you right? Yes** | read correctly | Quick check in 3 days; not mastered |
-| Same, but **No** | read wrongly | Again later in this session |
-| **Not yet** → answer shown | not yet | Again later in this session |
-
-Then, as a separate question: **"Do you know this word when you hear it?"**
-The answer is **I know this word** or **New to me**. "New to me" adds a
-meaning card. Recognition and vocabulary are recorded as separate events.
+| Learner's path | Presses | Recorded as | Next review of the anchor word |
+|---|---|---|---|
+| Says it aloud → **Show answer** → "Did you read it right?" **Yes** | 2 | read correctly | Quick check in 3 days; not mastered |
+| Same, but **No** | 2 | read wrongly | Again later in this session |
+| **Not yet** → answer shown → **Continue** | 2 | not yet | Again later in this session |
 
 The answer side shows:
-- The pinyin, with audio when available.
+- The pinyin and any reviewed same-sense alternatives. A learner who says *zhèi ge* for 这个 can count it as correct. The event keeps the original reading key.
 - The meaning, plus the traditional form if it differs.
 - For a multi-character anchor, each new character with its own reading and
   meaning, and the new characters highlighted in the word.
 - "You say 在 in: 现在 · 存在 · 正在". These are up to three frequent
   two- or three-character words with the same reading. They are shown for
-  recognition and don't count as learned.
+  recognition and don't count as learned. A short preference list prioritizes
+  familiar uses of 了, 一, 会, 给 and 对 among eligible examples with the same reading.
+- A sound clue, when the character's sound component is a reliable guide
+  (see [Sound clues](#sound-clues)).
+- A **New word to me** checkbox ("I don't know it by ear"), unticked by
+  default. Ticking it records the word as new vocabulary and adds a
+  meaning card; leaving it records the word as known by ear. Recognition
+  and vocabulary are recorded as separate events.
+
+Heritage speakers know most anchor words by ear, so the common case costs
+no extra press.
 
 ### Reading card: pronunciation recall
 
-The learner sees the word, reads it aloud, then taps **Show answer** and
-grades themselves:
+The learner sees the word, reads it aloud, then presses **Show answer**
+and grades themselves:
 - **Missed**.
 - **Close**: right sound, unsure tone.
 - **Got it**.
@@ -101,25 +164,51 @@ The card tests the word's taught reading, and each card is keyed by word
 and reading (`read|不是|bu4 shi4`).
 
 The first time the learner meets an unlocked word, the card says "New word ·
-you have learned every character in it". After grading, it asks the
-vocabulary question if that word hasn't been asked about before.
+you have learned every character in it", and the answer side has the same
+**New word to me** checkbox.
 
 ### Meaning card: vocabulary
 
-This card exists only for words marked "New to me". It shows the word with
-its pinyin and audio and asks "What does it mean?" The learner answers
-**Missed** or **Got it**.
+This card exists only for words marked new. It shows the word with its
+pinyin and asks "What does it mean?" After **Show meaning**, the
+learner answers **Missed** or **Got it**.
 
-### Choice card: character recognition (Phase 3)
+### Choice card: character recognition
+
+The app grades this card. It shows a word the learner has met with one
+character blanked, its pinyin and meaning, and four characters to
+choose from:
 
 ```
-  不 __    bú shì 🔊   "is not"
-  Which character completes it?   [是] [有] [在] [就]
+  不 __      bú shì     "no; is not"
+  [有]  [是]  [在]  [就]
 ```
 
-The app grades this card. Its wrong options start as learned characters of
-similar frequency. Phase 4 replaces them with lookalikes and characters
-that share a sound component.
+- **Right**: the character fills the blank and the next card follows on
+  its own after 0.7 seconds. One press.
+- **Wrong**: the right option and the wrong pick are marked, the word is
+  shown whole, and **Continue** moves on.
+
+Each character reading taught by a lesson gets a choice card, first due
+the next day. The details:
+- **The word** is one the learner already has a reading card for, two to
+  four characters long, most frequent first; the card rotates among the
+  top three. Until such a word exists, it uses the lesson's anchor word.
+- **Nothing gives the answer away** while the card is open:
+  - every occurrence of the character in the word is blank (好好 shows
+    ＿＿, not ＿好);
+  - the meaning blanks it wherever it quotes it (的 in 我＿).
+  Browser tests check visible text and accessible labels.
+- **Wrong options** are introduced characters only: the character's
+  lookalikes first (see [Lookalikes](#lookalikes); characters that share
+  a sound component usually look alike too, as 他 也 她 do), then
+  characters taught in nearby lessons, which have similar frequency. An option is
+  excluded if substituting it would make another word with the same
+  pinyin: 她 is never offered for 他们, because 她们 is also *tāmen*. For
+  a one-character word, where only the meaning separates them, 她 is a fair
+  wrong answer for 他.
+- The card is not asked until at least two characters have been
+  introduced, so there is something to choose between.
 
 ### Text shown on cards
 
@@ -133,29 +222,37 @@ that share a sound component.
   (统一, 一一, 第一次, 一号). Ordinal uses such as 一楼 "first floor" are
   not detected. The stored reading stays lexical (`yi1 ge5`).
 - **Traditional** appears as one small line on the answer side, only when
-  the taught entry's form differs (银行 → 銀行, but not 和).
-- **Meaning** is the first definition of the CC-CEDICT entry for the taught
-  reading:
+  the taught entry's form differs (银行 → 銀行, but not 和). Where several
+  traditional entries share the reading, the everyday one is chosen (后 →
+  後, not the "empress" entry 后; 家 → 家, not 傢).
+- **Meaning** comes from the CC-CEDICT entry for the taught reading:
+  - New character readings use the same selection as standalone words, with
+    the requested reading instead of the default. Original entries keep
+    name, spelling and sense boundaries that merged character definitions lose.
+    Only readings without an entry fall back to the character record.
+  - **Which entry.** A common-word entry comes before a proper name or
+    surname with the same sound, and before entries that are only notes
+    ("old variant of 和") or only onomatopoeic or classical senses.
+    苹果 teaches "apple", not "Apple (American tech company)". An entry
+    that only refers elsewhere ("see 似的", "variant of 欸") takes its
+    meaning from the entry it names.
+  - **Which senses.** The first sense that is not a note and not marked
+    literary, classical, archaic, dialect, Taiwan or Cantonese. If that
+    sense is 10 characters or shorter, the next sense is added, unless it
+    is a parenthetical note, repeats the first, or is longer than 30
+    characters: 是 "to be; correct; right; true".
   - Parenthetical notes are removed. If nothing would remain, the note is
-    kept ("completed action marker").
-  - Entries that are only notes are skipped ("old variant of 和").
-  - Surname entries are skipped.
-  - A common-word entry comes before a proper name with the same sound.
-  - [`curation/meanings.tsv`](../curation/meanings.tsv) replaces misleading
-    first senses, with cited evidence. 的 shows "particle marking possession
-    or description, as in 我的 'my' and 新的 'the new one'". 在 shows "at;
-    in; (before a verb) in the middle of doing" instead of "to exist; to be
-    alive".
+    kept ("completed action marker"). Inline references are reduced to
+    the simplified word (广东省, not 廣東省|广东省[Guang3 dong1 sheng3]).
+  - [`curation/meanings.tsv`](../curation/meanings.tsv) replaces
+    misleading senses for specific word and reading pairs, each row citing the CC-CEDICT
+    senses it draws on. 的 shows "particle marking possession or
+    description, as in 我的 'my' and 新的 'the new one'". 在 shows "at;
+    in; (before a verb) in the middle of doing" instead of "to exist; to
+    be alive". A row can also name the traditional form, which picks the
+    entry (后 → 後 "after; behind; later").
 - **All dictionary entries**, collapsed by default, lists every CC-CEDICT
-  reading, proper names and surnames included and labelled. 苹果 teaches
-  "apple" and still lists "Apple (American tech company)".
-- **Audio** uses the browser's speech, for whole words only:
-  - Only a mainland Mandarin voice (`zh-CN`) is used. Taiwan voices aren't
-    used, and Hong Kong voices speak Cantonese.
-  - A character with several readings is never spoken alone. 的 plays 真的
-    instead, labelled "🔊 真的".
-  - Without a voice, or for the 53 lesson words with no safe stand-in, the
-    card shows pinyin and no audio button.
+  reading, proper names and surnames included and labelled.
 
 ## What the app records
 
@@ -164,20 +261,87 @@ Three kinds of knowledge are kept apart. None is inferred from another.
 | Knowledge | Unit | Evidence |
 |---|---|---|
 | Pronunciation recall | Word and reading (不是 *bú shì*) | Lesson recognition; reading cards |
-| Vocabulary | Word and reading | "Do you know this word when you hear it?"; meaning cards |
-| Character reading | Character and reading (了 *le*) | Introduced by its lesson. First attempts at unlocked words are kept as evidence; choice cards follow in Phase 3. |
+| Vocabulary | Word and reading | The "New word to me" checkbox; meaning cards |
+| Character recognition | Character and reading (了 *le*) | Choice cards. First attempts at unlocked words are kept as further evidence. |
 
 A word made of introduced characters is not treated as known. It needs its
-own card and its own correct answers.
+own card and its own correct answers. A first attempt that is right tells
+the app the learner can probably read its characters in new words; the
+app keeps it as evidence for each of its character readings
+(`transferEvidence`), and starts the word's card with a quick check in 3
+days rather than tomorrow.
 
-**Introduced and mastered.**
-- **Introduced** means seen in a lesson or tried once.
-- A reading card counts as **mastered** once it has been answered correctly
-  at growing intervals until the next review is at least 16 days away.
-  That takes three spaced successes after the first day.
+That holds only for an independent attempt. A first attempt is marked
+`"primed": true` when any card in the last 30 minutes showed its
+pronunciation, by the same rule as for reading checks (see [Independent
+reading checks](#independent-reading-checks)): the lesson that unlocks it
+("You say 不 in: 不是 *bú shì*"), an earlier lesson of the sitting (不了 is
+an example of lesson 2 and unlocked by lesson 7),
+or, for a single character, a shown word that uses its reading (们 after
+lesson 41 shows 我们 *wǒmen*). A primed attempt counts neither as transfer
+evidence nor for the quick-check start, and the pilot report lists it
+separately. In the current lessons, 1,917 of the 3,146 unlocked words are
+primed by the lesson that unlocks them: 1,427 appear among its examples,
+and the other 490 are all the single-character words, whose reading the
+lesson has just shown. A single character is therefore never transfer
+evidence when tried straight after its lesson.
 
-This is an engineering definition for progress figures, not a measure of
+### Independent reading checks
+
+A reading check asks whether the learner can say a word unaided. Every
+card shows some pronunciations once answered (`model/exposure.ts`):
+
+| Card | Shows |
+|---|---|
+| Lesson | Its word and the "You say 不 in" examples, with pinyin. A placed lesson shows nothing. |
+| Reading, meaning | The word with its pinyin |
+| Choice | The word the character was asked in (logged as `context`), and the character's reading (看 *kàn* in 好看) |
+
+A word counts as shown when the word itself was, or, for a single
+character, when a shown word used that reading of it. The session uses
+this in three ways:
+
+- **Within a session**, reading cards come first, single characters
+  before longer words, so 点 is asked before 一点 shows it. A reading card
+  that an earlier reading card of the session would reveal waits for a later sitting.
+- **Across sessions in one sitting**, a reading check whose pronunciation
+  was shown in the last 30 minutes waits. A backlog split over two
+  sessions can end the first on a choice card for 看; starting again at
+  once no longer begins with "read 看". A written cue without pinyin does not prime other words in that cue.
+- **First attempts** shown in the last 30 minutes are marked primed (see
+  above).
+
+Held-back checks stay due and come back in the next sitting; the home
+screen says how many are waiting. Relearning (a missed word, or a lesson
+answered "Not yet") is never held back: repeating an answer just seen is
+its purpose. Thirty minutes is a heuristic for "the same sitting", the
+gap the pilot report also uses; a pronunciation seen earlier in the day,
+or on an earlier day, counts as spaced exposure, which the design accepts.
+
+**Vocabulary is asked, never inferred.** The reading card asks "New word to
+me" whenever the learner has not yet answered it for that word: on first
+attempts, and on the first quick check of a placed word, since placement
+says nothing about whether the learner knows the word by ear. Logs from
+an earlier version of placement contain a "known" answer for every placed
+word, written by the app in the same batch as the placed lesson. Replay
+leaves out a "known" answer with the same time stamp, word and reading as
+a placed lesson, so the next check asks; an answer the learner gave later
+is kept.
+
+**Progress figures** on the home screen:
+- **Introduced**: seen in a lesson or tried once.
+- **Recognized** (character readings): the choice card has been answered
+  correctly at growing intervals until the next review is at least 16 days
+  away.
+- **Mastered** (words): the same for the reading card. That takes three
+  spaced successes after the first day.
+
+These are engineering definitions for progress figures, not measures of
 long-term retention.
+
+**Retirement.** Once mastered, a choice card or meaning card is not
+reviewed again: the character and the word keep being met on reading
+cards, which stay on the schedule for good.
 
 **The review log** is the only source of truth. It is a list of events in
 the browser's local storage (`huiyi.events.v1`):
@@ -186,14 +350,48 @@ the browser's local storage (`huiyi.events.v1`):
 {"at": "2026-12-18T09:14:03Z", "kind": "lesson", "lesson": 7, "word": "不", "pinyin": "bu4", "readings": ["不|bu4"], "recognition": "not_yet"}
 {"at": "2026-12-18T09:14:03Z", "kind": "vocab", "word": "不", "pinyin": "bu4", "answer": "known"}
 {"at": "2026-12-18T09:14:20Z", "kind": "review", "card": "read", "word": "不是", "pinyin": "bu4 shi4", "answer": "got", "first": true}
+{"at": "2026-12-19T08:02:11Z", "kind": "review", "card": "choose", "word": "不", "pinyin": "bu4", "answer": "missed", "first": false, "chose": "在", "context": "不是"}
 ```
 
 All state is rebuilt by replaying the log, so the scheduler can change
-without losing history, and the log can be uploaded to a server later. A
-damaged log is reported and left untouched. The home screen can download
-the log or reset it.
+without losing history, and the log can be uploaded to a server later.
 
-**Scheduler (Phase 1).** A fixed ladder of intervals:
+- **Validation.** Before replay, every event is checked: its kind and
+  fields, a lesson number that is a positive whole number, words and
+  pinyin of the right form, and character readings written as `行|hang2`.
+  A damaged log is reported and left untouched, never replaced; if replay
+  still fails, the page reports that too rather than crashing.
+- **One tab saves** (`model/journal.ts`). Local storage cannot be updated
+  atomically: two tabs that each read the log, add an answer and write it
+  back can drop each other's answers, and two tabs could grade the same
+  due card. So one tab holds a Web Lock (`navigator.locks`) and is the
+  only one that can start sessions, place words or reset. Other tabs show
+  "HUIYI is open in another tab", follow the saved log, and take over
+  when the writing tab closes (the browser releases its lock, even after a
+  crash). Web Locks need a page served over HTTPS or from localhost; where
+  they are missing (the `--host` Wi-Fi setup, or an old browser), every
+  tab writes, a session open in one tab ends when another saves, and
+  saves made at the same moment can still overwrite each other.
+- **Failed saves.** If the browser refuses to save (storage full or
+  blocked), the page says so and keeps the answers pending; the next
+  answer saves them together with itself, in order. Until then they can be
+  downloaded. Closing the page loses pending answers.
+- **Curriculum revisions.** A rebuilt curriculum can renumber lessons or
+  correct a reading: fixing 结果 from *jiē* to *jié* shifted 277 lesson
+  numbers between two builds. The log is never rewritten. Before replay,
+  each lesson event is matched to the current lesson with the same anchor
+  word and reading, and keeps only the character readings still taught
+  (`model/curriculum.ts`). A lesson also counts as done when every reading
+  it teaches has been introduced. Cards for readings no longer taught stay
+  in the state but are never asked or counted. `node scripts/compat.ts OLD
+  NEW` (in `web/`) replays a learner who did every lesson of an earlier
+  export. Against the pre-correction export, all 1,646 lessons replay without repeats and every due choice can be shown.
+
+The home screen can download the log or reset it.
+
+## Scheduler
+
+A fixed ladder of intervals:
 
 | Answer | Next review |
 |---|---|
@@ -201,34 +399,216 @@ the log or reset it.
 | Close | Same step again, at least 1 day |
 | Missed | Back to learning, shown again later in the session |
 
-Phase 3 compares this with a scheduler that adapts each card's intervals.
+An anchor read correctly in its lesson, or an unlocked word read correctly
+at an independent first attempt, starts at the second step (3 days).
 
-## Placement (Phase 5)
+**Comparison with an adaptive scheduler.** `node scripts/simulate.ts`
+(in `web/`) runs simulated learners through the real session code on the
+real lessons for 120 days. Each card has a memory strength that decays
+between reviews and grows with spaced successes. The learner profiles,
+memory model and seconds per card are assumptions, not measurements, so
+the figures compare schedulers and settings; they do not predict real
+learners. The alternative scheduler is SM-2-like: each card has its own
+ease, lowered by Close and Missed, which multiplies its interval. The
+simulated learner answers as the app allows: Close only on reading cards,
+and a vocabulary answer with every first attempt.
 
-Heritage knowledge is uneven: a learner may read 饺子 but not 的确.
-Placement therefore never assigns a level:
+Mean of 5 seeds; "steady" figures are the mean over study days in the last
+30 days. Review accuracy is the share of scheduled reviews (relearning
+included, first attempts excluded) answered **Got it**; Close counts as not
+right, as in the pilot report.
 
-1. The learner taps the words they can read. The words are sampled from
-   every frequency band and from different kinds of word.
-2. A sample of the tapped words gets reading cards, which checks for
-   over-claiming.
-3. A confirmed word's lesson becomes a quick check instead of new material.
-   Words the learner didn't tap stay as normal lessons.
+| Learner | Scheduler | Lessons done | Readings recognized | Words mastered | Review accuracy | Steady minutes a day | Steady lessons a day | Longest day (minutes) |
+|---|---|---|---|---|---|---|---|---|
+| Typical | Ladder | 477 | 508 | 819 | 83.1% | 13.7 | 3.9 | 18.7 |
+| Typical | Adaptive | 479 | 498 | 759 | 83.4% | 13.5 | 4.1 | 18.1 |
+| Struggling | Ladder | 348 | 360 | 549 | 76.4% | 15.2 | 3.6 | 22.8 |
+| Struggling | Adaptive | 324 | 333 | 452 | 77.5% | 15.1 | 3.4 | 21.3 |
+| Strong | Ladder | 580 | 615 | 1,015 | 87.0% | 12.6 | 4.4 | 17.1 |
+| Strong | Adaptive | 576 | 602 | 972 | 86.7% | 12.6 | 4.3 | 17.5 |
 
-**Yes, test me** on each lesson card is the same mechanism, applied to one
-word at a time.
+The profiles study on 85%, 70% and 95% of days respectively. Both schedulers
+meet the 20-minute steady-state target. The ladder remains simpler and
+produces more simulated mastered words for all three profiles. The longest
+ladder day was 22.8 minutes. Actual session times remain a pilot question.
+
+## Sound clues
+
+Most characters combine a part that hints at the meaning with a part that
+gives the sound. 请, 清, 情 and 晴 all contain 青 *qīng* and are still
+read *qing* in some tone, so a learner who knows 青 can guess most of
+请's sound. In others the link has worn away: 地 *dì* and 池 *chí*
+contain 也 *yě*, which says nothing about their sound today.
+
+A lesson's answer side shows, for each new character with a useful link:
+
+```
+请 has 青 qīng (same syllable, other tone), like 情 清 taught earlier
+```
+
+**How it works** (`pipeline/families.py`):
+- The sound component comes from Make Me a Hanzi's etymology, which marks
+  a character as pictophonetic and names its phonetic part. A component
+  the export has no reading for (佥) gives no clue.
+- Each taught reading is labelled by how close it is to the component's
+  nearest reading: **same** (syllable and tone), **tone** (same syllable,
+  other tone: 们 *men* for 门 *mén*), **rhyme** (same final, other
+  initial: 精 *jīng* for 青 *qīng*) or **none**. Spelling conventions are
+  undone first, so *ye* and *de* don't rhyme (y is spelling, the finals
+  are *ie* and *e*), nor *zhi* and *ji* (the *i* after zh, ch, sh, r, z,
+  c and s is a different vowel).
+- A family is **reliable** when it has at least two taught members and at
+  least half of them are labelled same or tone. A same or tone link always
+  gets a clue (认 *rèn* from 人 *rén*, in a family of one); a rhyme gets one
+  only in a reliable family. The 也 family gets none.
+- The siblings listed are the family's other members, already taught,
+  with a useful link to the component reading the clue shows, labelled
+  against that reading. 若 has two readings: a clue for 惹 shows 若 *rě*,
+  so 诺 *nuò*, which rhymes with 若 *ruò*, is not listed with it.
+
+A phonetic must also appear in the simplified decomposition. For example,
+票 is visible in 標 but absent from 标. The source etymology remains intact.
+The clue generator excludes readings supported only by variants, references
+or missing definitions, plus reviewed obscure uses such as 甬 *tǒng*.
+It then recomputes reliability, labels and siblings.
+
+406 of the 1,870 readings have clues. The [agent-assisted evaluation](curriculum-review.md)
+records the provisional 48/50 on the original sample, and on a fresh
+seeded sample from 98 reliable families the corrected 50/50 with a
+conservative second review of 48/50 (继 and 袭 judged wrong; see
+Limitations). Neither constitutes human validation.
+The pre-pilot target is at least 45 correct families in 50 distinct, fully
+judged rows. Each requires correct labels and useful visible sound links.
+Run `python -m pipeline.evaluate_families` to summarize the recorded sample.
+
+## Lookalikes
+
+Choice cards are only a test of reading if the wrong options are
+plausible: telling 已 from 很 is easy, telling 已 from 己 is not. Each
+taught character has up to six lookalikes, ranked from Make Me a Hanzi's
+decompositions (`pipeline/lookalikes.py`):
+
+- Each character is split into its immediate parts (晴 = 日 + 青). Parts
+  are weighted by size, with two exceptions. A radical beside or above
+  the other part counts for less (讠 in 请), because the eye goes to the
+  larger, distinctive part: 根 and 银 are confused, 根 and 树 are not. An
+  enclosing frame counts for more than what it encloses (门 in 问).
+- Two characters score by the weighted overlap of their parts. Identical
+  structures with one part swapped score high (晴 睛), as does one
+  character containing the other plus a single stroke (大 太).
+- 22 simple pairs that decompositions cannot rank, such as 己 已 and 未 末,
+  are listed by hand in [`curation/lookalikes.tsv`](../curation/lookalikes.tsv)
+  and come first.
+
+**Evaluation** (`python -m pipeline.evaluate_lookalikes`). A separate set of
+123 commonly confused pairs, taken from 形近字 teaching lists and never
+read by the build, is tested in both directions: does the second
+character appear in the first's top 5?
+
+| Ranking | Pairs found in the top 5 (both directions, 246 trials) |
+|---|---|
+| HUIYI lookalikes | 75.2% (pair found in at least one direction: 79.7%) |
+| Nearest lessons (the earlier rule) | 0.0% |
+| Random taught characters | 0.3% |
+
+This is below the 80% target. Most misses are pairs that differ by a
+stroke inside a part (汤 场), ties broken by teaching order, and
+characters whose Make Me a Hanzi decomposition is incomplete (经 轻). The
+evaluation set was assembled by Claude from published lists and has not
+been checked by a person.
+
+## Placement
+
+Heritage knowledge is uneven: a learner may read 饺子 but not 的确, so
+placement never assigns a level or infers one word from another. Home
+offers it as "Skip the words you know" before the first lesson, and later
+as a link at the bottom.
+
+1. **Tap.** Screens of 12 lesson words, each screen from one frequency band
+   (lessons 1–100, 101–300, 301–600, 601–1,000, beyond), the bands in
+   turn and the words within a band in random order. The learner taps
+   the words they can read aloud. A band closes when fewer than a quarter
+   of a screen's words are tapped; tapping ends when every band is
+   closed, after 30 screens, or when the learner stops.
+2. **Check.** Up to 16 tapped words, spread over the bands, come back as
+   "How do you read it?" with four pinyin options, graded by the app.
+   Wrong options have as many syllables and differ only in tone where
+   possible. The alternatives in dictionary entries, character records and
+   reviewed same-sense variants are excluded from the wrong answers. A
+   word answered wrongly is never placed, and a band with
+   under 75% of its checks right is not trusted: none of its taps are
+   used.
+3. **Place.** Each remaining tapped word's lesson is recorded as placed
+   (`"recognition": "placed"`): its readings are introduced and its cards
+   start with a quick check, as for an anchor read correctly. Quick checks
+   are spread at 20 a day from day 3. Placed lessons don't use the day's
+   lesson allowance, and untapped words stay ordinary lessons. Nothing is
+   recorded about vocabulary: the first quick check asks "New word to me".
+
+A placed word is not skipped for good. Missing its quick check sends it
+back to learning like any other card. Answering **Yes** to "Did you read
+it right?" on a lesson card does the same for one word at a time.
+
+**Simulation** (`node scripts/placement.ts` in `web/`). Simulated learners
+know a set of lesson words; they tap a known word 97% of the time, pick
+its pinyin correctly 95% of the time, and guess the pinyin of a word they
+don't know (1 in 4). The over-claimer also taps 60% of the words they
+don't know. Mean of 5 seeds on the real lessons; minutes assume 20
+seconds a screen and 8 a check.
+
+| Learner | Words known | Words shown | Known words shown | Placed | Placed but not known | Minutes |
+|---|---|---|---|---|---|---|
+| Beginner | 0 | 60 | 0 | 0 | 0 | 1.7 |
+| Knows only food words | 22 | 60 | 1 | 0 | 0 | 1.7 |
+| Uneven, fading with rarity | 446 | 352 | 223 | 216 | 0 | 12.1 |
+| Strong | 1,193 | 360 | 296 | 287 | 0 | 12.1 |
+| Gaps in common words | 872 | 360 | 227 | 184 | 0 | 12.1 |
+| Over-claimer | 137 | 360 | 53 | 56 | 22 | 12.1 |
+
+Honest learners have no unknown word placed. The over-claimer has 22
+words placed that they cannot read, down from 44 with 12 checks.
+
+**Recovery.** The same script then runs seven days of real sessions after
+placement, studied daily. The learner misses the first reading card of
+each word placed wrongly and answers everything else right. Over the five
+seeds, all 111 wrongly placed words came back within the seven days, and
+all 111 were asked again after the miss. None came back within 30 minutes
+of any card (lesson, reading, meaning or choice) showing its pronunciation. 36 had been shown on an earlier
+day (the simulated learner studies once a day): spaced exposure, which
+the design accepts, not a just-revealed answer. Recovery still depends on the learner admitting
+the miss: reading cards are self-graded. A learner whose knowledge is scattered thinly (the food
+words) places almost nothing: sampling cannot find 22 words among 1,646,
+and those lessons are passed with one **Yes** each when they come up.
+Placement covers only what it shows, at most 360 words; a strong
+learner's remaining known words are found the same way, one lesson at a
+time. **Awaiting a try-out** by a person (roadmap Phase 5).
+
+## Pages
+
+Besides sessions, the app has pages reached by their address, so it stays
+a set of static files:
+
+| Page | Address | Contents |
+|---|---|---|
+| Search | `#/search?q=` | Words by characters, traditional form, a common misspelling (自已 → 自己, from the export's redirects), pinyin with or without tones (*yinhang*, *yin2hang2*) or a whole English word in the meaning |
+| Word | `#/word/银行` | The word's pinyin, meaning and entries; the lesson that teaches or unlocks it; the learner's status; each character, linked |
+| Character | `#/character/行` | Every reading with its meaning, lesson and words; sound clue; lookalikes |
+| About | `#/about` | What HUIYI is, where progress is kept, keyboard shortcuts, data sources and their licenses |
+| Placement | `#/placement` | See [Placement](#placement) |
 
 ## Data for the app
 
 `python -m pipeline.mvp` reads the export (`words.json`,
-`characters.json`) and the curated meanings, and writes to
-`data/build/mvp/` together with the license files:
+`characters.json`, `hanzi_components.json`, `redirects.json`) and the
+curation files (`meanings.tsv`, `lookalikes.tsv`), and writes
+to `data/build/mvp/` together with the license files:
 
 | File | Contents |
 |---|---|
 | `lessons.json` | For each lesson: its number, anchor word and reading, new character readings, "you say it in" words and unlocked words |
-| `lesson_words.json` | Every word a lesson uses, plus audio stand-ins. Each has its simplified and traditional forms, lexical and display pinyin, meaning, all dictionary entries, character readings, rank, `depends_on_g2pw` and the audio choice (`word`, `via:真的` or `none`). |
-| `lesson_characters.json` | Each taught character, with every reading, its meaning and the lesson that teaches it |
+| `lesson_words.json` | Forms, lexical and display pinyin, meaning, dictionary entries, character readings, rank, `depends_on_g2pw`, optional unpronounced `context` and accepted `alternatives` |
+| `lesson_characters.json` | Each taught character, with every reading, its meaning, the lesson that teaches it and its sound clue (`sound`), and the character's lookalikes (`similar`) |
+| `redirects.json` | Misspellings that lead to a lesson word, for search (自已 → 自己) |
 | `mvp_info.json` | Settings, counts (including why top words were left out), the dependency check result, and hashes of inputs, code and outputs |
 
 The output is reproducible: the same inputs and code give byte-identical
@@ -241,46 +621,59 @@ g2pW-dependent top words are, so the setting removes nothing extra today.
 It guards every other way a word could get into these files. `words.json`
 itself is never filtered.
 
+The check covers all anchors, examples and unlocks in `lesson_words.json`.
+
+**Redirect spellings** (`redirects.json`) map a spelling to the word it
+stands for, with no pronunciation. One of them, 着名, also coincides with
+a g2pW-dependent export word.
+
 **Other checks**, any of which stops the step:
 - Every word used is eligible.
 - Each reading is taught once, by a lesson whose word uses it.
 - Each unlocked word becomes readable exactly at its lesson.
-- Audio stand-ins exist.
+- Every word and taught character reading has a nonempty short gloss free of unresolved reference notation. A character taught separately and in a word has consistent glosses for the same reading.
 - No proper-name reading is taught where a common word has the same sound.
 - Stored pinyin keeps dictionary tones.
-- Every curated meaning matches a real reading.
+- Every curated meaning matches a real reading, and its traditional form,
+  if given, matches an entry.
 
-## First 10 lessons
+## First 30 lessons
 
-| # | Anchor | Pinyin | Meaning on the card | You say it in | Audio | Unlocks |
-|---|---|---|---|---|---|---|
-| 1 | 的 | de | particle marking possession or description, as in 我的 "my" and 新的 "the new one" | 真的 · 的话 · 别的 | 真的 | |
-| 2 | 了 | le | completed action marker | 为了 · 除了 · 不了 | 为了 | |
-| 3 | 我 | wǒ | I; me; my | 我们 · 我国 · 自我 | word | |
-| 4 | 是 | shì | to be | 不是 · 就是 · 但是 | word | |
-| 5 | 你 | nǐ | you | 你们 · 你好 | word | |
-| 6 | 在 | zài | at; in; (before a verb) in the middle of doing | 现在 · 存在 · 正在 | word | |
-| 7 | 不 | bù | no; not so | 不是 · 不会 · 不能 | word | 不是 *bú shì* · 是不是 *shì bu shì* · 不了 *bù le* |
-| 8 | 和 | hé | and; together with; with | 和平 · 和谐 | 和平 | |
-| 9 | 就 | jiù | in that case; then | 就是 · 就算 · 就要 | word | 就是 *jiù shì* |
-| 10 | 有 | yǒu | to have; there is | 没有 · 还有 · 只有 | word | |
-
-The first lessons are very common grammatical characters that the learner
-already says every day. Frequency order puts them first because they make
-up most real text. The "you say it in" line links each one to words the
-learner knows.
+See the [agent-assisted review of each generated lesson](curriculum-review.md#opening-lessons).
+Written frequency is a proxy for familiarity. Ask pilot participants which
+examples they use in conversation, particularly 与, and which constructions
+help them read unfamiliar words.
 
 ## Limitations
 
-- **Meanings:** CC-CEDICT's first sense is sometimes not the everyday one,
-  and only 的 and 在 have reviewed overrides so far. For example, 不过
-  shows "only" rather than "but; however". The meanings of the most
-  frequent anchors are reviewed in Phase 2.
-- **Audio** quality depends on the device's voice. Multi-character words
-  are spoken as written, so a voice can still misread a polyphonic
-  character inside a word. Listening checks come in Phase 4c.
+- **Meanings.** Automated checks verify form and consistency. A valid dictionary sense can still be wrong in context. The review targeted the opening lessons and flagged glosses, so errors may remain in the long tail.
+- **Reading variants.** Selected ambiguous words have written cues and selected colloquial or regional readings are acknowledged. Dictionary coverage is incomplete. The app relies on self-grading for spoken answers.
+- **Sound clues** trust Make Me a Hanzi's phonetic labels. Two sampled
+  clues rest on labels the historical forms do not support: 继 *jì* with
+  米 *mǐ* (米 comes from the simplified 㡭 of 繼) and 袭 *xí* with 衣 *yī*
+  (衣 is the meaning component of 襲). The rhymes are real but
+  coincidental. The rules are unchanged; other such labels may exist
+  outside the sample.
+- **Lookalikes** find 75% of the evaluation pairs in the top 5, below the
+  80% target; a choice card's wrong options are then partly ordinary
+  characters of similar frequency, which makes it easier.
+- **Placement** relies on the learner's honesty in tapping. Its check
+  catches heavy over-claiming, but not all of it. The quick checks that
+  follow are self-graded, so they catch the rest only if the learner
+  reports a miss.
+- **Independent reading checks** rest on a 30-minute window: a
+  pronunciation seen earlier counts as spaced exposure, though the
+  learner may remember it. A multi-character word counts as shown only
+  when the word itself was, not when each of its characters was shown in
+  other words. Choice cards logged before `context` was recorded count as
+  showing only the character's reading.
+- **Two tabs** are kept from overwriting each other only where the browser
+  has Web Locks (HTTPS or localhost). Answers that failed to save are
+  lost if the page is closed before a later save succeeds.
 - **Self-grading:** reading and meaning cards rely on honest
-  self-assessment. Only choice cards (Phase 3) are graded by the app.
+  self-assessment. Only choice cards are graded by the app.
+- **Session-length figures** come from a simulation with assumed learner
+  behaviour and seconds per card. The pilot will show real figures.
 - **Progress is stored per browser.** Clearing site data deletes it unless
   it has been downloaded first.
 - **Sentence-only words** such as 一场 are not taught until HUIYI has

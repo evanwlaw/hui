@@ -1,9 +1,9 @@
 // Helpers for tests: the real-data sample and events built from it.
 
 import sample from './fixtures/sample.json'
-import type { LearnerEvent, Recognition, Vocabulary } from './learner'
-import type { Grade } from './scheduler'
-import { indexData, readingKey, type AppData, type Lesson, type LessonCharacter, type LessonWord } from './types'
+import type { LearnerEvent, Recognition, Vocabulary } from './learner.ts'
+import type { Grade } from './scheduler.ts'
+import { indexData, readingKey, type AppData, type Lesson, type LessonCharacter, type LessonWord } from './types.ts'
 
 export const DATA: AppData = indexData(
   sample.lessons as Lesson[],

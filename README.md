@@ -17,7 +17,7 @@ flowchart LR
 
 ## Running the app locally
 
-The browser prototype lives in `web/` and needs Python 3.12 and Node.js.
+The browser app lives in `web/` and needs Python 3.12 and Node.js.
 Progress is stored in your browser.
 
 ```bash
@@ -31,8 +31,23 @@ Then open the address Vite prints (usually http://localhost:5173).
 
 Tests: `pytest` for the pipeline. In `web/`, `npm test` runs the learning
 logic tests and `npm run e2e` runs the browser tests; the first time, run
-`npx playwright install chromium`. See the [learning design](docs/learning-design.md)
-and the [roadmap](docs/roadmap.md).
+`npx playwright install chromium`.
+
+Evaluations, each described in the [learning
+design](docs/learning-design.md):
+
+| Command | What it measures |
+|---|---|
+| `python -m pipeline.evaluate_order` | Lesson order against character-frequency order |
+| `python -m pipeline.evaluate_lookalikes` | Lookalike ranking against hand-picked confusable pairs |
+| `python -m pipeline.evaluate_families` | Agent-assisted judgments of sampled sound families (`sample` draws the sample) |
+| `node scripts/simulate.ts` (in `web/`) | Daily review load for simulated learners |
+| `node scripts/placement.ts` (in `web/`) | Placement for simulated learners with uneven knowledge |
+| `npm run size` (in `web/`, after `npm run build`) | Download size against its budget |
+| `npm run pilot -- FILES` (in `web/`) | Pilot figures from learners' progress files ([pilot guide](docs/pilot.md)) |
+| `node scripts/compat.ts OLD_MVP` (in `web/`) | Whether progress from an earlier export replays against the current one |
+
+See the [curriculum evaluation](docs/curriculum-review.md) and [roadmap](docs/roadmap.md).
 
 ## License
 

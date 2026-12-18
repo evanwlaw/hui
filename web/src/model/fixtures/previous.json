@@ -1,0 +1,1812 @@
+{
+ "note": "Lesson records of the previous curriculum (commit f19cada, rebuilt from the same raw data) and the current records they collide with. Used by curriculum.test.ts.",
+ "previous": [
+  {
+   "number": 240,
+   "word": "结果",
+   "pinyin": "jie1 guo3",
+   "new": [
+    {
+     "character": "结",
+     "pinyin": "jie1"
+    }
+   ]
+  },
+  {
+   "number": 406,
+   "word": "重点",
+   "pinyin": "chong2 dian3",
+   "new": [
+    {
+     "character": "重",
+     "pinyin": "chong2"
+    }
+   ]
+  },
+  {
+   "number": 407,
+   "word": "推荐",
+   "pinyin": "tui1 jian4",
+   "new": [
+    {
+     "character": "推",
+     "pinyin": "tui1"
+    },
+    {
+     "character": "荐",
+     "pinyin": "jian4"
+    }
+   ]
+  },
+  {
+   "number": 563,
+   "word": "教授",
+   "pinyin": "jiao1 shou4",
+   "new": [
+    {
+     "character": "教",
+     "pinyin": "jiao1"
+    },
+    {
+     "character": "授",
+     "pinyin": "shou4"
+    }
+   ]
+  },
+  {
+   "number": 955,
+   "word": "便宜",
+   "pinyin": "bian4 yi2",
+   "new": [
+    {
+     "character": "宜",
+     "pinyin": "yi2"
+    }
+   ]
+  },
+  {
+   "number": 1568,
+   "word": "甚",
+   "pinyin": "shen2",
+   "new": [
+    {
+     "character": "甚",
+     "pinyin": "shen2"
+    }
+   ]
+  }
+ ],
+ "current": {
+  "lessons": [
+   {
+    "number": 240,
+    "word": "结果",
+    "pinyin": "jie2 guo3",
+    "new": [
+     {
+      "character": "结",
+      "pinyin": "jie2"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "结",
+      "pinyin": "jie2",
+      "words": [
+       "结婚",
+       "结构",
+       "结束"
+      ]
+     }
+    ],
+    "unlocks": []
+   },
+   {
+    "number": 406,
+    "word": "推荐",
+    "pinyin": "tui1 jian4",
+    "new": [
+     {
+      "character": "推",
+      "pinyin": "tui1"
+     },
+     {
+      "character": "荐",
+      "pinyin": "jian4"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "推",
+      "pinyin": "tui1",
+      "words": [
+       "推出",
+       "推进",
+       "推动"
+      ]
+     },
+     {
+      "character": "荐",
+      "pinyin": "jian4",
+      "words": []
+     }
+    ],
+    "unlocks": [
+     "推出",
+     "推进",
+     "推动",
+     "推",
+     "推行"
+    ]
+   },
+   {
+    "number": 407,
+    "word": "左右",
+    "pinyin": "zuo3 you4",
+    "new": [
+     {
+      "character": "左",
+      "pinyin": "zuo3"
+     },
+     {
+      "character": "右",
+      "pinyin": "you4"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "左",
+      "pinyin": "zuo3",
+      "words": [
+       "左边"
+      ]
+     },
+     {
+      "character": "右",
+      "pinyin": "you4",
+      "words": [
+       "右边"
+      ]
+     }
+    ],
+    "unlocks": [
+     "左",
+     "右"
+    ]
+   },
+   {
+    "number": 537,
+    "word": "重新",
+    "pinyin": "chong2 xin1",
+    "new": [
+     {
+      "character": "重",
+      "pinyin": "chong2"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "重",
+      "pinyin": "chong2",
+      "words": [
+       "重庆",
+       "重复",
+       "重组"
+      ]
+     }
+    ],
+    "unlocks": [
+     "重组",
+     "重建"
+    ]
+   },
+   {
+    "number": 563,
+    "word": "教授",
+    "pinyin": "jiao4 shou4",
+    "new": [
+     {
+      "character": "授",
+      "pinyin": "shou4"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "授",
+      "pinyin": "shou4",
+      "words": [
+       "授权"
+      ]
+     }
+    ],
+    "unlocks": []
+   },
+   {
+    "number": 955,
+    "word": "便宜",
+    "pinyin": "pian2 yi5",
+    "new": [
+     {
+      "character": "便",
+      "pinyin": "pian2"
+     },
+     {
+      "character": "宜",
+      "pinyin": "yi2"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "便",
+      "pinyin": "pian2",
+      "words": []
+     },
+     {
+      "character": "宜",
+      "pinyin": "yi2",
+      "words": [
+       "不宜",
+       "事宜"
+      ]
+     }
+    ],
+    "unlocks": [
+     "不宜",
+     "事宜"
+    ]
+   },
+   {
+    "number": 1504,
+    "word": "教会",
+    "pinyin": "jiao1 hui4",
+    "new": [
+     {
+      "character": "教",
+      "pinyin": "jiao1"
+     }
+    ],
+    "say_it_in": [
+     {
+      "character": "教",
+      "pinyin": "jiao1",
+      "words": []
+     }
+    ],
+    "unlocks": []
+   }
+  ],
+  "words": [
+   {
+    "simplified": "不宜",
+    "traditional": "",
+    "pinyin": "bu4 yi2",
+    "display": "bù yí",
+    "meaning": "not suitable",
+    "character_readings": [
+     "bu4",
+     "yi2"
+    ],
+    "frequency_rank": 4571,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "bu4 yi2",
+      "display": "bù yí",
+      "traditional": "不宜",
+      "definitions": [
+       "not suitable",
+       "inadvisable",
+       "inappropriate"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "事宜",
+    "traditional": "",
+    "pinyin": "shi4 yi2",
+    "display": "shì yí",
+    "meaning": "matters; arrangements",
+    "character_readings": [
+     "shi4",
+     "yi2"
+    ],
+    "frequency_rank": 4965,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "shi4 yi2",
+      "display": "shì yí",
+      "traditional": "事宜",
+      "definitions": [
+       "matters",
+       "arrangements"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "便宜",
+    "traditional": "",
+    "pinyin": "pian2 yi5",
+    "display": "pián yi",
+    "meaning": "cheap; inexpensive",
+    "character_readings": [
+     "pian2",
+     "yi2"
+    ],
+    "frequency_rank": 2021,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "pian2 yi5",
+      "display": "pián yi",
+      "traditional": "便宜",
+      "definitions": [
+       "cheap; inexpensive",
+       "a petty advantage",
+       "to let sb off lightly"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "bian4 yi2",
+      "display": "biàn yí",
+      "traditional": "便宜",
+      "definitions": [
+       "convenient"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "右",
+    "traditional": "",
+    "pinyin": "you4",
+    "display": "yòu",
+    "meaning": "right; right-hand side",
+    "character_readings": [
+     "you4"
+    ],
+    "frequency_rank": 3500,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "you4",
+      "display": "yòu",
+      "traditional": "右",
+      "definitions": [
+       "(bound form) right; right-hand side",
+       "(bound form) (politics) right of center",
+       "(bound form) (old) west",
+       "(literary) the right side as the side of precedence"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "右边",
+    "traditional": "右邊",
+    "pinyin": "you4 bian5",
+    "display": "yòu bian",
+    "meaning": "right side",
+    "character_readings": [
+     "you4",
+     "bian5"
+    ],
+    "frequency_rank": 4452,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "you4 bian5",
+      "display": "yòu bian",
+      "traditional": "右邊",
+      "definitions": [
+       "right side",
+       "right, to the right"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "左",
+    "traditional": "",
+    "pinyin": "zuo3",
+    "display": "zuǒ",
+    "meaning": "left; the Left",
+    "character_readings": [
+     "zuo3"
+    ],
+    "frequency_rank": 3479,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "Zuo3",
+      "display": "Zuǒ",
+      "traditional": "左",
+      "definitions": [
+       "surname Zuo"
+      ],
+      "proper_name": true,
+      "is_surname": true
+     },
+     {
+      "pinyin": "zuo3",
+      "display": "zuǒ",
+      "traditional": "左",
+      "definitions": [
+       "left",
+       "the Left (politics)",
+       "east",
+       "unorthodox",
+       "queer",
+       "wrong",
+       "differing",
+       "opposite",
+       "variant of 佐[zuo3]"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "左右",
+    "traditional": "",
+    "pinyin": "zuo3 you4",
+    "display": "zuǒ yòu",
+    "meaning": "left and right",
+    "character_readings": [
+     "zuo3",
+     "you4"
+    ],
+    "frequency_rank": 593,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "zuo3 you4",
+      "display": "zuǒ yòu",
+      "traditional": "左右",
+      "definitions": [
+       "left and right",
+       "nearby",
+       "approximately",
+       "attendant",
+       "to control",
+       "to influence"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "左边",
+    "traditional": "左邊",
+    "pinyin": "zuo3 bian5",
+    "display": "zuǒ bian",
+    "meaning": "left; the left side",
+    "character_readings": [
+     "zuo3",
+     "bian5"
+    ],
+    "frequency_rank": 4457,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "zuo3 bian5",
+      "display": "zuǒ bian",
+      "traditional": "左邊",
+      "definitions": [
+       "left",
+       "the left side",
+       "to the left of"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "授权",
+    "traditional": "授權",
+    "pinyin": "shou4 quan2",
+    "display": "shòu quán",
+    "meaning": "to authorize",
+    "character_readings": [
+     "shou4",
+     "quan2"
+    ],
+    "frequency_rank": 2081,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "shou4 quan2",
+      "display": "shòu quán",
+      "traditional": "授權",
+      "definitions": [
+       "to authorize"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "推",
+    "traditional": "",
+    "pinyin": "tui1",
+    "display": "tuī",
+    "meaning": "to push; to cut",
+    "character_readings": [
+     "tui1"
+    ],
+    "frequency_rank": 2263,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "tui1",
+      "display": "tuī",
+      "traditional": "推",
+      "definitions": [
+       "to push",
+       "to cut",
+       "to refuse",
+       "to reject",
+       "to decline",
+       "to shirk (responsibility)",
+       "to put off",
+       "to delay",
+       "to push forward",
+       "to nominate",
+       "to elect",
+       "massage"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "推出",
+    "traditional": "",
+    "pinyin": "tui1 chu1",
+    "display": "tuī chū",
+    "meaning": "to push out",
+    "character_readings": [
+     "tui1",
+     "chu1"
+    ],
+    "frequency_rank": 1009,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "tui1 chu1",
+      "display": "tuī chū",
+      "traditional": "推出",
+      "definitions": [
+       "to push out",
+       "to release",
+       "to launch",
+       "to publish",
+       "to recommend"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "推动",
+    "traditional": "推動",
+    "pinyin": "tui1 dong4",
+    "display": "tuī dòng",
+    "meaning": "to push; to promote; to give impetus to",
+    "character_readings": [
+     "tui1",
+     "dong4"
+    ],
+    "frequency_rank": 1893,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "tui1 dong4",
+      "display": "tuī dòng",
+      "traditional": "推動",
+      "definitions": [
+       "to push (e.g. for acceptance of a plan); to promote; to give impetus to"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "推荐",
+    "traditional": "推薦",
+    "pinyin": "tui1 jian4",
+    "display": "tuī jiàn",
+    "meaning": "to recommend",
+    "character_readings": [
+     "tui1",
+     "jian4"
+    ],
+    "frequency_rank": 591,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "tui1 jian4",
+      "display": "tuī jiàn",
+      "traditional": "推薦",
+      "definitions": [
+       "to recommend"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "推行",
+    "traditional": "",
+    "pinyin": "tui1 xing2",
+    "display": "tuī xíng",
+    "meaning": "to implement; to carry out; to introduce",
+    "character_readings": [
+     "tui1",
+     "xing2"
+    ],
+    "frequency_rank": 4132,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "tui1 xing2",
+      "display": "tuī xíng",
+      "traditional": "推行",
+      "definitions": [
+       "to implement; to carry out; to introduce (a policy, system, reform etc)",
+       "to promote; to advance (the practice of an art form, the use of a language etc)",
+       "to push along (a bicycle etc while walking)"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "推进",
+    "traditional": "推進",
+    "pinyin": "tui1 jin4",
+    "display": "tuī jìn",
+    "meaning": "to impel; to carry forward",
+    "character_readings": [
+     "tui1",
+     "jin4"
+    ],
+    "frequency_rank": 1788,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "tui1 jin4",
+      "display": "tuī jìn",
+      "traditional": "推進",
+      "definitions": [
+       "to impel",
+       "to carry forward",
+       "to push on",
+       "to advance",
+       "to drive forward"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "教会",
+    "traditional": "教會",
+    "pinyin": "jiao1 hui4",
+    "display": "jiāo huì",
+    "meaning": "to show; to teach",
+    "character_readings": [
+     "jiao1",
+     "hui4"
+    ],
+    "frequency_rank": 4303,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "jiao1 hui4",
+      "display": "jiāo huì",
+      "traditional": "教會",
+      "definitions": [
+       "to show",
+       "to teach"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "jiao4 hui4",
+      "display": "jiào huì",
+      "traditional": "教會",
+      "definitions": [
+       "Christian church"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "教授",
+    "traditional": "",
+    "pinyin": "jiao4 shou4",
+    "display": "jiào shòu",
+    "meaning": "professor",
+    "character_readings": [
+     "jiao4",
+     "shou4"
+    ],
+    "frequency_rank": 937,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "jiao4 shou4",
+      "display": "jiào shòu",
+      "traditional": "教授",
+      "definitions": [
+       "professor"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "jiao1 shou4",
+      "display": "jiāo shòu",
+      "traditional": "教授",
+      "definitions": [
+       "to teach (a subject)"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "甚",
+    "traditional": "",
+    "pinyin": "shen4",
+    "display": "shèn",
+    "meaning": "very; extremely; excessive",
+    "character_readings": [
+     "shen4"
+    ],
+    "frequency_rank": 4597,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "shen4",
+      "display": "shèn",
+      "traditional": "甚",
+      "definitions": [
+       "excessive; undue",
+       "to exceed; to be more than",
+       "very; extremely",
+       "(dialect) what; whatever (Taiwan pr. [shen2])"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "shen2",
+      "display": "shén",
+      "traditional": "甚",
+      "definitions": [
+       "variant of 什[shen2]"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "结婚",
+    "traditional": "結婚",
+    "pinyin": "jie2 hun1",
+    "display": "jié hūn",
+    "meaning": "to marry; to get married",
+    "character_readings": [
+     "jie2",
+     "hun1"
+    ],
+    "frequency_rank": 504,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "jie2 hun1",
+      "display": "jié hūn",
+      "traditional": "結婚",
+      "definitions": [
+       "to marry; to get married"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "结束",
+    "traditional": "結束",
+    "pinyin": "jie2 shu4",
+    "display": "jié shù",
+    "meaning": "to end; to finish; to conclude",
+    "character_readings": [
+     "jie2",
+     "shu4"
+    ],
+    "frequency_rank": 641,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "jie2 shu4",
+      "display": "jié shù",
+      "traditional": "結束",
+      "definitions": [
+       "to end; to finish; to conclude"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "结构",
+    "traditional": "結構",
+    "pinyin": "jie2 gou4",
+    "display": "jié gòu",
+    "meaning": "structure; composition",
+    "character_readings": [
+     "jie2",
+     "gou4"
+    ],
+    "frequency_rank": 552,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "jie2 gou4",
+      "display": "jié gòu",
+      "traditional": "結構",
+      "definitions": [
+       "structure",
+       "composition",
+       "makeup",
+       "architecture",
+       "CL:座[zuo4],個|个[ge4]"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "结果",
+    "traditional": "結果",
+    "pinyin": "jie2 guo3",
+    "display": "jié guǒ",
+    "meaning": "outcome; result; consequence",
+    "character_readings": [
+     "jie2",
+     "guo3"
+    ],
+    "frequency_rank": 318,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "jie2 guo3",
+      "display": "jié guǒ",
+      "traditional": "結果",
+      "definitions": [
+       "outcome; result; consequence",
+       "in the end; as a result",
+       "to kill; to dispatch"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "jie1 guo3",
+      "display": "jiē guǒ",
+      "traditional": "結果",
+      "definitions": [
+       "to bear fruit"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "重复",
+    "traditional": "重複",
+    "pinyin": "chong2 fu4",
+    "display": "chóng fù",
+    "meaning": "to repeat; to duplicate",
+    "character_readings": [
+     "chong2",
+     "fu4"
+    ],
+    "frequency_rank": 2605,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "chong2 fu4",
+      "display": "chóng fù",
+      "traditional": "重複",
+      "definitions": [
+       "to repeat",
+       "to duplicate",
+       "CL:個|个[ge4]"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "chong2 fu4",
+      "display": "chóng fù",
+      "traditional": "重覆",
+      "definitions": [
+       "variant of 重複|重复[chong2 fu4]"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "重庆",
+    "traditional": "重慶",
+    "pinyin": "Chong2 qing4",
+    "display": "Chóng qìng",
+    "meaning": "Chongqing municipality",
+    "character_readings": [
+     "chong2",
+     "qing4"
+    ],
+    "frequency_rank": 1103,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "Chong2 qing4",
+      "display": "Chóng qìng",
+      "traditional": "重慶",
+      "definitions": [
+       "Chongqing municipality (short name 渝[Yu2])"
+      ],
+      "proper_name": true,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "重建",
+    "traditional": "",
+    "pinyin": "chong2 jian4",
+    "display": "chóng jiàn",
+    "meaning": "to rebuild; to reconstruct; to reestablish",
+    "character_readings": [
+     "chong2",
+     "jian4"
+    ],
+    "frequency_rank": 4698,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "chong2 jian4",
+      "display": "chóng jiàn",
+      "traditional": "重建",
+      "definitions": [
+       "to rebuild; to reconstruct; to reestablish"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "重新",
+    "traditional": "",
+    "pinyin": "chong2 xin1",
+    "display": "chóng xīn",
+    "meaning": "again; once more; re-",
+    "character_readings": [
+     "chong2",
+     "xin1"
+    ],
+    "frequency_rank": 883,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "chong2 xin1",
+      "display": "chóng xīn",
+      "traditional": "重新",
+      "definitions": [
+       "again; once more; re-"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "重点",
+    "traditional": "重點",
+    "pinyin": "zhong4 dian3",
+    "display": "zhòng diǎn",
+    "meaning": "important point; main point; focus",
+    "character_readings": [
+     "zhong4",
+     "dian3"
+    ],
+    "frequency_rank": 590,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "zhong4 dian3",
+      "display": "zhòng diǎn",
+      "traditional": "重點",
+      "definitions": [
+       "important point; main point; focus",
+       "key (project etc)",
+       "to focus on; to put the emphasis on"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     },
+     {
+      "pinyin": "chong2 dian3",
+      "display": "chóng diǎn",
+      "traditional": "重點",
+      "definitions": [
+       "to recount (e.g. results of election)",
+       "to re-evaluate"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   },
+   {
+    "simplified": "重组",
+    "traditional": "重組",
+    "pinyin": "chong2 zu3",
+    "display": "chóng zǔ",
+    "meaning": "to reorganize; to recombine; to restructure",
+    "character_readings": [
+     "chong2",
+     "zu3"
+    ],
+    "frequency_rank": 3679,
+    "depends_on_g2pw": false,
+    "entries": [
+     {
+      "pinyin": "chong2 zu3",
+      "display": "chóng zǔ",
+      "traditional": "重組",
+      "definitions": [
+       "to reorganize; to recombine; to restructure"
+      ],
+      "proper_name": false,
+      "is_surname": false
+     }
+    ]
+   }
+  ],
+  "characters": [
+   {
+    "simplified": "事",
+    "traditional": [
+     "事"
+    ],
+    "similar": [
+     "日",
+     "曰",
+     "或",
+     "争",
+     "善"
+    ],
+    "readings": [
+     {
+      "pinyin": "shi4",
+      "display": "shì",
+      "meaning": "matter; thing",
+      "lesson": 138
+     }
+    ]
+   },
+   {
+    "simplified": "便",
+    "traditional": [
+     "便"
+    ],
+    "similar": [
+     "更",
+     "硬",
+     "气",
+     "传",
+     "什",
+     "但"
+    ],
+    "readings": [
+     {
+      "pinyin": "bian4",
+      "display": "biàn",
+      "meaning": "plain; informal",
+      "lesson": 378
+     },
+     {
+      "pinyin": "pian2",
+      "display": "pián",
+      "meaning": "used in 便宜",
+      "lesson": 955
+     }
+    ]
+   },
+   {
+    "simplified": "出",
+    "traditional": [
+     "出",
+     "齣"
+    ],
+    "similar": [
+     "础",
+     "击",
+     "山",
+     "函"
+    ],
+    "readings": [
+     {
+      "pinyin": "chu1",
+      "display": "chū",
+      "meaning": "to go out; to come out",
+      "lesson": 132
+     }
+    ]
+   },
+   {
+    "simplified": "动",
+    "traditional": [
+     "動"
+    ],
+    "similar": [
+     "云",
+     "魂",
+     "会",
+     "男",
+     "历",
+     "务"
+    ],
+    "readings": [
+     {
+      "pinyin": "dong4",
+      "display": "dòng",
+      "meaning": "to move; to set in movement",
+      "lesson": 193
+     }
+    ]
+   },
+   {
+    "simplified": "右",
+    "traditional": [
+     "右"
+    ],
+    "similar": [
+     "后",
+     "司",
+     "向",
+     "足",
+     "若",
+     "佑"
+    ],
+    "readings": [
+     {
+      "pinyin": "you4",
+      "display": "yòu",
+      "meaning": "right; right-hand side",
+      "lesson": 407
+     }
+    ]
+   },
+   {
+    "simplified": "复",
+    "traditional": [
+     "復",
+     "複",
+     "覆"
+    ],
+    "similar": [
+     "傻",
+     "白",
+     "气",
+     "春"
+    ],
+    "readings": [
+     {
+      "pinyin": "fu4",
+      "display": "fù",
+      "meaning": "to go and return",
+      "lesson": 548
+     }
+    ]
+   },
+   {
+    "simplified": "婚",
+    "traditional": [
+     "婚"
+    ],
+    "similar": [
+     "女",
+     "好",
+     "她",
+     "要",
+     "如",
+     "始"
+    ],
+    "readings": [
+     {
+      "pinyin": "hun1",
+      "display": "hūn",
+      "meaning": "marriage; wedding",
+      "lesson": 359,
+      "sound": {
+       "component": "昏",
+       "component_pinyin": "hun1",
+       "component_display": "hūn",
+       "match": "same",
+       "siblings": []
+      }
+     }
+    ]
+   },
+   {
+    "simplified": "宜",
+    "traditional": [
+     "宜"
+    ],
+    "similar": [
+     "且",
+     "谊",
+     "家",
+     "字",
+     "室",
+     "它"
+    ],
+    "readings": [
+     {
+      "pinyin": "yi2",
+      "display": "yí",
+      "meaning": "proper; should",
+      "lesson": 955
+     }
+    ]
+   },
+   {
+    "simplified": "左",
+    "traditional": [
+     "左"
+    ],
+    "similar": [
+     "经",
+     "项",
+     "式",
+     "空",
+     "功",
+     "攻"
+    ],
+    "readings": [
+     {
+      "pinyin": "zuo3",
+      "display": "zuǒ",
+      "meaning": "left; the Left",
+      "lesson": 407
+     }
+    ]
+   },
+   {
+    "simplified": "庆",
+    "traditional": [
+     "慶"
+    ],
+    "similar": [
+     "应",
+     "府",
+     "底",
+     "庭",
+     "度",
+     "康"
+    ],
+    "readings": [
+     {
+      "pinyin": "qing4",
+      "display": "qìng",
+      "meaning": "to celebrate",
+      "lesson": 641
+     }
+    ]
+   },
+   {
+    "simplified": "建",
+    "traditional": [
+     "建"
+    ],
+    "similar": [
+     "健",
+     "键",
+     "律",
+     "津"
+    ],
+    "readings": [
+     {
+      "pinyin": "jian4",
+      "display": "jiàn",
+      "meaning": "to establish",
+      "lesson": 194
+     }
+    ]
+   },
+   {
+    "simplified": "授",
+    "traditional": [
+     "授"
+    ],
+    "similar": [
+     "受",
+     "才",
+     "择",
+     "技",
+     "挥",
+     "搜"
+    ],
+    "readings": [
+     {
+      "pinyin": "shou4",
+      "display": "shòu",
+      "meaning": "to confer; to give",
+      "lesson": 563,
+      "sound": {
+       "component": "受",
+       "component_pinyin": "shou4",
+       "component_display": "shòu",
+       "match": "same",
+       "siblings": []
+      }
+     }
+    ]
+   },
+   {
+    "simplified": "推",
+    "traditional": [
+     "推"
+    ],
+    "similar": [
+     "谁",
+     "准",
+     "唯",
+     "难",
+     "雄",
+     "维"
+    ],
+    "readings": [
+     {
+      "pinyin": "tui1",
+      "display": "tuī",
+      "meaning": "to push; to cut",
+      "lesson": 406
+     }
+    ]
+   },
+   {
+    "simplified": "教",
+    "traditional": [
+     "教"
+    ],
+    "similar": [
+     "敦",
+     "政",
+     "致",
+     "放",
+     "数",
+     "故"
+    ],
+    "readings": [
+     {
+      "pinyin": "jiao4",
+      "display": "jiào",
+      "meaning": "to teach; to instruct",
+      "lesson": 236
+     },
+     {
+      "pinyin": "jiao1",
+      "display": "jiāo",
+      "meaning": "to teach; to instruct",
+      "lesson": 1504
+     }
+    ]
+   },
+   {
+    "simplified": "新",
+    "traditional": [
+     "新"
+    ],
+    "similar": [
+     "亲",
+     "听",
+     "斯",
+     "所",
+     "近",
+     "析"
+    ],
+    "readings": [
+     {
+      "pinyin": "xin1",
+      "display": "xīn",
+      "meaning": "abbr. for Xinjiang 新疆",
+      "lesson": 96
+     }
+    ]
+   },
+   {
+    "simplified": "权",
+    "traditional": [
+     "權"
+    ],
+    "similar": [
+     "极",
+     "仅",
+     "取",
+     "双",
+     "汉",
+     "叔"
+    ],
+    "readings": [
+     {
+      "pinyin": "quan2",
+      "display": "quán",
+      "meaning": "authority; power",
+      "lesson": 827
+     }
+    ]
+   },
+   {
+    "simplified": "束",
+    "traditional": [
+     "束"
+    ],
+    "similar": [
+     "呆",
+     "口",
+     "可",
+     "本",
+     "末",
+     "后"
+    ],
+    "readings": [
+     {
+      "pinyin": "shu4",
+      "display": "shù",
+      "meaning": "to bind; bunch",
+      "lesson": 432
+     }
+    ]
+   },
+   {
+    "simplified": "构",
+    "traditional": [
+     "搆",
+     "構"
+    ],
+    "similar": [
+     "购",
+     "沟",
+     "松",
+     "果",
+     "样",
+     "校"
+    ],
+    "readings": [
+     {
+      "pinyin": "gou4",
+      "display": "gòu",
+      "meaning": "to reach by stretching",
+      "lesson": 267,
+      "sound": {
+       "component": "勾",
+       "component_pinyin": "gou4",
+       "component_display": "gòu",
+       "match": "same",
+       "siblings": [
+        {
+         "character": "购",
+         "pinyin": "gou4",
+         "display": "gòu",
+         "match": "same",
+         "lesson": 634
+        },
+        {
+         "character": "沟",
+         "pinyin": "gou1",
+         "display": "gōu",
+         "match": "same",
+         "lesson": 810
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "simplified": "果",
+    "traditional": [
+     "果"
+    ],
+    "similar": [
+     "里",
+     "课",
+     "颗",
+     "裹",
+     "田",
+     "界"
+    ],
+    "readings": [
+     {
+      "pinyin": "guo3",
+      "display": "guǒ",
+      "meaning": "fruit; result",
+      "lesson": 61
+     }
+    ]
+   },
+   {
+    "simplified": "点",
+    "traditional": [
+     "點"
+    ],
+    "similar": [
+     "占",
+     "黑",
+     "然",
+     "站",
+     "照",
+     "战"
+    ],
+    "readings": [
+     {
+      "pinyin": "dian3",
+      "display": "diǎn",
+      "meaning": "point; dot; o'clock; a bit",
+      "lesson": 94
+     }
+    ]
+   },
+   {
+    "simplified": "甚",
+    "traditional": [
+     "甚"
+    ],
+    "similar": [
+     "匹",
+     "某"
+    ],
+    "readings": [
+     {
+      "pinyin": "shen2",
+      "display": "shén",
+      "meaning": "variant of 什",
+      "lesson": null
+     },
+     {
+      "pinyin": "shen4",
+      "display": "shèn",
+      "meaning": "very; extremely; excessive",
+      "lesson": 228
+     }
+    ]
+   },
+   {
+    "simplified": "组",
+    "traditional": [
+     "組"
+    ],
+    "similar": [
+     "且",
+     "姐",
+     "阻",
+     "祖",
+     "租",
+     "粗"
+    ],
+    "readings": [
+     {
+      "pinyin": "zu3",
+      "display": "zǔ",
+      "meaning": "to form; to organize",
+      "lesson": 192
+     }
+    ]
+   },
+   {
+    "simplified": "结",
+    "traditional": [
+     "結"
+    ],
+    "similar": [
+     "吉",
+     "洁",
+     "给",
+     "织",
+     "络",
+     "绍"
+    ],
+    "readings": [
+     {
+      "pinyin": "jie2",
+      "display": "jié",
+      "meaning": "knot; sturdy",
+      "lesson": 240
+     },
+     {
+      "pinyin": "jie1",
+      "display": "jiē",
+      "meaning": "to produce; Taiwan pr. [jie2]",
+      "lesson": null
+     }
+    ]
+   },
+   {
+    "simplified": "荐",
+    "traditional": [
+     "薦"
+    ],
+    "similar": [
+     "存",
+     "节",
+     "获",
+     "花",
+     "范",
+     "艺"
+    ],
+    "readings": [
+     {
+      "pinyin": "jian4",
+      "display": "jiàn",
+      "meaning": "to recommend",
+      "lesson": 406
+     }
+    ]
+   },
+   {
+    "simplified": "行",
+    "traditional": [
+     "行"
+    ],
+    "similar": [
+     "很",
+     "得",
+     "律",
+     "往",
+     "德",
+     "待"
+    ],
+    "readings": [
+     {
+      "pinyin": "xing2",
+      "display": "xíng",
+      "meaning": "OK; all right; to walk; to go",
+      "lesson": 88
+     },
+     {
+      "pinyin": "hang2",
+      "display": "háng",
+      "meaning": "row; line",
+      "lesson": 489
+     },
+     {
+      "pinyin": "heng2",
+      "display": "héng",
+      "meaning": "used in 道行",
+      "lesson": null
+     }
+    ]
+   },
+   {
+    "simplified": "边",
+    "traditional": [
+     "邊"
+    ],
+    "similar": [
+     "逃",
+     "进",
+     "这",
+     "还",
+     "道",
+     "过"
+    ],
+    "readings": [
+     {
+      "pinyin": "bian1",
+      "display": "biān",
+      "meaning": "side; edge",
+      "lesson": 474
+     },
+     {
+      "pinyin": "bian5",
+      "display": "bian",
+      "meaning": "suffix of a noun of locality",
+      "lesson": 754
+     }
+    ]
+   },
+   {
+    "simplified": "进",
+    "traditional": [
+     "進"
+    ],
+    "similar": [
+     "边",
+     "逃",
+     "远",
+     "运",
+     "这",
+     "还"
+    ],
+    "readings": [
+     {
+      "pinyin": "jin4",
+      "display": "jìn",
+      "meaning": "to go forward",
+      "lesson": 88
+     }
+    ]
+   },
+   {
+    "simplified": "重",
+    "traditional": [
+     "重"
+    ],
+    "similar": [
+     "董",
+     "千",
+     "理",
+     "量",
+     "童",
+     "野"
+    ],
+    "readings": [
+     {
+      "pinyin": "zhong4",
+      "display": "zhòng",
+      "meaning": "heavy; serious",
+      "lesson": 184
+     },
+     {
+      "pinyin": "chong2",
+      "display": "chóng",
+      "meaning": "to repeat; repetition",
+      "lesson": 537
+     }
+    ]
+   }
+  ]
+ }
+}

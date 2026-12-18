@@ -25,7 +25,7 @@ What the export adds to the internal records:
                           follows its character's teaching order (还 hai2, not
                           the surname Huan2 CC-CEDICT lists first); other words
                           take their first reading. Which reading a sentence
-                          needs, and what audio plays there, is decided in
+                          needs is decided in
                           context by the app, not here.
   pronunciation_exercise  none, in a sentence, or standalone (learning_use.py)
   reference_kind          the curated kind of a reference word (proper name,
@@ -82,6 +82,7 @@ from pipeline.parse_cedict import parse_cedict
 from pipeline.parse_hsk import parse_hsk_characters
 from pipeline.parse_mmah import parse_mmah
 from pipeline.parse_unihan import parse_unihan
+from pipeline.senses import is_bound_entry
 from pipeline.resolve_pronunciations import (
     CORRECTIONS_PATH,
     LEARNING_PATH,
@@ -191,7 +192,9 @@ def default_reading(word: WordRecord, character: CharacterRecord | None) -> str 
 
     还 (Huan2, hai2, huan2) with 还's teaching order hai2, huan2 -> "hai2": the
     first character reading the word has, spelled as the word spells it
-    (lower case preferred). Longer words: their first reading, except that a
+    (lower case preferred), skipping a reading whose entries are all bound
+    (似 alone is si4 "to seem", not shi4 "used in 似的"). A hand-checked word
+    (curation/pronunciations.tsv) keeps its checked order instead. Longer words: their first reading, except that a
     capitalized proper-name reading gives way to a common-word reading with the
     same syllables (苹果: Ping2 guo3 "Apple (American tech company)" and
     ping2 guo3 "apple" -> "ping2 guo3"). The proper-name reading stays in the
@@ -199,11 +202,18 @@ def default_reading(word: WordRecord, character: CharacterRecord | None) -> str 
     """
     if not word["readings"]:
         return None
-    if len(word["simplified"]) == 1 and character is not None:
+    if len(word["simplified"]) == 1 and character is not None and word["pronunciation_status"] != "verified":
+        # Each character reading the word has, in teaching order, spelled as
+        # the word spells it, and whether all of its entries are bound.
+        choices: list[tuple[str, bool]] = []
         for reading in character["readings"]:
-            spellings = [each["pinyin"] for each in word["readings"] if each["pinyin"].lower() == reading["pinyin"]]
-            if spellings:
-                return reading["pinyin"] if reading["pinyin"] in spellings else spellings[0]
+            entries = [each for each in word["readings"] if each["pinyin"].lower() == reading["pinyin"]]
+            if entries:
+                spellings = [each["pinyin"] for each in entries]
+                spelling = reading["pinyin"] if reading["pinyin"] in spellings else spellings[0]
+                choices.append((spelling, all(is_bound_entry(each) for each in entries)))
+        if choices:
+            return next((spelling for spelling, bound in choices if not bound), choices[0][0])
     first = word["readings"][0]["pinyin"]
     if first != first.lower() and any(reading["pinyin"] == first.lower() for reading in word["readings"]):
         return first.lower()

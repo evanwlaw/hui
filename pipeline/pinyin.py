@@ -82,7 +82,7 @@ def spoken_tones(word: str, syllables: list[str], lexical: list[str | None]) -> 
     before a fourth tone and yi4 before any other tone (一样 yí yàng, 一起 yì
     qǐ), except at the end of a word, in counting (一一, 十一), ordinals (第一)
     and dates (一月). A following neutral syllable counts by its character's own
-    tone (一个 yi1 ge5, 个 ge4 -> yí ge). For display and audio only: stored
+    tone (一个 yi1 ge5, 个 ge4 -> yí ge). For display only: stored
     readings keep dictionary tones. Syllables that don't line up with the
     characters are returned unchanged.
     """

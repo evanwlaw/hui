@@ -1,12 +1,165 @@
-# Short meanings shown on HUIYI's cards where CC-CEDICT's first sense would
-# mislead a learner. Read by pipeline/mvp.py; edit by hand. Each row applies
-# to the word and to the character reading with this spelling and pinyin.
-# The full CC-CEDICT definitions stay available; only the card's one-line
-# meaning changes.
-#   word     the simplified word or character
-#   pinyin   the reading this meaning is for, tone numbers, as in words.json
-#   meaning  the line shown on the card
-#   source   evidence for the meaning
-word	pinyin	meaning	source
-的	de5	particle marking possession or description, as in 我的 "my" and 新的 "the new one"	CC-CEDICT 的 [de5]: "of; ~'s (possessive particle)", "(used after an attribute when it modifies a noun)", "(used after a noun, verb or adjective to form a nominal expression, as in ... 新的[xin1 de5] 'new one')"
-在	zai4	at; in; (before a verb) in the middle of doing	CC-CEDICT 在 [zai4]: "(of sb or sth) to be (located) at", "(used before a verb to indicate an action in progress)"; its first sense "to exist; to be alive" is not the everyday use
+# Short meanings shown on HUIYI's cards where the rule in pipeline/mvp.py
+# (first everyday CC-CEDICT sense, plus the next one when the first is very
+# short) would mislead a learner. Read by pipeline/mvp.py; edit by hand. Each
+# row applies to the word and to the character reading with this spelling
+# and pinyin. The full CC-CEDICT definitions stay available; only the card's
+# one-line meaning, and with `traditional` the entry it is taken from, change.
+#   word         the simplified word or character
+#   pinyin       the reading this meaning is for, tone numbers, as in words.json
+#   traditional  optional: the CC-CEDICT entry to teach when several entries
+#                share this simplified form and reading (后: 後 "after", not
+#                后 "empress"). Sets the traditional form shown on the card.
+#   meaning      the line shown on the card
+#   source       evidence for the meaning
+word	pinyin	traditional	meaning	source
+的	de5		particle marking possession or description, as in 我的 "my" and 新的 "the new one"	CC-CEDICT 的 [de5]: "of; ~'s (possessive particle)", "(used after an attribute when it modifies a noun)", "(used after a noun, verb or adjective to form a nominal expression, as in ... 新的[xin1 de5] 'new one')"
+在	zai4		at; in; (before a verb) in the middle of doing	CC-CEDICT 在 [zai4]: "(of sb or sth) to be (located) at", "(used before a verb to indicate an action in progress)"; its first sense "to exist; to be alive" is not the everyday use
+不	bu4		not; no	CC-CEDICT 不 [bu4]: "no; not so", "(bound form) not; un-"; the rule's "no; not so; not; un-" repeats itself
+一个	yi1 ge5		a; an; one	CC-CEDICT 一個 [yi1 ge5]: "a; an; one"; its second sense "the whole (afternoon ...)" is marginal
+给	gei3		give, to, for (给我 “give me”)	CC-CEDICT 給 [gei3]: "to", "for", "for the benefit of", "to give"; the bare "to; for" hides the verb
+没有	mei2 you3		not have; there is not; did not	CC-CEDICT 沒有 [mei2 you3]: "haven't", "hasn't", "doesn't exist", "to not have", "to not be"; also negates past actions (没有去 "didn't go")
+后	hou4	後	after; behind; later	CC-CEDICT 後 [hou4]: "back", "behind", "rear", "afterwards", "after", "later"; simplified 后 also writes 后 [hou4] "empress; queen", which the rule picked because it is listed first
+被	bei4		by (marks the passive, as in 被他看见 "seen by him"); quilt	CC-CEDICT 被 [bei4]: "used to indicate passive voice (placed before the doer of the action like 'by' ...)"; its first sense "quilt" is not the everyday use
+让	rang4		to let; to make (sb do sth); to yield	CC-CEDICT 讓 [rang4]: "to yield", "to permit", "to let sb do sth", "to have sb do sth", "to make sb (feel sad etc)"
+得	de5		particle linking a verb to its result or degree, as in 跑得快 "runs fast"	CC-CEDICT 得 [de5]: "structural particle: used after a verb ..., linking it to following phrase indicating effect, degree, possibility etc"; shortened, with 汉典's example 跑得快 (https://www.zdic.net/hans/得)
+太	tai4		too (much); very	CC-CEDICT 太 [tai4]: "highest", "greatest", "too (much)", "very", "extremely"; the first two are not the everyday adverb
+跟	gen1		with; and; to follow	CC-CEDICT 跟 [gen1]: "heel", "to follow closely", ..., "with", "and (joining two nouns)"
+点	dian3		point; dot; o'clock; a bit	CC-CEDICT 點 [dian3]: "point; dot; spot; speck", "(after a number) o'clock", "a small amount; a bit"; its first sense "to touch briefly; to tap" is not the everyday use
+或	huo4		or; maybe	CC-CEDICT 或 [huo4]: "maybe", "perhaps", "might", "possibly", "or"
+不会	bu4 hui4		will not; can't (not having learned how); unlikely	CC-CEDICT 不會 [bu4 hui4]: "improbable", "unlikely", "will not (act, happen etc)", "not able", "not having learned to do sth"
+还是	hai2 shi5		or (in questions); still; had better	CC-CEDICT 還是 [hai2 shi5]: "still (as before)", "had better", "unexpectedly", "or"
+工作	gong1 zuo4		work; job; to work	CC-CEDICT 工作 [gong1 zuo4]: "to work", "(of a machine) to operate", "job", "work", "task"
+不过	bu4 guo4		but; however; only	CC-CEDICT 不過 [bu4 guo4]: "only", "merely", "no more than", "but", "however"; the conjunction is the everyday use
+一起	yi1 qi3		together; in the same place	CC-CEDICT 一起 [yi1 qi3]: "(in) the same place", "together; in company (with)"
+一次	yi1 ci4		once; one time; the first time	CC-CEDICT 一次 [yi1 ci4]: "first", "first time", "once"; "first" alone misleads
+作为	zuo4 wei2		as (in the role of); to act as	CC-CEDICT 作為 [zuo4 wei2]: "one's conduct", ..., "to act as", "as (in the capacity of)"; the first senses are not the everyday use
+当然	dang1 ran2		of course; certainly	CC-CEDICT 當然 [dang1 ran2]: "only natural", "as it should be", "certainly", "of course"
+大家	da4 jia1		everyone	CC-CEDICT 大家 [da4 jia1]: "everyone", "influential family", "great expert"; the rule added the second sense
+才	cai2		only then; just now; talent	CC-CEDICT 才 [cai2]: "ability; talent", ..., "then and only then", "just now", "(before an expression of quantity) only"; the adverb is the everyday use
+里	li3	裡	inside; in	CC-CEDICT 裡 [li3]: "lining", "interior", "inside"; simplified 里 also writes 里 [li3] "li (unit of length); neighborhood". The rule's "lining; interior" is not the everyday use
+于	yu2	於	in; at; to; from	CC-CEDICT 於 [yu2]: "(of time or place) in; at; on", "to; toward", "(indicating a source) from"; simplified 于 also writes 于 [yu2] "to go; to take"
+干	gan4		to do; to work	CC-CEDICT 幹 [gan4]: "tree trunk", "main part of sth", "to manage", "to work", "to do"
+当	dang1	當	when (当…时); to be; to act as	CC-CEDICT 當 [dang1]: "to be", "to act as", ..., "when", "during"; simplified 当 also writes 噹 [dang1] "(onom.) dong"
+号	hao4		number; day of the month; size	CC-CEDICT 號 [hao4]: "(after a numeral) number designation", "day of the month (e.g. 七號|七号 'the 7th')", "(bound form) size; type"; its first senses are literary or bound forms
+一般	yi1 ban1		ordinary; general; generally	CC-CEDICT 一般 [yi1 ban1]: "same", "ordinary", "so-so", "common", "general", "generally"
+话	hua4		words; speech; language	CC-CEDICT 話 [hua4]: "dialect", "language", "spoken words", "speech", "talk", "words"
+长	zhang3		to grow; chief; head	CC-CEDICT 長 [zhang3]: "chief", "head", "elder", "to grow", "to develop"; the verb is the everyday use
+不错	bu4 cuo4		not bad; pretty good; correct	CC-CEDICT 不錯 [bu4 cuo4]: "correct", "right", "not bad", "pretty good"
+不想	bu4 xiang3		don't want to; unexpectedly	不 "not" + 想 "to desire; to want (to)" (CC-CEDICT 想 [xiang3]); CC-CEDICT's only sense for 不想, "unexpectedly; to one's surprise", is the rarer use
+准备	zhun3 bei4		to prepare; to intend; preparation	CC-CEDICT 準備 [zhun3 bei4]: "preparation", "to prepare", "to intend", "to be about to"
+支持	zhi1 chi2		to support; to be in favor of	CC-CEDICT 支持 [zhi1 chi2]: "to be in favor of", "to support", "to back"
+活动	huo2 dong4		activity; event; to move about	CC-CEDICT 活動 [huo2 dong4]: "to exercise; to move about", ..., "(outdoor etc) activity; event"
+本	ben3		this (本月 "this month"); classifier for books; root	CC-CEDICT 本 [ben3]: "(bound form) root; stem", ..., "(bound form) this; the current (year etc)", "classifier for books, periodicals, files etc"
+行	xing2		OK; all right; to walk; to go	CC-CEDICT 行 [xing2]: "(bound form) to walk; to go; to travel", ..., "capable; competent", "all right; OK!; will do"; standing alone, 行 is "OK"
+带	dai4		to bring; to carry; band; belt	CC-CEDICT 帶 [dai4]: "band", "belt", ..., "to wear", "to carry", "to take along", "to bring"
+比	bi3		than (in comparisons); to compare	CC-CEDICT 比 [bi3]: "to compare", "(followed by a noun and adjective) more {adj.} than {noun}"
+把	ba3		(puts the object before the verb, as in 把门关上 "shut the door"); to hold	CC-CEDICT 把 [ba3]: "to hold; to grasp", ..., "(used to put the object before the verb: 把[ba3] + {noun} + {verb})"
+别	bie2		don't; other; to leave	CC-CEDICT 別 [bie2]: "to leave; to part (from)", ..., "(bound form) other; another; different", "don't ...!"
+岁	sui4	歲	years old; year (of age)	CC-CEDICT 歲 [sui4]: "classifier for years (of age)", "year"; the entry listed first, 嵗, is only a variant
+台	tai2	臺	platform; stage; classifier for machines	CC-CEDICT 臺 [tai2]: "platform", "stage", ..., "classifier for vehicles or machines"; simplified 台 also writes 檯 "desk; table" and 颱 "typhoon"
+愿	yuan4	願	to wish; to be willing	CC-CEDICT 願 [yuan4]: "(bound form) wish; hope; desire", "to be willing"; 愿 [yuan4] "honest and prudent" is literary
+余	yu2	餘	remaining; extra; or more	CC-CEDICT 餘 [yu2]: "extra", "surplus", "remaining", "(following numerical value) or more"; 余 [yu2] "(literary) I; me" is not the everyday use
+获	huo4	獲	to obtain; to win; to catch	CC-CEDICT 獲 [huo4]: "(literary) to catch; to capture", "(literary) to get; to obtain; to win", as in 获得 "to obtain"; 穫 [huo4] "to reap" is the rarer sense
+系	xi4	系	system; department; to be related to	CC-CEDICT 系 [xi4]: "system", "department", "faculty"; 係 [xi4]: "to relate to"
+表	biao3		to show; table (chart); form; watch (錶)	CC-CEDICT 表 [biao3]: "exterior surface", ..., "to show (one's opinion)", "a table (listing information)", "a form"; 錶 [biao3] "watch (timepiece)"
+所	suo3		place; (before a verb) that which; classifier for buildings	CC-CEDICT 所 [suo3]: "actually", "place", "classifier for houses, small buildings, institutions etc", "that which"
+刘	liu2		surname Liu	CC-CEDICT 劉 [Liu2]: "surname Liu"; the lower-case entry 劉 [liu2] is only "(classical) a type of battle-ax", "to kill", "to slaughter", which a learner meets as the surname
+吴	wu2		surname Wu; Wu (region around Suzhou and Shanghai)	CC-CEDICT 吳 [Wu2]: "surname Wu", "area comprising southern Jiangsu, northern Zhejiang and Shanghai"
+甚	shen4		very; extremely; excessive	CC-CEDICT 甚 [shen4]: "excessive; undue", "to exceed; to be more than", "very; extremely"
+一直	yi1 zhi2		always; all along; straight on	CC-CEDICT 一直 [yi1 zhi2]: "straight (in a straight line)", "continuously; always; all the way through"; the adverb is the everyday use
+死	si3		to die; dead; extremely	CC-CEDICT 死 [si3]: "to die", "impassable", "uncrossable", "inflexible", "rigid", "extremely"
+则	ze2		then; but (in contrast); rule	CC-CEDICT 則 [ze2]: "(conjunction used to express contrast with a previous clause) but; then", "(bound form) standard; norm"; the rule skips the conjunction because it is tagged literary, but it is common in written Chinese
+好好	hao3 hao3		well; properly; carefully	CC-CEDICT 好好 [hao3 hao3]: "in perfectly good condition", "well; thoroughly; carefully; properly"; the adverb (好好学习) is the everyday use
+机构	ji1 gou4		organization; agency; mechanism	CC-CEDICT 機構 [ji1 gou4]: "mechanism", "structure", "organization", "agency", "institution"
+你们	ni3 men5		you (plural)	CC-CEDICT 你們 [ni3 men5]: "you (plural)"; cleaning removes the parenthesis, which here is the point
+张	zhang1		classifier for flat things (一张纸 "a sheet of paper"); surname Zhang; to open up	CC-CEDICT 張 [zhang1]: "to open up", "to spread", "sheet of paper", "classifier for flat objects, sheet"; 張 [Zhang1]: "surname Zhang"
+先生	xian1 sheng5		Mr.; sir; husband; teacher	CC-CEDICT 先生 [xian1 sheng5]: "teacher", "gentleman; sir; mister (Mr.)", "husband"; its first sense "teacher" is not the everyday use (王先生 "Mr. Wang", 我先生 "my husband")
+了	le5		Completed action (吃了 “ate”) or a new situation (下雨了 “it’s raining now”)	CC-CEDICT 了 [le5] completed action and change of state
+和	he2		and, with (我和你 “you and me”)	CC-CEDICT 和 [he2] joins two nouns
+就	jiu4		then, right away, just (就是 “exactly”)	CC-CEDICT 就 [jiu4] after a clause, immediately after, simply, precisely
+都	dou1		all, both (我们都 “all of us…”)	CC-CEDICT 都 [dou1] all, both, entirely
+也	ye3		also, too (我也有 “I have one too”)	CC-CEDICT 也 [ye3] also, too
+吧	ba5		Softens a suggestion (走吧 “let’s go”) or a guess (是吧 “right?”)	CC-CEDICT 吧 [ba5] suggestion or surmise
+会	hui4		know how to (我会游泳 “I can swim”), will, be likely to	CC-CEDICT 会 [hui4] skill and likelihood
+中	zhong1		middle, center, in, among (also China in 中国)	CC-CEDICT 中 [zhong1] middle, center and the Zhong1 bound form
+她	ta1		she, her (他 means “he” and sounds the same)	CC-CEDICT 她 [ta1] she, contrasted with 他
+她们	ta1 men5		they, them (a group of women or girls)	CC-CEDICT 她们 [ta1 men5] they, them (females)
+要	yao4		want, need, be about to	CC-CEDICT 要 [yao4] to want, to need, about to
+能	neng2		can, be able to (今天能来 “can come today”)	CC-CEDICT 能 [neng2] ability or possibility
+对	dui4		right, correct, towards, regarding	CC-CEDICT 对 [dui4] right, correct, towards, regarding
+有没有	you3 mei2 you3		Do you have …? Is there …? Did you …?	CC-CEDICT 有没有 [you3 mei2 you3] questions before nouns and verbs
+没了	mei2 le5		gone, none left (can also mean “has died”)	CC-CEDICT 没了 [mei2 le5] cease to exist, to be dead
+与	yu3		and, with (formal, like 和 in 我和你)	CC-CEDICT 与 [yu3] formal conjunction
+还	hai2		still, also, in addition	CC-CEDICT 还 [hai2] still, in addition, also
+一个个	yi1 ge4 ge4		one by one, each and every one	CC-CEDICT 一个个 [yi1 ge4 ge4] each and every one, one after another
+是不是	shi4 bu5 shi4		is it …? (asks a yes-or-no question)	CC-CEDICT 是不是 [shi4 bu5 shi4] is or is not
+对了	dui4 le5		That’s right! Oh, by the way…	CC-CEDICT 对了 [dui4 le5] correct, sudden recollection
+还有	hai2 you3		there’s still …, also, in addition	CC-CEDICT 还有 [hai2 you3] there still remain, in addition
+再也	zai4 ye3		ever again (再也不 “never again”)	CC-CEDICT 再也 [zai4 ye3] (not) ever again
+多久	duo1 jiu3		how long?	CC-CEDICT 多久 [duo1 jiu3] duration question
+老	lao3		old, experienced, also a familiar prefix	CC-CEDICT 老 [lao3] old, experienced, prefix
+规矩	gui1 ju5		rules, customs, well-behaved	CC-CEDICT 规矩 [gui1 ju5] established standard, rule, well-behaved
+挂牌	gua4 pai2		put up a sign, open for business, be listed	CC-CEDICT 挂牌 [gua4 pai2] literal, business and stock exchange senses
+周	zhou1	週	week, cycle	CC-CEDICT 周 [zhou1] 週 week and 周 cycle
+韩	han2		Korea, surname Han	CC-CEDICT 韩 [han2] Han2 Korea and surname
+钥	yao4		key (as in 钥匙)	CC-CEDICT 钥 [yao4] 鑰 yue4 also pronounced yao4, 鑰匙 yao4 shi5
+曝	bao4		expose (as in 曝光)	CC-CEDICT 曝 [bao4] used in 曝光, to expose
+应	ying1		should, ought to, agree to	CC-CEDICT 应 [ying1] should, ought to, agree to
+成	cheng2		become, succeed, finish	CC-CEDICT 成 [cheng2] to succeed, to finish, 成为 to become
+直	zhi2		straight, directly, continuously	CC-CEDICT 直 [zhi2] straight, continuing motion
+明	ming2		bright, clear	CC-CEDICT 明 [ming2] bright, clear in meaning
+白	bai2		white, clear (as in 明白)	CC-CEDICT 白 [bai2] white, clear
+神	shen2		spirit, energy, deity	CC-CEDICT 神 [shen2] spirit, mind, energy, god
+越	yue4		exceed, the more … (越来越 “more and more”)	CC-CEDICT 越 [yue4] to exceed, the more
+筑	zhu4	築	build, construct	CC-CEDICT 筑 [zhu4] 築 to build, not the lute 筑
+青	qing1		green, blue, young	CC-CEDICT 青 [qing1] green, blue, youth
+承	cheng2		accept, undertake, bear	CC-CEDICT 承 [cheng2] to undertake, bear, 承认 acknowledge
+密	mi4		secret, close, dense	CC-CEDICT 密 [mi4] dense, secret
+苗	miao2		seedling, vaccine in 疫苗	CC-CEDICT 苗 [miao2] seedling and 疫苗 vaccine
+厘	li2		one hundredth (厘米 “centimeter”)	CC-CEDICT 厘 [li2] one hundredth
+豫	yu4		part of 犹豫 “hesitate”	CC-CEDICT 豫 [yu4] 犹豫 to hesitate
+梁	liang2		beam, bridge	CC-CEDICT 梁 [liang2] beam, bridge
+了	liao3		understand (了解), finish	CC-CEDICT 了 [liao3] 瞭 to understand clearly and 了 to finish
+解	jie3		understand, explain, solve	CC-CEDICT 解 [jie3] to understand, to explain, to solve
+行	hang2		line, trade, business (银行 “bank”)	CC-CEDICT 行 [hang2] line of business, commercial firm
+美	mei3		beautiful, US in 美国	CC-CEDICT 美 [mei3] beautiful and Mei3 USA
+京	jing1		capital, short for Beijing	CC-CEDICT 京 [jing1] capital and Jing1 Beijing
+英	ying1		outstanding, British in 英国	CC-CEDICT 英 [ying1] outstanding and Ying1 British
+港	gang3		harbor, short for Hong Kong	CC-CEDICT 港 [gang3] harbor and Gang3 Hong Kong
+俄	e2		short for Russia	CC-CEDICT 俄 [e2] E2 abbreviation for 俄罗斯
+斯	si1		used for sound in names such as 俄罗斯	CC-CEDICT 斯 [si1] phonetic
+欧	ou1		Europe, euro	CC-CEDICT 欧 [ou1] Ou1 Europe and ou1 euro
+亚	ya4		second, Asia in 亚洲	CC-CEDICT 亚 [ya4] second and Ya4 Asia
+德	de2		virtue, German in 德国	CC-CEDICT 德 [de2] virtue and De2 German
+汉	han4		Han Chinese, Chinese language, man	CC-CEDICT 汉 [han4] Han4 and han4
+印	yin4		print, mark, India in 印度	CC-CEDICT 印 [yin4] print and Yin4 India
+津	jin1		ferry crossing, short for Tianjin	CC-CEDICT 津 [jin1] ford and Jin1 Tianjin
+川	chuan1		river, short for Sichuan	CC-CEDICT 川 [chuan1] river and Chuan1 Sichuan
+华	hua2		magnificent, Chinese	CC-CEDICT 华 [hua2] magnificent and Hua2 China
+郑	zheng4		surname Zheng, short for Zhengzhou	CC-CEDICT 郑 [zheng4] Zheng4 surname and place
+巴	ba1		used for sound in 巴黎 “Paris”	CC-CEDICT 巴 [ba1] 巴黎 transliteration
+黎	li2		used for sound in 巴黎 “Paris”	CC-CEDICT 黎 [li2] 巴黎 transliteration
+泰	tai4		peaceful, Thai in 泰国	CC-CEDICT 泰 [tai4] peaceful and Tai4 Thailand
+澳	ao4		Australia or Macao in place names	CC-CEDICT 澳 [ao4] Ao4 Australia or Macao
+乌	wu1		crow, black, used for sound in 乌克兰	CC-CEDICT 乌 [wu1] crow, black and Wu1 Ukraine
+兰	lan2		orchid, used for sound in 乌克兰	CC-CEDICT 兰 [lan2] orchid and 乌克兰 transliteration
+济	ji3		Ji River, as in 济南	CC-CEDICT 济 [ji3] Ji3 place names associated with the Ji River
+沈	shen3		surname Shen, short for Shenyang	CC-CEDICT 沈 [shen3] Shen3 surname and place
+辽	liao2		distant, short for Liaoning	CC-CEDICT 辽 [liao2] distant and Liao2 Liaoning
+藏	zang4		storehouse, Tibet in 西藏	CC-CEDICT 藏 [zang4] storehouse and Zang4 Tibet
+甘	gan1		sweet, short for Gansu	CC-CEDICT 甘 [gan1] sweet and Gan1 Gansu
+吉	ji2		lucky, short for Jilin	CC-CEDICT 吉 [ji2] lucky and Ji2 Jilin
+菲	fei1		fragrant, short for the Philippines	CC-CEDICT 菲 [fei1] fragrant and Fei1 Philippines
+荷	he2		lotus, short for the Netherlands	CC-CEDICT 荷 [he2] lotus and He2 Holland
+历	li4	歷	history, experience	CC-CEDICT 歷 li4 history, to experience (历史)
+松	song1	鬆	loose, relax	CC-CEDICT 鬆 song1 loose, relax (轻松)
+尸	shi1	屍	corpse	CC-CEDICT 屍 shi1 corpse (尸体)
+照	zhao4		photo, take a photo, according to	CC-CEDICT 照 zhao4 photo and according to
+苏	su1	蘇	revive, short for Jiangsu	CC-CEDICT 蘇 su1 and Su1, abbreviation for 江苏
+伙	huo3	夥	companion, partner	CC-CEDICT 夥 huo3 companion, partner
+玻	bo1		part of 玻璃 “glass”	CC-CEDICT 玻 bo1 refers to 玻璃
+玻璃	bo1 li5		glass	CC-CEDICT 玻璃 bo1 li5 glass
+昆	kun1		used in place names such as 昆明	CC-CEDICT 崑 kun1 used in place names, 昆明 Kunming
+师父	shi1 fu5		master, teacher	CC-CEDICT 師父 shi1 fu5 master, qualified worker
+个	ge4		general measure word (一个人 “one person”)	CC-CEDICT 個 ge4 classifier
+地	de5		links a description to an action (慢慢地走 “walk slowly”)	CC-CEDICT 地 de5 structural particle before a verb

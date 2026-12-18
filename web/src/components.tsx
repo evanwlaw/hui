@@ -1,7 +1,7 @@
-// Pieces shared by the cards.
+// Pieces shared by the cards and pages.
 
-import { audioText, speak } from './audio'
-import type { LessonWord } from './model/types'
+import { key, useShortcut, type Shortcut } from './keys.ts'
+import type { LessonWord } from './model/types.ts'
 
 /** A word in large characters; characters listed in `highlight` are marked as new. */
 export function Hanzi({ word, highlight = [], size = 'large' }: { word: string; highlight?: string[]; size?: 'large' | 'small' }) {
@@ -16,14 +16,13 @@ export function Hanzi({ word, highlight = [], size = 'large' }: { word: string; 
   )
 }
 
-/** The audio button: nothing without a Mandarin voice or safe audio, so the card falls back to pinyin. */
-export function AudioButton({ word, voice }: { word: LessonWord; voice: SpeechSynthesisVoice | null }) {
-  const audio = audioText(word.simplified, word.audio)
-  if (!voice || !audio) return null
+/** A keyboard hint on a control; hidden on touch screens. */
+export function Kbd({ shortcut }: { shortcut?: Shortcut }) {
+  if (!shortcut) return null
   return (
-    <button type="button" className="audio" onClick={() => speak(audio.text, voice)} aria-label={`Play ${audio.text}`}>
-      🔊{audio.label && <span lang="zh-CN"> {audio.label}</span>}
-    </button>
+    <kbd className="kbd" aria-hidden="true">
+      {shortcut.label}
+    </kbd>
   )
 }
 
@@ -53,14 +52,19 @@ export function Entries({ word }: { word: LessonWord }) {
   )
 }
 
-/** The answer side for a word: pinyin, audio, meaning, traditional form if different, dictionary entries. */
-export function Answer({ word, voice }: { word: LessonWord; voice: SpeechSynthesisVoice | null }) {
+/** The cue contains no pinyin and is never used on meaning or character-choice questions. */
+export function ReadingContext({ word }: { word: LessonWord }) {
+  return word.context ? <p className="note">As in <span lang="zh-CN">{word.context}</span></p> : null
+}
+
+/** The answer side for a word: pinyin, meaning, traditional form if different, dictionary entries. */
+export function Answer({ word }: { word: LessonWord }) {
   return (
     <div className="answer">
       <div className="pronunciation">
         <span className="pinyin">{word.display}</span>
-        <AudioButton word={word} voice={voice} />
       </div>
+      {word.alternatives && <p className="note">Also correct here: {word.alternatives.join(' or ')}</p>}
       <p className="meaning">{word.meaning}</p>
       {word.traditional && (
         <p className="traditional-line">
@@ -72,16 +76,55 @@ export function Answer({ word, voice }: { word: LessonWord; voice: SpeechSynthes
   )
 }
 
-/** Answer buttons in a row. */
-export function Choices({ choices }: { choices: Array<{ label: string; hint?: string; onClick: () => void; tone?: string }> }) {
+export interface Choice {
+  label: string
+  hint?: string
+  onClick: () => void
+  tone?: 'good' | 'bad' | 'primary'
+  shortcut?: Shortcut
+  lang?: string
+}
+
+function ChoiceButton({ choice }: { choice: Choice }) {
+  useShortcut(choice.shortcut, choice.onClick)
+  return (
+    <button type="button" className={`choice ${choice.tone ?? ''}`} onClick={choice.onClick}>
+      <span className="choice-label" lang={choice.lang}>
+        {choice.label}
+      </span>
+      {choice.hint && <small>{choice.hint}</small>}
+      <Kbd shortcut={choice.shortcut} />
+    </button>
+  )
+}
+
+/** Answer buttons in a row, each with its keyboard shortcut. */
+export function Choices({ choices }: { choices: Choice[] }) {
   return (
     <div className="choices">
       {choices.map((choice) => (
-        <button key={choice.label} type="button" className={`choice ${choice.tone ?? ''}`} onClick={choice.onClick}>
-          {choice.label}
-          {choice.hint && <small>{choice.hint}</small>}
-        </button>
+        <ChoiceButton key={choice.label} choice={choice} />
       ))}
     </div>
+  )
+}
+
+const NEW_WORD_KEY = key('N')
+
+/**
+ * "New word to me": the vocabulary answer, given on the answer side instead
+ * of as a separate question. Left unticked, the word is recorded as not
+ * marked new (the "known" vocabulary answer).
+ */
+export function NewWordToggle({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
+  useShortcut(NEW_WORD_KEY, () => onChange(!checked))
+  return (
+    <label className={`toggle ${checked ? 'on' : ''}`}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>
+        New word to me <small>I don't know it by ear</small>
+      </span>
+      <Kbd shortcut={NEW_WORD_KEY} />
+    </label>
   )
 }

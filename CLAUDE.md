@@ -10,7 +10,7 @@ Free, open-source Hanzi trainer for heritage Mandarin speakers: people who under
 
 - `pipeline/`: local Python data preparation; never deployed as part of the app.
 - `api/`: planned FastAPI backend on Vercel serverless functions.
-- `web/`: planned React + Vite + TypeScript frontend on Vercel.
+- `web/`: React + Vite + TypeScript browser MVP. Progress stays in local storage.
 - Database: planned Neon Postgres.
 - Keep language data, learning algorithms, learner progress and presentation separate. Do not couple the API to pipeline-only dependencies such as Pillow or Kokoro.
 
@@ -26,6 +26,7 @@ Free, open-source Hanzi trainer for heritage Mandarin speakers: people who under
 source .venv/bin/activate
 pytest
 python -m pipeline.build
+python -m pipeline.mvp
 ```
 
 The last command generates learner-facing data. Use scratch output for agent validation when writes to `data/` are restricted. Give me the command to run locally when needed. After an approved dependency installation, update `requirements.txt` as appropriate.
@@ -46,13 +47,16 @@ HUIYI is both a product and a hands-on learning experience in AI-native software
 
 - Python 3; standard library first. Use NumPy or Pillow only where justified.
 - Type hints and short, useful docstrings. Prefer small, pure functions with explicit inputs and outputs; keep I/O separate from core logic.
-- Store pinyin with tone numbers (`qing3`); convert to tone marks for display. Preserve lexical readings separately from contextual tone changes and playback choices.
+- Store pinyin with tone numbers (`qing3`); convert to tone marks for display. Preserve lexical readings separately from contextual tone changes and accepted display variants. Keep the MVP text-only. Preserve dictionary readings and pronunciation provenance for future use.
 - Preserve simplified and traditional forms where available, including one-to-many mappings. Do not invent missing data.
 - Use descriptive full names such as `simplified`, `traditional` and `definitions`.
 - Reuse existing interfaces and data contracts. Do not introduce frameworks or dependencies without approval.
 
-# UIUX
-- No emojis in the application UI; use consistent SVG icons
+## Interface
+
+- Never use emojis in the application UI. Use consistent, accessible SVG icons instead: one icon set, one stroke style, `aria-hidden` on the SVG and an accessible label on its control.
+- Keep a clean, minimalist visual style with consistent typography, spacing and controls. Prioritize usability over comprehensive visual polish.
+- Minimize button presses without weakening learning assessments, and give every frequent action a keyboard shortcut.
 
 ## Testing and completion
 
@@ -61,6 +65,8 @@ HUIYI is both a product and a hands-on learning experience in AI-native software
 - Verify the actual learner-facing behavior, not just intermediate records or passing tests. For data changes, check reproducibility and preserve source provenance and existing eligibility rules.
 - Before declaring a phase complete, review the diff, run the relevant tests and full suite when practical, validate against real data where applicable, and update affected documentation. Report what was verified, what remains uncertain and any action I must take.
 - Do not weaken tests, delete data or hide errors to make a build pass. Stop when acceptance criteria are met; do not reopen settled work without material new evidence.
+
+For the pre-pilot curriculum check, document an agent-assisted review of the first 30 generated lessons and flagged meanings. Check the current sample of 50 distinct reliable sound families against the 90% target, including visible components and useful readings. Label the evidence as agent-assisted and never claim human validation. See [curriculum review](docs/curriculum-review.md). Evaluate conversational fit and learning effectiveness with pilot participants. Keep the hosted-release licensing checks separate.
 
 ## Data and licenses
 

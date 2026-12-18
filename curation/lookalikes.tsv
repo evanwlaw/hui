@@ -1,0 +1,29 @@
+# Lookalike pairs the decompositions cannot find (pipeline/lookalikes.py).
+# Only simple characters whose Make Me a Hanzi decomposition is unknown ("？")
+# or names no shared part: 人 and 入 are both "？". Each pair is used in both
+# directions, ahead of computed lookalikes. Never list a pair that is also in
+# lookalike_eval.tsv: that set measures the computed ranking.
+# Reviewed 2026-12-17.
+character	lookalike	note
+己	已	one stroke closed or open
+人	入	strokes mirrored
+士	土	upper or lower stroke longer
+手	毛	top stroke and hook differ
+牛	午	stroke through the top or not
+鸟	乌	鸟 has one more stroke
+鸟	马	similar outline
+马	乌	similar outline
+刀	力	stroke crosses or not
+甲	由	stroke down or up
+甲	申	stroke down or both ways
+由	申	stroke up or both ways
+儿	几	open or joined top
+白	自	one or two inner strokes
+目	且	closed frame or open base
+了	子	crossing stroke
+万	方	dot and stroke on top
+广	厂	dot on top
+户	尸	dot on top
+午	年	extra strokes in 年
+亚	业	frame closed or open
+用	甩	hook through the frame

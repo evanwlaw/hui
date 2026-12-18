@@ -1,0 +1,59 @@
+# Agent-assisted evaluation by Codex. No human validation. See docs/curriculum-review.md.
+# Sound-family review (pipeline/evaluate_families.py). Never read by the build.
+# A random sample of the families the app treats as reliable. Each member is
+# listed with every taught reading and its label: same (same syllable and
+# tone as the component), tone (same syllable, other tone), rhyme (same
+# final), none (no hint shown).
+# judgment: correct if every label is right and the hints point to a real
+# sound link; wrong otherwise, with a note saying which member and why.
+component	component_pinyin	members	judgment	note
+冈	gāng	刚 gāng same · 岗 gǎng tone · 钢 gāng same	correct	Agent-assisted
+奴	nú	努 nǔ tone · 怒 nù tone	correct	Agent-assisted
+曷	hé	喝 hē tone · 渴 kě rhyme	correct	Agent-assisted
+曼	màn	慢 màn same · 漫 màn same	correct	Agent-assisted
+胡	hú	湖 hú same · 糊 hú same	correct	Agent-assisted
+其	qí	基 jī rhyme · 期 qī tone · 旗 qí same · 欺 qī tone	correct	Agent-assisted
+古	gǔ	故 gù tone · 居 jū none · 苦 kǔ rhyme · 估 gū tone · 固 gù tone · 胡 hú rhyme	correct	Agent-assisted
+真	zhēn	镇 zhèn tone · 慎 shèn rhyme	correct	Agent-assisted
+米	mǐ	继 jì rhyme · 迷 mí tone	correct	Agent-assisted. Conservative second review: wrong; 米 in 继 is a simplified shape (繼), not its sound component, though Make Me a Hanzi labels it phonetic
+牙	yá	呀 ya tone · 呀 yā tone · 讶 yà tone	correct	Agent-assisted
+弟	dì	梯 tī rhyme · 递 dì same	correct	Agent-assisted
+申	shēn	神 shén tone · 审 shěn tone	correct	Agent-assisted
+求	qiú	球 qiú same · 救 jiù rhyme	correct	Agent-assisted
+既	jì	概 gài none · 暨 jì same	correct	Agent-assisted
+相	xiāng / xiàng	想 xiǎng tone · 箱 xiāng same	correct	Agent-assisted
+扁	biǎn / piān	骗 piàn tone · 编 biān tone · 遍 biàn tone · 偏 piān same	correct	Agent-assisted
+召	zhào / shào	超 chāo rhyme · 绍 shào same	correct	Agent-assisted
+专	zhuān	传 chuán rhyme · 转 zhuǎn tone	correct	Agent-assisted
+竟	jìng	境 jìng same · 镜 jìng same	correct	Agent-assisted
+代	dài	贷 dài same · 袋 dài same	correct	Agent-assisted
+具	jù	俱 jù same · 惧 jù same	correct	Agent-assisted
+太	tài	态 tài same · 汰 tài same	correct	Agent-assisted
+元	yuán	完 wán none · 玩 wán none · 远 yuǎn tone · 园 yuán same	correct	Agent-assisted
+才	cái	在 zài rhyme · 存 cún none · 材 cái same · 财 cái same	correct	Agent-assisted
+中	zhōng / zhòng	种 zhǒng tone · 种 zhòng same · 钟 zhōng same · 冲 chōng rhyme · 肿 zhǒng tone · 忠 zhōng same	correct	Agent-assisted
+苗	miáo	描 miáo same · 猫 māo none	correct	Agent-assisted
+高	gāo	搞 gǎo tone · 敲 qiāo none	correct	Agent-assisted
+及	jí	级 jí same · 吸 xī rhyme · 圾 jī tone · 极 jí same	correct	Agent-assisted
+干	gàn / gān	赶 gǎn tone · 刊 kān rhyme	correct	Agent-assisted
+同	tóng / tòng	洞 dòng rhyme · 铜 tóng same	correct	Agent-assisted
+寸	cùn	村 cūn tone · 寻 xún none	correct	Agent-assisted
+尤	yóu	优 yōu tone · 扰 rǎo none · 犹 yóu same	correct	Agent-assisted
+巨	jù	距 jù same · 拒 jù same · 矩 jǔ tone	correct	Agent-assisted
+付	fù	府 fǔ tone · 附 fù same · 符 fú tone	correct	Agent-assisted
+宗	zōng	综 zōng same · 踪 zōng same	correct	Agent-assisted
+乙	yǐ / zhé	艺 yì tone · 忆 yì tone	correct	Agent-assisted
+员	yuán	损 sǔn none · 圆 yuán same	correct	Agent-assisted
+吴	wú	误 wù tone · 娱 yú none	correct	Agent-assisted
+加	jiā	架 jià tone · 驾 jià tone · 咖 kā none · 嘉 jiā same	correct	Agent-assisted
+敬	jìng	警 jǐng tone · 擎 qíng rhyme	correct	Agent-assisted
+只	zhǐ / zhī	织 zhī same · 识 shí rhyme · 职 zhí tone · 积 jī none	correct	Agent-assisted
+马	mǎ	吗 ma tone · 妈 mā tone · 码 mǎ same · 骂 mà tone	correct	Agent-assisted
+娄	lóu	数 shù none · 楼 lóu same	correct	Agent-assisted
+未	wèi	妹 mèi none · 味 wèi same	correct	Agent-assisted
+成	chéng	城 chéng same · 诚 chéng same	correct	Agent-assisted
+采	cǎi / cài	彩 cǎi same · 菜 cài same · 踩 cǎi same	correct	Agent-assisted
+勾	gōu / gòu	构 gòu same · 购 gòu same · 沟 gōu same	correct	Agent-assisted
+莫	mò	模 mó tone · 模 mú none · 幕 mù none · 摸 mō tone	correct	Agent-assisted
+衣	yī / yì	依 yī same · 袭 xí rhyme	correct	Agent-assisted. Conservative second review: wrong; 衣 is the meaning component of 襲 (sound component 龖), though Make Me a Hanzi labels it phonetic
+卯	mǎo	贸 mào tone · 聊 liáo none	correct	Agent-assisted

@@ -11,9 +11,9 @@ who knows *yínháng* (“bank”) can connect it to 银行 and learn how to rea
 
 The local Python pipeline builds both records, determines practice
 eligibility, writes pronunciation review files and exports learner-facing
-JSON. Lessons, cards and audio are described in the
-[learning design](learning-design.md); [word pages and search](#planned-app-behavior)
-are planned.
+JSON. Lessons, cards, search and the app's pages are described in
+the [learning design](learning-design.md). Fuller word pages over the
+whole export are [planned](#planned-app-behavior).
 
 [Technical reference](#technical-reference) · [Record fields](#record-fields) ·
 [Export files](#export-files) · [JSON examples](#json-examples) ·
@@ -92,7 +92,7 @@ in order. Word frequency plays no part in choosing a word's pronunciation.
 
 A word's pronunciation and its character links serve different purposes.
 In 一个, 个 has a neutral tone in the word (`ge5`). The character page
-groups it under the full tone *gè* (`ge4`). Using the link for playback
+groups it under the full tone *gè* (`ge4`). Displaying the character reading alone
 would lose that distinction.
 
 Agreement can still produce errors. See [pronunciation rules](#pronunciation-rules)
@@ -122,8 +122,11 @@ and 道行 illustrates *héng*.
 
 ## Planned app behavior
 
-The export preserves the full set of visible word links. The app
-will choose how many to show and how to present them.
+The MVP's search, word pages and character pages cover only the 4,792
+lesson words in the MVP export, plus the spelling redirects that lead to
+them (see the [learning design](learning-design.md#pages)). The export
+preserves the full set of visible word links; using them is planned, as
+below.
 
 | Feature | Intended behavior |
 |---|---|
@@ -131,7 +134,7 @@ will choose how many to show and how to present them.
 | Common words | Show up to 20 non-reference words from the top 5,000 by rank. If none qualify, show the first available non-reference word. |
 | More compounds | Group remaining words by reading. Put reference entries last within each group and label them using `reference_kind`. |
 | Search | Preserve spelling redirects even when the source spelling is hidden. |
-| Readings in context | Use `default_reading` when a word is taught on its own; in a sentence, choose the reading the context needs (一场雨 *cháng*, 一场比赛 *chǎng*). Display pinyin and audio for lessons are implemented; see the [learning design](learning-design.md#text-shown-on-cards). |
+| Readings in context | Use `default_reading` when a word is taught on its own; in a sentence, choose the reading the context needs (一场雨 *cháng*, 一场比赛 *chǎng*). Lessons show contextual pinyin; see the [learning design](learning-design.md#text-shown-on-cards). |
 
 ## Technical reference
 
@@ -217,7 +220,7 @@ anywhere else.
 
 | Export word fields | Contract |
 |---|---|
-| `default_reading` | The reading taught when the word stands alone. A one-character word follows its character's [reading order](#reading-order-and-example-words) (还 `hai2`, though CC-CEDICT lists `Huan2` first). Other words take their first reading, except that a capitalized proper-name reading gives way to a common-word reading with the same syllables (苹果 `ping2 guo3` "apple", not `Ping2 guo3` "Apple (American tech company)"; 356 words, 31 in the top 5,000). Proper-name readings stay in `readings`. Context-specific readings and audio are chosen by the app. |
+| `default_reading` | The reading taught when the word stands alone. A one-character word follows its character's [reading order](#reading-order-and-example-words) (还 `hai2`, though CC-CEDICT lists `Huan2` first). A reading whose entries are all bound forms ("used in 似的") is skipped unless the word is verified (似 `si4`). Other words take their first reading, except that a capitalized proper-name reading gives way to a common-word reading with the same syllables (苹果 `ping2 guo3` "apple", not `Ping2 guo3` "Apple (American tech company)"; 356 words, 31 in the top 5,000). Proper-name readings stay in `readings`. The MVP keeps lexical and displayed readings separate. |
 | `pronunciation_exercise` | `none`, `in a sentence` or `standalone`, from [practice rules](#search-and-practice-rules) |
 | `reference_kind` | The curated kind of a reference word (`proper name`, `dictionary word`, `spelling variant`, `slang`), for its label; otherwise `null` |
 | `depends_on_g2pw` | True for `consensus`, `shenyin-1985` and `g2pw` readings (27,271 words in the current build) |
@@ -357,7 +360,13 @@ and *gēng* first.
 
 A single-character *word* keeps CC-CEDICT's file order in its readings
 (还 lists the surname *Huán* first). The export's `default_reading`
-follows the character's order instead, so 还 is taught as *hái*. Longer
+follows the character's order instead, so 还 is taught as *hái*. It skips
+a character reading whose dictionary entries are all bound forms, those
+whose first definition begins "used in" or "see" ([`is_bound_entry()`](../pipeline/senses.py)):
+似 is taught as *sì* "to seem", not *shì*, which CC-CEDICT gives only as
+"used in 似的". Surnames and variant entries are not bound forms, so 冯
+stays *Féng* rather than *píng*. A [verified](#pronunciation) word keeps
+its reviewed order instead. Longer
 words take their first reading, or the common-word reading with the same
 syllables when the first is a proper name. CC-CEDICT's file order can put a rare
 sense first: of the 50 multi-reading CC-CEDICT words in the top 5,000, 26
@@ -369,6 +378,11 @@ everyday meaning, not for tone:
   before *dōng xī* "east and west", and likewise 地方, 多少, 告诉, 故事,
   人家, 妻子, 好处, 小子, 说法, 生意, 本事 and 孙子. Each row cites
   CC-CEDICT and 汉典's 国语辞典 or Wiktionary.
+- 7 further corrections, reviewed against 汉典 entries cited in the file,
+  put the everyday reading first: 结果 *jiéguǒ*, 重点 *zhòngdiǎn*, 教授
+  *jiàoshòu*, 教学 *jiàoxué*, 便宜 *piányi*, 佛 *fó* and 甚 *shèn*. A
+  correction keeps every dictionary entry of each listed reading (佛 keeps
+  all three *fú* entries).
 - 13 keep CC-CEDICT's order because their first reading already carries
   the everyday sense: 不是 *bù shì* "is not", 出来, 起来 *qǐ lai* "to get
   up", 过去, 女人, 过来, 精神, 土地, 老公, 说道, 地下, 分子 and 开通.

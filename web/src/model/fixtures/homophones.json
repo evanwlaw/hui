@@ -1,0 +1,179 @@
+{
+ "note": "Real lesson words whose reading is another dictionary reading of a sample word (好 hǎo / 号 hào). Used by placement.test.ts.",
+ "words": [
+  {
+   "simplified": "号",
+   "traditional": "號",
+   "pinyin": "hao4",
+   "display": "hào",
+   "meaning": "number; day of the month; size",
+   "character_readings": [
+    "hao4"
+   ],
+   "frequency_rank": 277,
+   "depends_on_g2pw": false,
+   "entries": [
+    {
+     "pinyin": "hao2",
+     "display": "háo",
+     "traditional": "號",
+     "definitions": [
+      "(bound form) to wail; to howl"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "hao4",
+     "display": "hào",
+     "traditional": "號",
+     "definitions": [
+      "(literary) to call out; to command",
+      "(bound form) bugle; trumpet",
+      "(bound form) signal; bugle call (e.g. 起床號|起床号[qi3 chuang2 hao4])",
+      "(bound form) mark; sign",
+      "to mark; to label; to assign a number",
+      "(bound form) name; appellation (e.g. 國號|国号[guo2 hao4], 年號|年号[nian2 hao4], 遼寧號|辽宁号[Liao2 ning2 Hao4])",
+      "(after a numeral) number designation (e.g. 237號房間|237号房间[er4 san1 qi1 hao4 fang2 jian1] \"Room 237\")",
+      "day of the month (e.g. 七號|七号[qi1 hao4] \"the 7th\")",
+      "(bound form) size; type; category (e.g. 五號電池|五号电池[wu3 hao4 dian4 chi2])",
+      "(TCM) to feel (the pulse) (used in 號脈|号脉[hao4 mai4])",
+      "classifier for numbered people or items"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "种",
+   "traditional": "種",
+   "pinyin": "zhong3",
+   "display": "zhǒng",
+   "meaning": "seed; species",
+   "character_readings": [
+    "zhong3"
+   ],
+   "frequency_rank": 1280,
+   "depends_on_g2pw": false,
+   "entries": [
+    {
+     "pinyin": "zhong3",
+     "display": "zhǒng",
+     "traditional": "種",
+     "definitions": [
+      "seed",
+      "species",
+      "kind",
+      "type",
+      "classifier for types, kinds, sorts"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "zhong4",
+     "display": "zhòng",
+     "traditional": "種",
+     "definitions": [
+      "to plant",
+      "to grow",
+      "to cultivate"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "德",
+   "traditional": "",
+   "pinyin": "de2",
+   "display": "dé",
+   "meaning": "virtue; goodness",
+   "character_readings": [
+    "de2"
+   ],
+   "frequency_rank": 1942,
+   "depends_on_g2pw": false,
+   "entries": [
+    {
+     "pinyin": "De2",
+     "display": "Dé",
+     "traditional": "德",
+     "definitions": [
+      "Germany",
+      "German",
+      "abbr. for 德國|德国[De2 guo2]"
+     ],
+     "proper_name": true,
+     "is_surname": false
+    },
+    {
+     "pinyin": "de2",
+     "display": "dé",
+     "traditional": "德",
+     "definitions": [
+      "virtue",
+      "goodness",
+      "morality",
+      "ethics",
+      "kindness",
+      "favor",
+      "character",
+      "kind"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "de2",
+     "display": "dé",
+     "traditional": "悳",
+     "definitions": [
+      "variant of 德[de2]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    },
+    {
+     "pinyin": "de2",
+     "display": "dé",
+     "traditional": "惪",
+     "definitions": [
+      "variant of 德[de2]"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  },
+  {
+   "simplified": "爸",
+   "traditional": "",
+   "pinyin": "ba4",
+   "display": "bà",
+   "meaning": "father; dad",
+   "character_readings": [
+    "ba4"
+   ],
+   "frequency_rank": 764,
+   "depends_on_g2pw": false,
+   "entries": [
+    {
+     "pinyin": "ba4",
+     "display": "bà",
+     "traditional": "爸",
+     "definitions": [
+      "father",
+      "dad",
+      "pa",
+      "papa"
+     ],
+     "proper_name": false,
+     "is_surname": false
+    }
+   ]
+  }
+ ]
+}

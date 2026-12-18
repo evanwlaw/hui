@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { applyEvent, cardKey, emptyState, replay, wordKey } from './learner'
-import { DAY_MS, isMastered } from './scheduler'
-import { lessonEvent, readEvent, START, vocabEvent } from './testing'
+import { applyEvent, cardKey, emptyState, replay, wordKey } from './learner.ts'
+import { DAY_MS, isMastered, MASTERED_STEP } from './scheduler.ts'
+import { lessonEvent, readEvent, START, vocabEvent } from './testing.ts'
 
 describe('lessons', () => {
   it('introduce the specific reading taught, not the character in general', () => {
@@ -49,17 +49,27 @@ describe('vocabulary is independent of pronunciation recall', () => {
 describe('first attempts at unlocked words', () => {
   it('create the word\'s card and are kept as evidence about its characters, without marking it known', () => {
     const state = replay([lessonEvent(4), lessonEvent(7), readEvent('不是', 'got', START, true)])
-    expect(state.firstAttempts).toEqual([{ word: '不是', pinyin: 'bu4 shi4', answer: 'got', at: new Date(START).toISOString() }])
+    expect(state.firstAttempts).toEqual([{ word: '不是', pinyin: 'bu4 shi4', answer: 'got', at: new Date(START).toISOString(), primed: false }])
     const card = state.cards.get(cardKey('read', '不是', 'bu4 shi4'))!
-    expect(card.step).toBe(0) // one day: a single success is not mastery
+    expect(card).toMatchObject({ step: 1, due: START + 3 * DAY_MS }) // a quick check, as for a lesson read right
+    expect(card.step).toBeLessThan(MASTERED_STEP)
     expect(state.newWordsByDay.get('2026-12-18')).toBe(1)
+  })
+
+  it('keep a missed or close first attempt in learning, with no quick check', () => {
+    for (const answer of ['missed', 'close'] as const) {
+      const state = replay([lessonEvent(4), lessonEvent(7), readEvent('不是', answer, START, true)])
+      const card = state.cards.get(cardKey('read', '不是', 'bu4 shi4'))!
+      expect(card.step).toBeLessThan(1)
+      expect(card.due).toBeLessThanOrEqual(START + DAY_MS)
+    }
   })
 })
 
 describe('replay', () => {
   it('rebuilds the same state as applying events one by one', () => {
     const events = [lessonEvent(1), vocabEvent('的', 'known'), readEvent('的', 'got', START + 60_000)]
-    const stepwise = events.reduce(applyEvent, emptyState())
+    const stepwise = events.reduce((state, event) => applyEvent(state, event), emptyState())
     expect(replay(events)).toEqual(stepwise)
   })
 })
